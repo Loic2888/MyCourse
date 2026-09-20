@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le CRM comme base de données</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#1C2B63; --ink-2:#24367A; --ink-3:#2E4290;
+  --paper:#F2F3F7; --card:#FFFFFF;
+  --accent:#D4E157; --accent-d:#6F7A12; --second:#7FE3C9; --second-d:#1E8F72;
+  --contour:#98A0C4;
+  --alert:#E0503F; --text:#1B1F33; --muted:#5C6386;
+  --line:#DFE2EE;
+  --sans:'Hanken Grotesk',system-ui,sans-serif;
+  --disp:'Schibsted Grotesk',system-ui,sans-serif;
+  --mono:'Geist Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#C6CCE3;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(152,160,196,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(152,160,196,.28)}
+.progress-bar{height:5px;background:rgba(152,160,196,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#B4BBD8;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(152,160,196,.18);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#8089B3}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:700;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#C7CCE0;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:var(--second-d)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:700}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(212,225,87,.18);color:#E6EE8C;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#EAECF4;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#C7CCE0;white-space:pre}
+.schema pre strong{color:#fff;font-weight:700}
+
+/* ---------- FICHE D'OBJET (signature) ---------- */
+.objet{background:var(--ink);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.objet.bad{border-left-color:var(--alert)}
+.objet .sh{padding:13px 20px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.objet .sh .nom{font-family:var(--mono);font-size:13.5px;font-weight:500;color:#fff}
+.objet .sh .alias{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--accent)}
+.objet.bad .sh .alias{color:#F5B0A8}
+.objet .f{display:grid;grid-template-columns:190px 110px 1fr;gap:6px 16px;padding:10px 20px;border-top:1px solid rgba(152,160,196,.2);font-size:14.4px;color:#C7CCE0;align-items:baseline}
+.objet .f:first-of-type{border-top:none}
+.objet .f .n{font-family:var(--mono);font-size:12.6px;color:#fff}
+.objet .f .n.fk{color:var(--second)}
+.objet .f .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--contour)}
+.objet .f .d{color:#C7CCE0}
+.objet .f .d strong{color:#fff}
+.objet .f code{font-family:var(--mono);font-size:12px;background:rgba(212,225,87,.18);color:#E6EE8C;padding:1.5px 5px;border-radius:4px}
+
+/* ---------- HUBSPOT vs SALESFORCE (signature) ---------- */
+.vs{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:22px 0;overflow:hidden}
+.vs .vh{background:var(--ink);color:#fff;padding:11px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase}
+.vs .cols{display:grid;grid-template-columns:1fr 1fr}
+.vs .cols > div{padding:14px 20px;font-size:14.8px;line-height:1.6}
+.vs .cols > div + div{border-left:1px solid var(--line)}
+.vs .cols .lbl{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--ink);display:block;margin-bottom:6px}
+.vs .cols code{font-family:var(--mono);font-size:12.2px;background:#EAECF4;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.vs .cols p{margin:0 0 8px;font-size:14.8px}
+.vs .cols p:last-child{margin:0}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#121D45!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCEEEC;border-color:#F4D3CE}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#F6F9DF;border-color:#E3EAA7}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#E9F8F3;border-color:#C3EBDD}
+.key .label{color:var(--second-d)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#F7F8FC}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.cool:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#C7CCE0}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz code{font-family:var(--mono);font-size:12.4px;background:rgba(212,225,87,.18);color:#E6EE8C;padding:1.5px 5px;border-radius:4px}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(152,160,196,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B2B9D6}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#C7CCE0}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A2A9C9;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(152,160,196,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+.final li code{font-family:var(--mono);font-size:12.4px;background:rgba(212,225,87,.18);color:#E6EE8C;padding:1.5px 5px;border-radius:4px}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(28,43,99,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .objet .f{grid-template-columns:1fr}
+  .vs .cols{grid-template-columns:1fr}
+  .vs .cols > div + div{border-left:none;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+
+
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 10/12</div>
+    <h1>Le CRM comme base de données</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Sous le capot</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Une base avec une interface</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>Les objets et leurs relations</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>HubSpot vs Salesforce</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Champs standards, champs custom</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Là où ça casse</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Contact ↔ compte</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Les propriétés calculées</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Les limites d'API et de champs</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>L'historique est une donnée</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Les anti-patterns</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Migrer sans tout perdre</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Remodéliser avant que ça coûte</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Dix-huit mois, puis la facture</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 10 sur 12</span><span>Bloc machine</span></div>
+  <h2>Le CRM comme base de données</h2>
+  <p>Un CRM est une base relationnelle dont le schéma se modifie à la souris. C'est sa force, et c'est sa maladie. Ce cours regarde ce qu'il y a <strong>sous l'interface</strong> — les objets, leurs relations, l'historique, les limites — parce que tout ce que la série a construit jusqu'ici (les stages, les signaux, les contrats de champs) repose sur un modèle de données que quelqu'un a dessiné, ou n'a pas dessiné. <strong>Si une chose a des dates, c'est un objet.</strong></p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Une base avec une interface</h3></div>
+
+  <p>Enlevez l'interface d'un CRM. Il reste : des tables, des clés étrangères, des index, un journal des modifications, un moteur de permissions et une API. C'est une base de données relationnelle — avec trois différences qui expliquent tout ce que ce cours va montrer.</p>
+
+  <ol>
+    <li><strong>Le schéma se modifie à la souris.</strong> N'importe qui avec les droits crée une colonne en trente secondes, sans migration, sans revue, sans savoir qui la lira. Le cours 9 a montré ce que ça donne à 212 champs.</li>
+    <li><strong>Les relations ne sont pas des jointures.</strong> On ne fait pas de <code>JOIN</code> dans un CRM : on suit des <em>associations</em>, avec leurs propres règles, leurs propres limites, et une cardinalité que le fournisseur a choisie pour vous.</li>
+    <li><strong>Il y a des limites que vous ne fixez pas.</strong> Nombre de champs par objet, appels d'API par jour, profondeur d'historique. Elles sont dans la grille tarifaire, pas dans la configuration.</li>
+  </ol>
+
+  <p>Tout le reste — les vues, les tableaux de bord, les séquences, les workflows — est de l'application au-dessus de la base. C'est utile, mais ce n'est pas ce qui casse. Ce qui casse, c'est le modèle.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un CRM (<em>customer relationship management</em>) est vendu comme un outil de vente. Pour l'ingénieur qui l'outille, c'est <strong>une base de données multi-locataire dont il ne contrôle ni le moteur, ni les limites, ni le rythme des changements</strong> — mais dont il contrôle le schéma, et c'est là que tout se joue.</p>
+      <p>L'image juste : un CRM est à une base ce qu'un tableur est à un langage de programmation. Tout le monde peut s'en servir, c'est pour ça qu'on l'adopte ; tout le monde peut y faire n'importe quoi, c'est pour ça qu'on le regrette. La différence entre les deux issues n'est pas l'outil, c'est <strong>si quelqu'un a dessiné le modèle avant la 500<sup>e</sup> ligne</strong>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Voici le CRM de Kairo réduit à ce qu'il est vraiment. Quatre tables, trois clés étrangères, et une table d'association. Tout ce cours tourne autour de ces lignes.</p>
+<pre><code class="language-sql">create table comptes (
+  id          bigserial primary key,
+  nom         text not null,
+  domaine     text,
+  segment     text,                 -- dérivé (leçon 6)
+  source_acquisition text           -- contrat (cours 9)
+);
+create table contacts (
+  id          bigserial primary key,
+  email       text unique,
+  prenom      text, nom text,
+  parti_le    date                  -- cours 8
+);
+create table contacts_comptes (      -- N ↔ N (leçon 5)
+  contact_id  bigint references contacts(id),
+  compte_id   bigint references comptes(id),
+  role        text, principal boolean,
+  depuis      date, jusqua date,
+  primary key (contact_id, compte_id)
+);
+create table opportunites (
+  id          bigserial primary key,
+  compte_id   bigint not null references comptes(id),
+  stage       smallint, montant numeric,
+  champion_contact_id bigint references contacts(id)
+);
+create table activites (
+  id          bigserial primary key,
+  contact_id  bigint references contacts(id),
+  opportunite_id bigint references opportunites(id),
+  type text, sens text, le timestamptz  -- cours 7
+);</code></pre>
+      <p>Si vous savez lire ça, vous savez lire n'importe quel CRM. Le vocabulaire change — <em>company</em>, <em>account</em>, <em>deal</em>, <em>engagement</em> — le modèle non.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Un CRM est une base de données dont le schéma est modifiable sans revue. Tout ce que vous savez sur la modélisation — normalisation, clés étrangères, cardinalités, ne pas stocker de listes dans une chaîne — s'applique intégralement. La seule différence est que personne ne vous obligera à l'appliquer.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Écrivez le schéma SQL de l'instance que vous outillez, comme ci-dessus — objets, champs qui comptent, clés étrangères. Une page. Si un champ que vous êtes tenté d'écrire est de type <code>text</code> alors qu'il contient des noms d'entreprises, des listes de villes ou des montants, vous venez de trouver l'un des anti-patterns de la leçon 9.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>Les objets et leurs relations</h3></div>
+
+  <p>Tous les CRM ont les mêmes quatre objets, sous des noms différents : le <strong>contact</strong> (une personne), le <strong>compte</strong> (une entreprise), l'<strong>opportunité</strong> (une vente en cours), l'<strong>activité</strong> (un e-mail, un appel, une réunion, une note). Ce qui distingue un bon modèle d'un mauvais n'est pas la liste des objets, c'est <strong>les cardinalités entre eux</strong> — et qui porte quel fait.</p>
+
+  <div class="schema">
+    <span class="t">Le modèle — cardinalités et faits portés</span>
+<pre>
+                     ┌──────────────┐
+                     │   COMPTE     │  porte : source, segment, MRR,
+                     │              │          health score, nb_sites
+                     └──┬───────┬───┘
+              N ↔ N     │       │ 1 → N
+         (rôle, dates)  │       │
+                ┌───────▼──┐  ┌─▼────────────┐
+                │ CONTACT  │  │ OPPORTUNITÉ  │  porte : stage, montant,
+                │          │◄─┤ champion_id  │          champion, date_contrainte
+                └───┬──────┘  │ acheteur_id  │
+                    │         └──────┬───────┘
+                    │ 1 → N          │ 1 → N
+                    │                │
+                ┌───▼────────────────▼───┐
+                │       ACTIVITÉ         │  porte : type, sens, date
+                │  (rattachée aux deux)  │          — jamais un état
+                └────────────────────────┘
+
+  Règle : un fait vit sur l'objet dont il a le cycle de vie.
+</pre>
+  </div>
+
+  <h4>Qui porte quoi</h4>
+
+  <p>La règle du schéma est la seule qui compte : <strong>un fait vit sur l'objet dont il partage le cycle de vie.</strong> La source d'acquisition ne bouge jamais après la signature — elle vit sur le compte. Le stage change chaque semaine et meurt avec le deal — il vit sur l'opportunité. Le champion est une personne, mais son rôle de champion est propre à <em>ce</em> deal — c'est une clé étrangère sur l'opportunité (cours 7), pas un champ sur le contact.</p>
+
+  <div class="objet">
+    <div class="sh"><span class="nom">opportunite</span><span class="alias">HubSpot : deal · Salesforce : Opportunity</span></div>
+    <div class="f"><span class="n">compte_id</span><span class="t">fk → compte</span><span class="d"><strong>Obligatoire.</strong> Une opportunité sans compte est un lead mal converti.</span></div>
+    <div class="f"><span class="n">stage</span><span class="t">liste · 1–5</span><span class="d">L'état. Critère de sortie côté client (cours 7). Historisé.</span></div>
+    <div class="f"><span class="n">montant</span><span class="t">numeric</span><span class="d">Standard : le forecast natif le lit. Jamais doublé (leçon 4).</span></div>
+    <div class="f"><span class="n fk">champion_contact_id</span><span class="t">fk → contact</span><span class="d">Une personne, <code>NOT NULL</code> au stage 4. Le rôle est propre au deal — il vit ici, pas sur le contact.</span></div>
+    <div class="f"><span class="n fk">acheteur_economique_contact_id</span><span class="t">fk → contact</span><span class="d">Idem. Deux clés étrangères, pas un texte « le DRH ».</span></div>
+    <div class="f"><span class="n">date_contrainte</span><span class="t">date</span><span class="d">L'événement déclencheur (cours 7). Custom : aucune plateforme ne sait ce que c'est.</span></div>
+    <div class="f"><span class="n">nb_reports_date</span><span class="t">int · calculé</span><span class="d">Incrémenté par déclencheur depuis l'historique de <code>date_cloture</code>. Lecture seule.</span></div>
+  </div>
+
+  <p>Le cours 3 a parlé du changement de grain entre le marketing, qui travaille sur des contacts, et la vente, qui travaille sur des opportunités rattachées à des comptes. Ce changement de grain est une jointure — et une jointure qui casse si la relation contact ↔ compte est mal modélisée. C'est toute la leçon 5.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La <strong>cardinalité</strong> est la question à poser avant tout champ : un contact appartient-il à <em>un</em> compte ou à <em>plusieurs</em> ? Une opportunité a-t-elle <em>un</em> contact ou <em>plusieurs</em>, avec des rôles ? Un compte a-t-il <em>un</em> site ou <em>plusieurs</em> ?</p>
+      <p>La mauvaise réponse est toujours la même : « un, en général ». <em>En général</em> veut dire que les exceptions iront dans un champ texte, et le cours 8 a montré ce qui arrive au signal <code>changement_admin</code> quand les contacts ne sont pas proprement rattachés. Kairo facture par site ; pendant deux ans, les sites d'un compte ont été une chaîne de caractères : « Lyon, Nantes, Rennes ». Trois sites, zéro objet, aucune date. C'est l'histoire de la leçon 11.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une cardinalité mal choisie se voit dans les données avant de se voir dans les rapports. Deux requêtes de diagnostic :</p>
+<pre><code class="language-sql">-- 1. des champs texte qui contiennent des listes ?
+select champ,
+  round(100.0 * avg((valeur ~ '[,;/]')::int), 1)
+    as avec_separateur_pct
+from valeurs_champs
+where objet = 'compte' and type = 'text'
+group by 1
+having avg((valeur ~ '[,;/]')::int) &gt; 0.2;
+-- Kairo avant : compte.sites → 78 %
+--               compte.interlocuteurs → 41 %
+
+-- 2. des opportunités à un seul contact,
+--    sur des deals à 5 décideurs ?
+select
+  count(*) filter (where nb = 1)   as un_contact,
+  count(*) filter (where nb &gt;= 3)  as trois_et_plus
+from (
+  select o.id, count(distinct a.contact_id) as nb
+  from opportunites o
+  left join activites a on a.opportunite_id = o.id
+  where o.montant &gt; 20000
+  group by o.id
+) t;
+-- si un_contact domine, la relation
+-- opportunité ↔ contacts n'est pas modélisée,
+-- et le count(distinct) du cours 7 est faux.</code></pre>
+      <p>La première requête est la plus rentable de ce cours : <strong>un champ texte avec des séparateurs est une table qui n'a pas été créée.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Mettre un état sur une activité. « Appel — statut : à rappeler ». Une activité est un fait daté qui s'est produit ; un état est quelque chose qui change. Si l'activité porte un état, on ne sait plus si elle a eu lieu. L'état « à rappeler » vit sur l'opportunité ou sur une tâche, avec une date. C'est la même distinction qu'au cours 7 entre le stage (état) et l'activité (fait).</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Pour chacun des quatre objets, écrivez sur une ligne les trois faits les plus importants qu'il porte. Puis vérifiez pour chaque fait : change-t-il au même rythme que l'objet ? Un fait qui change plus vite que son objet — ou qui a ses propres dates — est un objet manquant.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>HubSpot vs Salesforce</h3></div>
+
+  <p>Les deux CRM que vous rencontrerez le plus souvent ont le même modèle à quatre objets et des choix opposés sur presque tout le reste. Ce n'est pas une question de qualité, c'est une question de <strong>philosophie de données</strong> — et connaître les différences évite de reproduire dans l'un un modèle qui n'avait de sens que dans l'autre.</p>
+
+  <div class="vs">
+    <div class="vh">Le lead</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p>Pas d'objet lead. Un lead est <strong>un contact avec un <code>lifecyclestage</code></strong> — la table de transitions du cours 3, en natif. Le même enregistrement traverse tout le parcours.</p></div>
+      <div><span class="lbl">Salesforce</span><p>Un objet <code>Lead</code> séparé, <strong>converti</strong> en trois enregistrements — <code>Account</code>, <code>Contact</code>, <code>Opportunity</code> — au moment où la vente le qualifie. Les champs <code>ConvertedAccountId</code>, <code>ConvertedContactId</code>… gardent le lien. Un lead non converti ne <em>peut pas</em> être joint à un compte.</p></div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vh">Contact ↔ compte</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p><strong>Associations N ↔ N</strong> entre tous les objets, avec des <em>libellés</em> (« Primary », ou les vôtres : « Champion », « Facturation »). Un contact peut être associé à plusieurs entreprises, l'une marquée principale.</p></div>
+      <div><span class="lbl">Salesforce</span><p><code>Contact.AccountId</code> : <strong>un seul compte</strong>, par un champ de référence. Pour plusieurs, la fonctionnalité « Contacts to Multiple Accounts » ajoute un objet de jonction, <code>AccountContactRelation</code>, avec des rôles. Il faut l'activer, et la plupart des instances ne l'ont pas fait.</p></div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vh">Les activités</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p>Des <em>engagements</em> — appel, e-mail, réunion, note, tâche — chacun un objet associable à n'importe quel enregistrement. Le <code>sens</code> du cours 7 est une propriété à ajouter dessus.</p></div>
+      <div><span class="lbl">Salesforce</span><p><code>Task</code> et <code>Event</code>, rattachés par <code>WhoId</code> (une personne) et <code>WhatId</code> (autre chose : compte, opportunité). Les e-mails synchronisés ont leur propre objet. Deux clés polymorphes, ce qui rend les jointures en SOQL moins directes.</p></div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vh">L'historique</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p>L'historique des propriétés est conservé pour l'essentiel des propriétés, consultable dans l'interface et via l'API (<code>propertiesWithHistory</code>), enregistrement par enregistrement.</p></div>
+      <div><span class="lbl">Salesforce</span><p>Le suivi d'historique se <strong>choisit champ par champ</strong>, avec un plafond par objet (de l'ordre de vingt), et une rétention limitée (dix-huit à vingt-quatre mois) sans option payante. Un champ non suivi n'a pas de passé.</p></div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vh">Les champs calculés</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p>Des <em>propriétés de calcul</em> — formules et agrégats sur les enregistrements associés (somme des montants des deals d'une entreprise, par exemple), selon l'abonnement.</p></div>
+      <div><span class="lbl">Salesforce</span><p>Des champs <em>formule</em> sur l'enregistrement, et des <em>roll-up summary</em> pour agréger les enfants — mais uniquement sur une relation maître-détail. Sinon, il faut un flux ou du code.</p></div>
+    </div>
+  </div>
+
+  <div class="vs">
+    <div class="vh">L'API</div>
+    <div class="cols">
+      <div><span class="lbl">HubSpot</span><p>REST par objet, un endpoint de recherche avec filtres, des endpoints d'associations séparés, des lots de cent. Pas de langage de requête : la jointure se fait <strong>chez vous</strong>.</p></div>
+      <div><span class="lbl">Salesforce</span><p><strong>SOQL</strong>, un langage de requête proche du SQL, avec des sous-requêtes sur les relations. Une API Bulk pour les volumes. On peut interroger ; on ne peut pas tout joindre.</p></div>
+    </div>
+  </div>
+
+  <p>Les chiffres exacts — plafonds de champs, quotas d'API, rétention — changent avec les éditions et les années. Ce qui ne change pas, c'est la structure : <strong>HubSpot est un graphe d'objets associés ; Salesforce est un schéma relationnel avec des références typées.</strong> Le premier est plus souple, le second plus contraint, et chacun casse là où l'autre tient.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La différence la plus lourde de conséquences est <strong>le lead</strong>. Chez Salesforce, la conversion est un moment : avant, une personne est un lead sans compte ; après, elle est un contact avec un compte. Tout ce que le marketing a mesuré sur le lead doit être <em>recopié</em> à la conversion, et ce qui ne l'est pas est perdu.</p>
+      <p>Chez HubSpot, il n'y a pas de moment : le même contact avance de stage en stage. C'est plus simple, et c'est pour ça que la relation contact ↔ compte y est plus souvent négligée — rien ne force jamais à la créer.</p>
+      <p>Aucun des deux modèles n'est le bon. Le bon est celui dont vous connaissez les cassures.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le même fait — « ce contact est le champion de ce deal » — dans les trois modèles :</p>
+<pre><code class="language-sql">-- Kairo, en SQL (cours 7)
+alter table opportunites
+  add column champion_contact_id bigint
+    references contacts(id);
+
+-- HubSpot : une association deal → contact
+-- avec un libellé personnalisé
+-- PUT /crm/v4/objects/deals/{dealId}
+--     /associations/contacts/{contactId}
+-- body: [{"associationCategory":
+--          "USER_DEFINED",
+--         "associationTypeId": &lt;id "Champion"&gt;}]
+-- → N ↔ N natif : un deal peut avoir
+--   plusieurs champions, il faut le vouloir.
+
+-- Salesforce : deux options
+-- a) un champ de référence custom
+--    Opportunity.Champion__c (Lookup → Contact)
+--    → exactement une personne, comme en SQL
+-- b) OpportunityContactRole avec Role = 'Champion'
+--    → N ↔ N, mais Role est un picklist
+--      standard, à étendre</code></pre>
+      <p>Trois façons d'écrire le même fait, trois cardinalités possibles. Le trigger bloquant du cours 7 ne peut exister que si la cardinalité est un — <strong>le choix de modèle décide de ce qu'on peut rendre obligatoire.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Migrer de l'un vers l'autre en recopiant le modèle. Un modèle HubSpot avec des contacts multi-entreprises et des libellés d'association ne rentre pas dans <code>Contact.AccountId</code>. Un modèle Salesforce avec des leads non convertis n'a pas d'équivalent dans un CRM sans objet lead. La leçon 10 y revient : une migration est une <em>remodélisation</em>, pas un export-import.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur l'instance que vous outillez, répondez à trois questions sans ouvrir la documentation : un contact peut-il avoir deux comptes ? L'historique du champ de stage remonte-t-il à plus de dix-huit mois ? Une activité peut-elle être rattachée à deux opportunités ? Si vous hésitez sur l'une des trois, le prochain incident de données viendra de là.</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Champs standards, champs custom</h3></div>
+
+  <p>Chaque objet arrive avec des champs <strong>standards</strong> — nom, e-mail, montant, date de clôture, stage, propriétaire — et la possibilité d'en ajouter des <strong>custom</strong>. La distinction paraît administrative. Elle ne l'est pas : un champ standard a une <em>sémantique que la plateforme comprend</em>, et un champ custom n'en a aucune.</p>
+
+  <p>Le forecast natif lit <code>amount</code> et <code>closedate</code>. Les rapports de cycle lisent le stage standard. Le scoring natif lit <code>lifecyclestage</code>. Si Kairo avait mis son montant dans <code>montant_ht_kairo</code>, aucun de ces outils n'aurait fonctionné — et Tom aurait reconstruit un forecast dans un tableur, ce qui est la première étape de la dette du cours 9.</p>
+
+  <h4>Trois règles</h4>
+
+  <ol>
+    <li><strong>Standard quand la plateforme comprend le fait.</strong> Montant, date de clôture, stage, propriétaire, source de l'enregistrement : on ne les réinvente pas.</li>
+    <li><strong>Custom quand le fait est le vôtre.</strong> <code>nb_sites</code>, <code>champion_teste_le</code>, <code>date_contrainte</code>, <code>source_acquisition</code> — aucune plateforme ne sait ce que c'est, c'est normal.</li>
+    <li><strong>Jamais détourner un champ standard.</strong> Stocker le segment dans <code>industry</code> parce que « c'est à peu près ça » : dans six mois, un rapport natif par secteur affichera vos segments, une intégration lira <code>industry</code> en croyant lire un secteur, et personne ne saura plus lequel des deux sens s'applique.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un champ custom est une <strong>colonne sans contrat</strong> tant que le cours 9 n'est pas passé par là. La plateforme ne la valide pas, ne la comprend pas, ne la documente pas. C'est vous qui devez le faire — et la plupart des instances en ont deux cents que personne n'a faites.</p>
+      <p>Les plafonds existent et se rencontrent plus tôt qu'on ne croit : quelques centaines de champs custom par objet chez Salesforce selon l'édition, de l'ordre du millier de propriétés par objet chez HubSpot. Kairo à 212 était loin. Une instance de dix ans avec quatre équipes admin ne l'est pas — et la seule issue, à ce moment-là, est la dépréciation datée de la leçon 7 du cours 9.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une convention de nommage n'est pas de la bureaucratie : c'est ce qui permet de savoir, dans un export ou une requête, d'où vient un champ et qui l'a défini.</p>
+<pre><code class="language-sql">-- Salesforce : les custom finissent en __c,
+-- c'est imposé. Kairo ajoute un préfixe :
+--   kr_nb_sites__c, kr_champion_teste_le__c
+-- → un grep sur 'kr_' donne tout le custom.
+
+-- HubSpot : nom interne libre. Même règle :
+--   kr_nb_sites, kr_source_acquisition
+-- et un groupe de propriétés « Kairo » par objet.
+
+-- le catalogue du cours 9 gagne une colonne
+alter table catalogue_champs
+  add column standard boolean not null default false;
+
+-- et le contrôle qui évite le détournement :
+select objet, champ, definition
+from catalogue_champs
+where standard
+  and definition not ilike '%' || champ || '%';
+-- un champ standard dont la définition
+-- ne mentionne pas son nom natif est
+-- probablement détourné.</code></pre>
+      <p>Le préfixe fait aussi une chose invisible : dans l'interface, tous les champs de Kairo se trient ensemble. C'est le genre de détail qui fait qu'un commercial remplit ou ne remplit pas.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le champ custom qui duplique un standard « parce que le standard ne convient pas tout à fait ». <code>date_signature_reelle</code> à côté de <code>closedate</code>. Deux dates, deux vérités, et le forecast natif qui lit celle que personne ne met à jour. Si le standard ne convient pas, on change <em>ce qu'on y met</em> — et on l'écrit dans le catalogue — jamais on ne le double.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Listez les champs custom qui ont un quasi-homonyme standard sur le même objet : une deuxième date de clôture, un deuxième montant, un deuxième propriétaire. Pour chacun, trouvez quel rapport lit lequel. C'est en général la source de l'écart entre le forecast natif et celui du tableur.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Contact ↔ compte</h3></div>
+
+  <p>C'est la relation qui casse dans toutes les instances, sans exception, et elle casse pour quatre raisons qu'on peut nommer. Chez Kairo, à l'arrivée de Maud : <strong>23 % des contacts n'avaient aucun compte</strong>, et 6 % étaient rattachés au mauvais.</p>
+
+  <h4>Les quatre cassures</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Cassure</th><th>Comment ça arrive</th><th>Ce que ça casse</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L'orphelin</strong></td><td>Un formulaire crée un contact ; personne ne crée le compte. L'outil marketing ne connaît que des personnes.</td><td>Le PQL du cours 6 (le fit est sur le compte), le routing, toute métrique par compte</td></tr>
+      <tr><td><strong>Le domaine</strong></td><td>L'association automatique par domaine d'e-mail : <code>gmail.com</code>, <code>orange.fr</code>, un domaine de groupe partagé par dix filiales</td><td>Des comptes fusionnés qui n'ont rien à voir, ou un « compte Gmail » à 400 contacts</td></tr>
+      <tr><td><strong>Le départ</strong></td><td>La personne change d'entreprise. Nouvel e-mail, nouveau contact ; l'ancien reste rattaché, « actif », sans <code>parti_le</code></td><td>Le signal <code>changement_admin</code> du cours 8, le champion du cours 7, le <code>count(distinct)</code> des interlocuteurs</td></tr>
+      <tr><td><strong>Le multi-compte</strong></td><td>Un DRH de groupe, un consultant, un dirigeant de deux sociétés. Le modèle n'autorise qu'un compte, ou personne n'a activé l'option</td><td>Le contact est rattaché au « mauvais » compte pour la moitié de ses activités</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Les quatre ont la même racine : la relation a été traitée comme <em>un champ sur le contact</em> — « son entreprise » — alors que c'est <strong>une relation avec un rôle et des dates</strong>. Une personne est chez un employeur <em>depuis</em> une date, <em>jusqu'à</em> une date, dans un rôle. Un champ ne peut pas porter ça. Une table d'association le peut, et c'est ce que les deux grandes plateformes ont fini par construire (leçon 3).</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La relation contact ↔ compte est <strong>la jointure sur laquelle repose toute la série</strong>. Le fit est sur le compte, l'intent sur le contact (cours 2). Le MQL est un contact, le SQL est une opportunité sur un compte (cours 3). Le champion est un contact sur une opportunité d'un compte (cours 7). Le changement d'admin est un contact qui quitte un compte (cours 8).</p>
+      <p>Chaque cassure de cette relation fausse silencieusement l'un de ces cours. Et elle est rarement traitée, parce qu'aucune équipe n'en est propriétaire : le marketing crée les contacts, la vente crée les comptes, personne ne crée le lien. Le cours 9 a dit qui doit le posséder — l'ops — et le cours 11 dira comment on le construit : le <em>matching</em>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La table d'association de la leçon 1, et les deux requêtes qui mesurent les cassures.</p>
+<pre><code class="language-sql">-- orphelins : contacts sans aucun compte
+select count(*) filter (where cc.contact_id is null)
+       * 100.0 / count(*)             as orphelins_pct
+from contacts c
+left join contacts_comptes cc
+       on cc.contact_id = c.id and cc.jusqua is null;
+-- Kairo avant : 23 %
+
+-- domaines suspects : un compte, trop de
+-- domaines d'e-mail distincts, ou un domaine
+-- grand public
+select k.id, k.nom,
+  count(distinct split_part(c.email,'@',2)) as domaines
+from comptes k
+join contacts_comptes cc on cc.compte_id = k.id
+join contacts c on c.id = cc.contact_id
+group by 1, 2
+having count(distinct split_part(c.email,'@',2)) &gt; 3
+    or bool_or(split_part(c.email,'@',2) in
+       ('gmail.com','orange.fr','outlook.com',
+        'hotmail.com','yahoo.fr','free.fr'));
+
+-- et la règle : un rattachement a des dates.
+-- quand une personne part, on ferme la ligne,
+-- on ne la supprime pas.
+update contacts_comptes
+set jusqua = current_date
+where contact_id = 88213 and compte_id = 4471;</code></pre>
+      <p><code>jusqua</code> est la colonne qui rend le signal <code>changement_admin</code> possible. Sans elle, le départ d'une personne est une suppression — et une suppression ne se détecte pas.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>L'association automatique par domaine, activée par défaut. Elle résout 80 % des cas et crée les 6 % de mauvais rattachements — qui sont précisément les comptes de groupe, les plus gros. Chez Kairo, Groupe Vervain (cours 7) et ses onze crèches avaient chacune un domaine ; l'association automatique avait créé onze comptes. La règle : l'association par domaine est une <em>proposition</em> à valider, jamais une écriture — et le domaine d'un compte est un fait porté par le compte, avec une liste d'exclusions.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites tourner les deux requêtes. Puis prenez les vingt comptes au plus gros MRR et vérifiez à la main leurs contacts rattachés : combien sont partis, combien manquent, combien sont là par erreur. Si le résultat vous surprend, l'histoire de la leçon 11 est la vôtre.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Les propriétés calculées</h3></div>
+
+  <p>Une bonne partie de ce que la série a construit n'est pas saisi, c'est <strong>dérivé</strong> : le segment vient du score, le score de l'enrichissement, <code>nb_interlocuteurs_entrants</code> des activités, <code>dernier_contact_entrant_le</code> aussi, le MRR de la facturation, le health score d'un calcul nocturne. Ces champs existent dans le CRM pour que les commerciaux les voient — mais le CRM n'est pas l'endroit où ils sont <em>vrais</em>.</p>
+
+  <h4>Où calculer</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Option</th><th>Bon pour</th><th>Casse quand</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Dans le CRM</strong> — formule, roll-up, propriété de calcul</td><td>Une dérivation simple sur l'enregistrement ou ses enfants directs : <code>montant × probabilité</code>, somme des MRR des sites</td><td>Le calcul dépend d'une autre source (events, facturation), d'une fenêtre temporelle, ou d'une médiane — les moteurs natifs ne savent pas</td></tr>
+      <tr><td><strong>Dans le warehouse</strong>, puis poussé dans le CRM</td><td>Tout ce qui joint plusieurs sources ou regarde le temps : score, signaux, activation, <code>nb_interlocuteurs_entrants</code></td><td>La synchronisation tombe et personne ne le voit : le champ affiche une valeur d'il y a onze jours avec l'air d'être à jour</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La règle : <strong>on calcule là où vivent les données sources</strong>. Un champ calculé dans le CRM à partir de données qui ne sont pas dans le CRM est un cache — et un cache sans date de fraîcheur est un mensonge en attente.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Une propriété calculée dans le CRM est <strong>une vue matérialisée</strong>, au sens exact : le résultat d'une requête, stocké pour être lu vite, et périmé dès que la source change. Tout ce que vous savez des vues matérialisées s'applique — surtout qu'il faut savoir <em>quand</em> elle a été rafraîchie.</p>
+      <p>Trois propriétés d'un champ calculé bien fait : il est en <strong>lecture seule</strong> pour les humains (cours 9, matrice des droits) ; il a une <strong>date de calcul</strong> à côté de lui ; et sa <strong>formule est dans le catalogue</strong>, pas dans la tête de Rayan. Le deuxième point est celui qu'on oublie, et c'est celui qui coûte : un commercial qui lit un <code>nb_interlocuteurs_entrants = 3</code> vieux de deux semaines prend une décision sur un deal qui n'existe plus.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un champ calculé et poussé porte toujours son <code>calcule_le</code>. Et une alerte surveille l'écart entre aujourd'hui et la date la plus récente.</p>
+<pre><code class="language-sql">-- calculé dans le warehouse chaque nuit
+create materialized view v_interlocuteurs as
+select o.id as opportunite_id,
+  count(distinct a.contact_id)
+    filter (where a.sens = 'entrant')  as nb_entrants,
+  max(a.le) filter (where a.sens = 'entrant')
+                                       as dernier_entrant_le,
+  now()::date                          as calcule_le
+from opportunites o
+left join activites a on a.opportunite_id = o.id
+where o.stage between 1 and 5
+group by o.id;
+
+-- poussé dans le CRM (reverse ETL, cours 12)
+-- vers deux propriétés en lecture seule :
+--   kr_nb_entrants, kr_nb_entrants_calcule_le
+
+-- l'alerte de fraîcheur, côté CRM ou warehouse
+select count(*) as perimes
+from crm_opportunites
+where stage between 1 and 5
+  and kr_nb_entrants_calcule_le &lt; current_date - 2;
+-- &gt; 0 pendant deux jours → la synchro est tombée.</code></pre>
+      <p>La colonne <code>calcule_le</code> double le nombre de propriétés à créer. C'est le prix. L'alternative est un champ qui a l'air vrai et ne l'est plus, ce qui est pire qu'un champ vide.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le champ calculé qu'un humain peut écraser. Un commercial « corrige » le segment d'un compte parce qu'il le connaît mieux que le score. La nuit suivante, le calcul remet l'ancienne valeur — ou pire, ne la remet pas parce que la synchronisation ne touche que les changements, et le champ garde à jamais une valeur saisie à la main avec l'air d'être calculée. La matrice du cours 9 dit : un champ calculé n'a qu'un auteur, et ce n'est pas une personne.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Listez les champs calculés poussés dans le CRM. Pour chacun : a-t-il une date de calcul visible ? Est-il en lecture seule ? Sa formule est-elle écrite quelque part ? Trois non sur un champ que le forecast ou le routing utilise, c'est un incident qui n'a pas encore eu lieu.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Les limites d'API et de champs</h3></div>
+
+  <p>Un CRM est une base que vous louez. Le loueur fixe des limites, et elles ne sont pas des détails d'implémentation : elles décident de <em>comment</em> vos intégrations doivent être écrites. Les limites que vous rencontrerez, quelle que soit la plateforme :</p>
+
+  <ul>
+    <li><strong>Le débit</strong> — un nombre d'appels par seconde ou par dix secondes. Au-delà, des erreurs <code>429</code>.</li>
+    <li><strong>Le quota</strong> — un nombre d'appels par jour, selon l'édition et le nombre de licences. Au-delà, plus rien jusqu'à minuit.</li>
+    <li><strong>La taille des lots</strong> — cent enregistrements par appel en lecture ou écriture groupée, typiquement.</li>
+    <li><strong>La recherche</strong> — un nombre maximal de résultats par requête, une pagination qui s'arrête à quelques milliers.</li>
+    <li><strong>Les champs</strong> — un plafond par objet (leçon 4), et parfois un plafond d'associations par enregistrement.</li>
+  </ul>
+
+  <p>Les valeurs précises sont dans la grille tarifaire et changent. Ce qui compte, c'est que <strong>chaque limite impose un pattern</strong> — et qu'une intégration écrite sans les connaître fonctionne en test et casse en production, un dimanche.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Limite</th><th>Le pattern qui la respecte</th></tr></thead>
+    <tbody>
+      <tr><td>Débit</td><td>File d'attente + <strong>backoff exponentiel</strong> sur <code>429</code>. Jamais de boucle qui retente immédiatement.</td></tr>
+      <tr><td>Quota</td><td><strong>Synchronisation incrémentale</strong> : ne lire que ce qui a changé depuis le dernier passage, via le champ de dernière modification. Une synchro complète de 1 300 comptes chaque nuit consomme un quota pour rien.</td></tr>
+      <tr><td>Lots</td><td>Endpoints groupés, cent par cent. Écrire un enregistrement par appel est 100 fois trop cher.</td></tr>
+      <tr><td>Recherche</td><td>Ne pas paginer une recherche au-delà de sa limite : découper par plage de dates ou d'identifiants.</td></tr>
+      <tr><td>Écritures</td><td><strong>Idempotence</strong> : upsert sur une clé externe (<code>legacy_id</code>, e-mail normalisé), pour qu'un rejeu ne crée pas de doublon.</td></tr>
+      <tr><td>Événements</td><td><strong>Webhooks</strong> plutôt que polling, quand la plateforme en offre — c'est le sujet de <a href="../../../LesBases/5.Webhooks/index.html">LesBases 5</a>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La limite d'API est <strong>une contrainte de conception, pas un incident</strong>. Une intégration qui « tombe sur le quota » n'a pas eu de malchance : elle a été écrite comme si la base était à elle.</p>
+      <p>Les trois erreurs classiques : la synchronisation complète nocturne (tout relire, tout réécrire — simple, et dix fois trop cher) ; l'écriture unitaire (une boucle, un appel par ligne) ; et le rejeu non idempotent (la synchro plante à la moitié, on la relance, la première moitié est en double). Chez Kairo, avant le cours 9, la synchronisation marketing → CRM faisait les trois. C'est elle qui « corrigeait » le champ de source chaque nuit.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une synchronisation incrémentale tient en une table de curseurs et une règle : on lit depuis le dernier curseur <em>moins une marge</em>, et on écrit en upsert.</p>
+<pre><code class="language-sql">create table sync_curseurs (
+  source      text not null,   -- 'crm', 'marketing'
+  objet       text not null,
+  dernier_modifie_le timestamptz not null,
+  execute_le  timestamptz not null,
+  lus         int, ecrits int, erreurs int,
+  primary key (source, objet, execute_le)
+);
+
+-- le passage de cette nuit
+-- 1. lire les enregistrements modifiés depuis
+--    (dernier curseur − 10 minutes)  ← la marge
+--    absorbe les horloges et les retards
+-- 2. par lots de 100, upsert sur legacy_id
+-- 3. écrire le nouveau curseur = max(modifie_le) lu
+
+insert into comptes_miroir (legacy_id, nom, mrr, ...)
+values (...)
+on conflict (legacy_id) do update
+  set nom = excluded.nom, mrr = excluded.mrr,
+      synchronise_le = now();
+
+-- le coût, pour 1 300 comptes :
+--   complet   : 13 appels de 100 + 13 écritures /nuit
+--   incrémental : ~2 appels /nuit (40 changements)
+-- ×  contacts, opportunités, activités…</code></pre>
+      <p><code>on conflict do update</code> est ce qui rend le rejeu sûr. La marge de dix minutes est ce qui évite de rater un enregistrement modifié pendant le passage précédent. Les deux sont invisibles quand tout va bien, et c'est le but.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le champ de dernière modification qui bouge tout seul. Une propriété calculée (leçon 6) qui se recalcule chaque nuit met à jour la date de modification de <em>tous</em> les enregistrements — et la synchronisation incrémentale relit tout, chaque nuit, en croyant que tout a changé. Il faut soit exclure les champs calculés du déclenchement, soit les pousser dans une fenêtre où la synchro ne tourne pas.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Comptez les appels d'API par jour de l'intégration la plus active, et divisez par le nombre d'enregistrements réellement modifiés ce jour-là. Un ratio supérieur à 3 signifie qu'elle relit ce qui n'a pas changé. Le passage en incrémental est en général l'après-midi le plus rentable du trimestre.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>L'historique est une donnée</h3></div>
+
+  <p>Chaque fois qu'un champ change, le CRM sait — ou peut savoir — quelle était l'ancienne valeur, quelle est la nouvelle, quand, et par qui. C'est l'<strong>historique des propriétés</strong>, et c'est la donnée la plus sous-exploitée d'une instance. Toute la série en a eu besoin : la probabilité réelle par stage (cours 7), le nombre d'auteurs par champ (cours 9), qui a saisi 80 % et quand (cours 7), le temps passé dans chaque stage.</p>
+
+  <p>Et c'est aussi la donnée la plus fragile. Selon la plateforme, l'historique n'est conservé que pour les champs qu'on a choisi de suivre, avec un plafond par objet, pendant dix-huit à vingt-quatre mois — ou il existe pour tout mais n'est accessible qu'enregistrement par enregistrement, ce qui le rend inutilisable pour une analyse. Dans les deux cas, la règle est la même : <strong>l'historique s'exporte en continu vers le warehouse</strong>, parce que le CRM finira par l'oublier ou par le rendre inaccessible.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un champ d'état vous dit <em>où en est</em> un enregistrement. Son historique vous dit <em>comment il y est arrivé</em> — et c'est la seule chose qui permette de prédire où il va. Un deal au stage 4 depuis trois jours et un deal au stage 4 depuis quarante-cinq jours ont la même valeur de champ et des probabilités opposées.</p>
+      <p>Le cours 9 en a fait la méthode de Maud : les champs mentent, l'historique non. Un champ est écrit par plusieurs auteurs ; l'historique est écrit par le système, au moment du fait, et ne se modifie pas après. Il est <em>append-only</em> par nature. C'est pour ça qu'il faut le sortir du CRM avant qu'il ne disparaisse : on ne peut pas reconstituer un historique perdu.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La table du cours 9, avec la colonne la plus utile qu'on oublie toujours : la <strong>source</strong> du changement.</p>
+<pre><code class="language-sql">create table historique_proprietes (
+  id           bigserial primary key,
+  objet        text not null,
+  record_id    bigint not null,
+  champ        text not null,
+  ancienne     text, nouvelle text,
+  modifie_le   timestamptz not null,
+  modifie_par  text,            -- utilisateur ou app
+  source       text not null    -- 'ui','api','workflow',
+                                --  'import','sync'
+);
+create index on historique_proprietes
+  (objet, champ, modifie_le);
+
+-- temps passé dans chaque stage, par deal
+with s as (
+  select record_id, nouvelle::int as stage,
+         modifie_le,
+         lead(modifie_le) over (
+           partition by record_id order by modifie_le)
+           as sortie_le
+  from historique_proprietes
+  where objet = 'opportunite' and champ = 'stage'
+)
+select stage,
+  percentile_cont(0.5) within group
+    (order by sortie_le - modifie_le) as mediane,
+  percentile_cont(0.9) within group
+    (order by sortie_le - modifie_le) as p90
+from s where sortie_le is not null
+group by stage order by stage;</code></pre>
+      <p>La colonne <code>source</code> distingue un stage changé par un commercial d'un stage changé par un workflow ou un import. Au cours 7, c'est elle qui a montré que trois stages étaient franchis par un bouton. Sans elle, une action et une décision se ressemblent.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>L'historique des propriétés est une table append-only, écrite par le système, et c'est la seule source dont personne ne dispute la définition. Elle s'exporte <strong>en continu</strong>, pas quand on en a besoin — parce que quand on en a besoin, il est trop tard pour les dix-huit mois précédents. La leçon 12 raconte exactement ça.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Vérifiez que l'historique du champ de stage est exporté vers le warehouse. Puis calculez la médiane et le p90 du temps par stage. Si vous ne pouvez pas remonter à plus de dix-huit mois, notez la date à partir de laquelle vous pourrez — et regardez ce que le cours 7 n'aurait pas pu faire sans.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Les anti-patterns</h3></div>
+
+  <p>Une instance ne pourrit pas d'un coup. Elle pourrit par des choix qui étaient tous raisonnables le jour où ils ont été faits, et dont chacun a un nom, une requête de détection et une réparation. En voici sept, par ordre de dégâts.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Anti-pattern</th><th>Pourquoi on le fait</th><th>Ce qu'il coûte</th><th>La réparation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Le champ texte pour une catégorie</strong></td><td>« On ne sait pas encore toutes les valeurs »</td><td>1 900 orthographes pour 950 entreprises. Aucun regroupement possible.</td><td>Liste fermée + <code>autre</code> + revue mensuelle des <code>autre</code></td></tr>
+      <tr><td><strong>Le doublon toléré</strong></td><td>« On fusionnera plus tard »</td><td>Deux fiches, deux historiques, deux propriétaires, un client qui reçoit deux séquences</td><td>Clé de dédoublonnage à l'écriture (cours 11), fusion avec conservation de l'historique</td></tr>
+      <tr><td><strong>Le pipeline à 14 stages</strong></td><td>Chaque situation a eu droit à son étape : « relance 1 », « en attente devis »</td><td>Des stages qui sont des activités (cours 7). Probabilité incalculable.</td><td>5 ou 6 stages, critères côté client ; le reste en tâches</td></tr>
+      <tr><td><strong>La liste dans une chaîne</strong></td><td>« Il n'y a que deux ou trois sites »</td><td>Pas de date par site, pas d'expansion par site, pas de signal <code>sites_retires</code></td><td>Un objet (leçon 11)</td></tr>
+      <tr><td><strong>Les notes comme donnée</strong></td><td>« Je mets tout dans les notes, comme ça c'est là »</td><td>Le budget, le décideur, la date : illisibles par une requête, invisibles au forecast</td><td>Structuré pour ce qui se compte, texte libre à côté (cours 7)</td></tr>
+      <tr><td><strong>Un champ par campagne</strong></td><td>« Pour tracer qui a reçu quoi »</td><td>40 champs booléens, 38 périmés, un plafond qui approche</td><td>Un objet campagne, une association contact ↔ campagne</td></tr>
+      <tr><td><strong>Le standard détourné</strong></td><td>« <code>industry</code>, c'est à peu près le segment »</td><td>Un champ, deux sens, et les rapports natifs qui mentent</td><td>Leçon 4 : un custom nommé, le standard rendu à son sens</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Les sept ont une origine commune : <strong>on a modélisé pour aujourd'hui</strong>. Deux sites, trois valeurs, une campagne. Le CRM permet de le faire en trente secondes, et il ne dit jamais que la 500<sup>e</sup> ligne arrive.</p>
+      <p>Le test qui évite six des sept : <em>cette chose a-t-elle des dates ?</em> Un site a une date d'ouverture et de retrait. Une campagne a un début et une fin. Un rattachement contact ↔ compte a un <code>depuis</code> et un <code>jusqua</code>. Une catégorie n'en a pas — c'est une liste fermée. Une note n'en a qu'une — c'est une activité. <strong>Si une chose a des dates, c'est un objet.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Trois détecteurs, à faire tourner sur n'importe quelle instance avant d'y toucher.</p>
+<pre><code class="language-sql">-- 1. le texte qui devrait être une liste :
+--    beaucoup de valeurs distinctes une fois
+--    normalisées… mais moins que de lignes
+select champ,
+  count(*)                                   as lignes,
+  count(distinct valeur)                     as brutes,
+  count(distinct lower(regexp_replace(
+    valeur, '[^a-z0-9]', '', 'gi')))         as normalisees
+from valeurs_champs
+where objet = 'compte' and type = 'text'
+group by 1
+having count(distinct valeur) &gt; 1.3 *
+       count(distinct lower(regexp_replace(
+         valeur, '[^a-z0-9]', '', 'gi')));
+-- Kairo, jadis : compte.entreprise
+--   3 100 lignes, 1 900 brutes, 940 normalisées
+
+-- 2. les stages : combien, et combien franchis
+--    par un bouton (source = 'ui' en &lt; 5 s
+--    après le stage précédent)
+select count(distinct nouvelle) as stages
+from historique_proprietes
+where objet = 'opportunite' and champ = 'stage';
+
+-- 3. les doublons probables
+select lower(email), count(*)
+from contacts group by 1 having count(*) &gt; 1;
+select lower(regexp_replace(nom,'[^a-z0-9]','','gi')),
+       count(*)
+from comptes group by 1 having count(*) &gt; 1;</code></pre>
+      <p>La première requête est celle de la leçon 12 : 1 900 orthographes brutes, 940 après normalisation, pour 950 entreprises réelles. Un champ texte qui aurait dû être une clé étrangère.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Réparer les sept d'un coup. C'est le projet « refonte du CRM », et le cours 9 a dit ce qu'il en advient. On répare dans l'ordre des dégâts, un anti-pattern par mois, chacun avec une date de rupture et une ligne au changelog. Le premier est presque toujours la liste dans une chaîne, parce qu'il bloque tout le reste — et parce que c'est le seul qui demande de créer un objet.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites tourner les trois détecteurs. Classez ce qui remonte dans les sept lignes du tableau. Puis choisissez <em>un</em> anti-pattern, le plus coûteux, et écrivez sa réparation avec une date. Pas deux. Le deuxième attendra que le premier soit fini.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Migrer sans tout perdre</h3></div>
+
+  <p>Tôt ou tard, on change de CRM — parce qu'on a grandi, parce que le prix a changé, parce qu'une acquisition impose l'outil du groupe. La plupart des migrations sont vécues comme un export-import : on sort des CSV, on les recharge, on vérifie que les comptes sont là. Elles réussissent sur les comptes. Elles échouent sur tout le reste, et on s'en aperçoit six mois plus tard.</p>
+
+  <h4>Ce qu'une migration perd, par défaut</h4>
+
+  <ul>
+    <li><strong>L'historique des propriétés.</strong> Un export donne les valeurs courantes. Le passé reste dans l'ancien outil, puis disparaît avec l'abonnement.</li>
+    <li><strong>Les associations.</strong> Contact ↔ compte, contact ↔ opportunité, activité ↔ tout. Un CSV par objet ne porte pas les liens — et les identifiants changent à l'import.</li>
+    <li><strong>Les activités.</strong> Les e-mails synchronisés, les enregistrements d'appels, les pièces jointes : souvent absents de l'export, ou exportés sans leur corps.</li>
+    <li><strong>Les identifiants.</strong> Sans <code>legacy_id</code>, aucune intégration ne peut plus retrouver ses enregistrements, et aucune réconciliation n'est possible.</li>
+    <li><strong>La sémantique.</strong> Le modèle de l'ancien outil, recopié tel quel dans le nouveau (leçon 3), avec ses anti-patterns.</li>
+  </ul>
+
+  <h4>La méthode</h4>
+
+  <ol>
+    <li><strong>Le catalogue</strong> (cours 9) de l'instance source, complet, avec les taux de remplissage. Tout ce qui n'est pas lu ne migre pas.</li>
+    <li><strong>Le modèle cible</strong>, dessiné sur papier : objets, cardinalités, faits portés. C'est une remodélisation, pas une copie.</li>
+    <li><strong>La table de correspondance</strong> : chaque champ source → un champ cible, une transformation, ou <em>abandonné avec une raison</em>.</li>
+    <li><strong>L'historique</strong> exporté vers le warehouse <em>avant</em> tout, en entier — parce qu'il ne rentrera pas dans le nouveau CRM et qu'il ne doit pas mourir.</li>
+    <li><strong>Un essai à blanc</strong> sur un bac à sable, avec réconciliation par comptage : autant de comptes, de contacts, d'associations, d'opportunités ouvertes des deux côtés.</li>
+    <li><strong>Deux semaines en parallèle</strong>, puis une bascule datée — une <code>rupture_le</code> pour tous les rapports.</li>
+    <li><strong>L'ancienne instance en lecture seule six mois.</strong> Pas résiliée : consultable.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Une migration est <strong>le seul moment où l'on peut remodéliser sans dette</strong> — parce qu'on réécrit tout de toute façon. C'est aussi le moment où l'on est le plus tenté de ne pas le faire, parce que le calendrier presse et que « on remodélisera après ». On ne remodélise jamais après : après, il y a des utilisateurs, des rapports, et la dette recommence.</p>
+      <p>Le coût d'une migration n'est pas l'intégrateur. C'est le temps des équipes pendant les deux semaines de parallèle, et ce qu'on découvre avoir perdu six mois plus tard. Le premier se budgète. Le second est ce que la leçon 12 raconte.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La table de correspondance et la réconciliation par comptage — les deux artefacts sans lesquels une migration n'est pas vérifiable.</p>
+<pre><code class="language-sql">create table mapping_migration (
+  objet_source  text, champ_source text,
+  objet_cible   text, champ_cible  text,
+  transformation text,    -- 'tel quel', 'split',
+                          -- 'normalise', 'derive'
+  abandonne     boolean not null default false,
+  raison        text,     -- obligatoire si abandonné
+  rempli_pct    numeric,  -- dans la source
+  primary key (objet_source, champ_source)
+);
+
+-- et sur chaque objet cible, toujours :
+alter table comptes add column legacy_id text unique;
+
+-- réconciliation par comptage, à blanc puis
+-- le jour de la bascule
+select 'comptes' as objet,
+  (select count(*) from src.comptes)          as source,
+  (select count(*) from cible.comptes)        as cible
+union all
+select 'contacts_comptes',
+  (select count(*) from src.contacts_comptes),
+  (select count(*) from cible.contacts_comptes)
+union all
+select 'opportunites_ouvertes',
+  (select count(*) from src.opportunites
+     where stage between 1 and 5),
+  (select count(*) from cible.opportunites
+     where stage between 1 and 5);
+-- tout écart non expliqué bloque la bascule.</code></pre>
+      <p>La ligne <code>contacts_comptes</code> est celle qu'on oublie et celle qui compte : si les comptes et les contacts sont au complet mais pas les associations, la migration a réussi sur les nœuds et échoué sur le graphe.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Une migration est une remodélisation avec une date. On exporte l'historique en premier, on garde les identifiants, on réconcilie par comptage — associations comprises — et on laisse l'ancienne instance en lecture seule six mois. Ce qui n'est pas dans la table de correspondance, avec une raison, n'existe plus le lendemain.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sans migration en vue, faites quand même l'étape 4 : exportez l'historique des propriétés vers le warehouse, en continu. Et ajoutez <code>legacy_id</code> à vos objets dès maintenant. Ce sont les deux choses qu'on regrette toujours de ne pas avoir faites avant, et aucune ne demande un projet.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Remodéliser avant que ça coûte</h3></div>
+
+  <p>Suite directe du cours 9. Maud a nettoyé les champs, posé le catalogue, retiré les droits d'admin. Deux choses la ramènent au modèle lui-même. Léa signale que <code>changement_admin</code> (cours 8) rate des départs : des administrateurs qui quittent l'entreprise sans que leur contact soit jamais détaché. Et Tom trouve, dans la revue hebdo, un deal à « 2 interlocuteurs entrants » dont les deux sont la même personne, en double. Les deux symptômes ont la même cause : <strong>les relations sont des champs</strong>.</p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Semaine 1 · le diagnostic</span>
+      <h5>Trois relations stockées dans du texte</h5>
+      <ul>
+        <li><code>compte.sites</code> : une chaîne. « Lyon, Nantes, Rennes ». 78 % des valeurs contiennent un séparateur. Kairo facture <em>par site</em> depuis le premier jour.</li>
+        <li><code>compte.interlocuteurs</code> : une chaîne de noms, tenue à la main par les CSM, parce que la relation contact ↔ compte native était « pas fiable » — 23 % d'orphelins, 6 % de mauvais rattachements.</li>
+        <li>Le rôle d'un contact sur un compte (admin, responsable de site, facturation) : nulle part. Dans les notes, parfois.</li>
+      </ul>
+      <p>Maud et Rayan décident de ne pas migrer. Ils remodélisent <strong>en place</strong>, sur la même instance, un objet à la fois.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaines 2 à 4 · le site devient un objet</span>
+      <h5>4 100 sites, chacun avec ses dates</h5>
+      <p>Un objet personnalisé <em>Site</em> : nom, ville, <code>ouvert_le</code>, <code>retire_le</code>, <code>nb_employes</code>, associé à son compte et à son contact responsable. Rayan écrit le script qui découpe les 1 300 chaînes, normalise les villes et crée <strong>4 100 sites</strong> — avec une revue à la main des 140 comptes où le découpage est ambigu.</p>
+      <div class="objet">
+        <div class="sh"><span class="nom">site</span><span class="alias">objet personnalisé · 4 100 enregistrements</span></div>
+        <div class="f"><span class="n">compte_id</span><span class="t">fk → compte</span><span class="d">Un site appartient à un compte. Association native, pas un champ.</span></div>
+        <div class="f"><span class="n fk">responsable_contact_id</span><span class="t">fk → contact</span><span class="d">Le responsable du site — celui que le jalon d'onboarding du cours 8 veut voir invité.</span></div>
+        <div class="f"><span class="n">ouvert_le</span><span class="t">date</span><span class="d">L'expansion (cours 8) est un site avec un <code>ouvert_le</code> dans le mois.</span></div>
+        <div class="f"><span class="n">retire_le</span><span class="t">date</span><span class="d">La contraction, et le signal <code>sites_retires</code>. Jamais supprimé : daté.</span></div>
+        <div class="f"><span class="n">ville · nb_employes</span><span class="t">text · int</span><span class="d">Normalisés à la création. La ville est une liste, pas un texte.</span></div>
+      </div>
+      <p>Le champ <code>compte.sites</code> passe en lecture seule avec une <code>deprecie_le</code> à six mois. <code>nb_sites</code> devient une propriété calculée, comptée sur les sites sans <code>retire_le</code>, avec sa date de calcul.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaines 5 à 7 · la relation contact ↔ compte</span>
+      <h5>Des libellés et des dates, pas une chaîne</h5>
+      <p>Les associations natives reçoivent des libellés — <em>Admin</em>, <em>Responsable de site</em>, <em>Facturation</em>, <em>Direction</em> — et deux propriétés d'association, <code>depuis</code> et <code>jusqua</code>. Le contact responsable d'un site est une association site → contact, pas un texte.</p>
+      <p>Les 23 % d'orphelins sont traités par le matching du cours 11 (domaine, puis validation manuelle pour les domaines de groupe) : <strong>23 % → 4 %</strong>. Les 6 % de mauvais rattachements sont repris à la main sur les 200 plus gros comptes, où ils se concentrent.</p>
+      <p>Et la règle du cours 9 : quand une personne part, on remplit <code>jusqua</code>. On ne supprime pas, on ne « désactive » pas. Le signal <code>changement_admin</code> lit désormais cette date.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 8 · l'historique sort</span>
+      <h5>Un export nocturne vers le warehouse</h5>
+      <p>L'historique des propriétés des quatre objets — plus le nouveau — est exporté chaque nuit, en incrémental, dans <code>historique_proprietes</code> avec sa colonne <code>source</code>. Ce qui existe dans le CRM y reste ; ce qui va disparaître dans dix-huit mois est déjà ailleurs.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Mois 3 · ce que ça a changé</span>
+      <h5>Trois signaux qui marchent, un rapport qui n'existait pas</h5>
+      <ul>
+        <li><code>changement_admin</code> détecte les départs via <code>jusqua</code> : rappel du signal <strong>58 % → 89 %</strong> sur les départs vérifiés a posteriori.</li>
+        <li><code>sites_retires</code> (cours 8) n'a plus besoin de comparer des chaînes : c'est un <code>retire_le</code> renseigné.</li>
+        <li>Le <code>count(distinct contact_id)</code> du cours 7 compte des personnes, plus des doublons.</li>
+        <li>L'expansion par site (cours 8) devient un rapport natif : sites ouverts par mois, par segment, par CSM. Il n'existait pas parce que le site n'existait pas.</li>
+      </ul>
+      <p>Coût : huit semaines, Maud à 50 %, Rayan à 30 %, aucun intégrateur, aucune migration. Environ <strong>9 000 €</strong> de temps. Rien n'a été perdu, parce que rien n'a été déplacé.</p>
+    </div>
+  </div>
+
+  <h4>Ce qui a fait marcher l'histoire</h4>
+
+  <ul>
+    <li><strong>En place, un objet à la fois.</strong> Pas de migration, pas de refonte. Le site d'abord, parce qu'il bloquait trois signaux et un rapport.</li>
+    <li><strong>Les anciens champs sont restés</strong>, en lecture seule, six mois. Personne n'a perdu sa chaîne « Lyon, Nantes, Rennes » le jour où elle est devenue trois objets.</li>
+    <li><strong>Les dates sur les relations.</strong> <code>depuis</code>, <code>jusqua</code>, <code>ouvert_le</code>, <code>retire_le</code>. Tout ce qui a rendu les signaux du cours 8 fiables tient dans quatre colonnes de dates.</li>
+    <li><strong>L'historique exporté pendant qu'il existe.</strong> Sans attendre d'en avoir besoin.</li>
+  </ul>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Pourquoi un <strong>objet</strong> Site, et pas simplement un champ <code>nb_sites</code> numérique bien tenu ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Parce qu'un site a des dates, et qu'un champ ne peut pas en porter.</strong></p>
+      <p><code>nb_sites = 3</code> dit combien. Il ne dit pas <em>lesquels</em>, ni depuis quand, ni lequel a été retiré le mois dernier, ni qui en est responsable. Or tout ce que Kairo mesure sur la rétention passe par là : l'expansion est un site <em>ouvert</em> (une date), la contraction un site <em>retiré</em> (une date), le jalon d'onboarding un responsable de <em>deuxième</em> site <em>invité</em> (une date). Un nombre ne porte aucune de ces dates. Un objet les porte toutes.</p>
+      <p>La règle générale, celle du bandeau de ce cours : <strong>si une chose a des dates, c'est un objet.</strong> Si elle n'en a pas, c'est une liste fermée. Si elle n'en a qu'une, c'est une activité.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Dix-huit mois, puis la facture</h3></div>
+
+  <p>Un retour en arrière. Avant le CRM que la série décrit depuis le cours 3, Kairo en a eu un autre — un outil gratuit choisi au mois 2, quand Tom était le seul commercial et que le besoin était « une liste de qui on a appelé ». C'est l'histoire de cet outil, des dix-huit mois pendant lesquels il a pourri, et de la migration qui a suivi. Elle explique en passant pourquoi certaines analyses de cette série n'ont jamais pu remonter au-delà d'une certaine date.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Mois 2 · le choix</span>
+      <h5>Un contact, un champ « entreprise »</h5>
+      <p>L'outil a des contacts. Il a aussi un objet entreprise, mais personne ne l'active : Tom tape le nom de la société dans un champ texte du contact, <code>entreprise</code>. Les sites vont dans un autre champ texte. L'état du deal est un picklist <code>statut</code> sur le contact — il n'y a pas d'opportunité. Tout fonctionne. Il y a 80 contacts.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 6 · le premier commercial</span>
+      <h5>Le picklist devient un pipeline à 14 valeurs</h5>
+      <p>Un deuxième commercial arrive. Chaque situation rencontrée a droit à sa valeur de <code>statut</code> : « à rappeler », « devis envoyé », « en attente devis », « relance 1 », « relance 2 », « démo faite », « démo à planifier »… Quatorze valeurs, dont onze sont des <em>actions du vendeur</em>. Le cours 7 mettra trois ans à s'en remettre.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 10 · le marketing automation</span>
+      <h5>Les doublons</h5>
+      <p>Inès branche l'outil d'inscription à l'essai. Il crée un contact par inscription, par e-mail exact — <code>Nadia.B@…</code> et <code>nadia.b@…</code> sont deux personnes. Un client qui s'inscrit deux fois à l'essai a deux fiches, deux statuts, deux séquences. Personne ne fusionne : « on le fera quand on aura le temps ».</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 14 · l'état des lieux que personne ne fait</span>
+      <h5>3 100 contacts, 41 % de doublons, 1 900 entreprises pour 950</h5>
+      <p>Le champ <code>entreprise</code> contient 1 900 orthographes distinctes pour environ 950 entreprises réelles — « Groupe Vervain », « vervain », « Vervain (crèches) », « GROUPE VERVAIN SAS ». Aucun rapport par compte n'est possible. Le MRR par client se fait dans un tableur, à partir de la facturation, en recopiant les noms à la main.</p>
+      <p>C'est le moment où une remodélisation en place aurait coûté deux semaines. Personne ne la fait : le tableur marche.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 16 · la décision</span>
+      <h5>« On change d'outil »</h5>
+      <p>Nadia veut un pipeline, un forecast et un rapport par client. L'outil gratuit ne le fera pas ; on choisit celui que la série décrit depuis. Un intégrateur est retenu pour la migration. Onze semaines, <strong>24 000 €</strong>.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 20 · la migration</span>
+      <h5>Les comptes sont là. Le reste, non.</h5>
+      <p>L'intégrateur exporte les contacts, normalise le champ <code>entreprise</code> pour créer des comptes, importe. Réconciliation par comptage sur les comptes et les contacts : correct. Ce qui n'a pas été compté :</p>
+      <ul>
+        <li><strong>L'historique des propriétés</strong> : l'export ne contient que les valeurs courantes. Quatorze mois de changements de <code>statut</code> disparaissent avec la résiliation de l'ancien outil. <em>C'est pour ça que la probabilité réelle par stage du cours 7 n'a jamais pu remonter au-delà de la migration.</em></li>
+        <li><strong>Les activités</strong> : les e-mails synchronisés sont exportés sans leur corps, les appels sans leur durée. 30 % des activités sont perdues ou vides.</li>
+        <li><strong>Le rattachement contact ↔ compte</strong>, reconstruit par domaine d'e-mail : les groupes à plusieurs domaines et les adresses personnelles donnent <strong>9 % de mauvais rattachements</strong> — les 6 % que Maud trouvera deux ans plus tard viennent de là.</li>
+        <li><strong>Les identifiants</strong> : aucun <code>legacy_id</code>. L'outil de facturation, qui pointait sur les anciens contacts, doit être re-branché à la main.</li>
+      </ul>
+    </div>
+
+    <div class="ev">
+      <span class="when">Mois 21 · la facture</span>
+      <h5>38 000 € et un passé qui n'existe plus</h5>
+      <p>24 000 € d'intégrateur, trois semaines de Rayan, 20 % de l'équipe commerciale pendant deux semaines de parallèle : environ <strong>38 000 €</strong>. Et une perte qui ne se chiffre pas : quatorze mois d'historique, que personne ne pourra jamais reconstituer.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic</h4>
+
+  <ol>
+    <li><strong>Pas d'objet compte au mois 2.</strong> Il existait, il fallait cliquer. Un champ texte a paru plus simple pour 80 contacts. À 3 100, il a coûté une migration.</li>
+    <li><strong>Un pipeline construit par accumulation.</strong> Chaque valeur de <code>statut</code> était une réponse à une situation réelle. Personne n'a jamais demandé si c'était un état ou une action.</li>
+    <li><strong>Le doublon toléré</strong>, parce que la fusion était « pour plus tard ». Plus tard, il y en avait 1 270.</li>
+    <li><strong>La migration vue comme un export-import.</strong> L'intégrateur a livré ce qu'on lui a demandé : les comptes et les contacts. Personne n'avait écrit que l'historique et les associations devaient être comptés.</li>
+    <li><strong>Le tableur qui marche.</strong> C'est lui qui a rendu les dix-huit mois supportables. Une dette qui ne fait pas mal n'est pas remboursée.</li>
+  </ol>
+
+  <h4>Le fix, en trois temps</h4>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">1 · ce qui a pu être sauvé</span>
+      <h5>L'ancien outil en lecture seule, un an</h5>
+      <p>Rayan obtient que l'abonnement gratuit reste ouvert. Il exporte, fiche par fiche via l'API, ce que l'export en masse n'avait pas donné — l'historique de <code>statut</code> pour les 400 contacts encore en cours de vente. Le reste est perdu.</p>
+    </div>
+    <div class="ev">
+      <span class="when">2 · le modèle, cette fois</span>
+      <h5>Cinq stages, un objet compte, une clé de dédoublonnage</h5>
+      <p>Le pipeline est reconstruit à cinq stages avant le premier import — c'est celui que le cours 7 trouvera encore imparfait, mais c'est un pipeline. Le compte est un objet. L'e-mail est normalisé à l'écriture, en minuscules, et sert de clé.</p>
+    </div>
+    <div class="ev">
+      <span class="when">3 · la règle</span>
+      <h5>« Le moment de modéliser, c'est avant la 500<sup>e</sup> ligne »</h5>
+      <p>Écrite par Nadia, pas par Rayan. Et sa conséquence pratique, celle que la leçon 11 appliquera deux ans plus tard : on remodélise en place, un objet à la fois, dès qu'un champ texte contient une liste — jamais au moment où on change d'outil.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Les règles écrites après</span>
+    <p>(1) <strong>Un objet par chose qui a des dates</strong>, dès le premier jour — le compte, le site, la campagne. (2) Une catégorie est une liste fermée, jamais un texte. (3) Le doublon se bloque à l'écriture, pas à la fusion. (4) Une migration se réconcilie <strong>par comptage sur les associations et l'historique</strong>, pas seulement sur les fiches. (5) L'historique des propriétés est exporté en continu, parce que le jour où on en a besoin, il n'est plus là.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>La migration a coûté 38 000 €. Quel était le coût de la même remodélisation au <strong>mois 4</strong> — et pourquoi personne ne l'a faite ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Deux jours, et parce que rien ne faisait mal.</strong></p>
+      <p>Au mois 4, Kairo avait 200 contacts et un commercial. Activer l'objet compte, rattacher 200 contacts à une centaine d'entreprises et remplacer le champ texte, c'est un après-midi pour Tom et un après-midi pour Rayan. Personne ne l'a fait parce qu'aucun rapport n'était encore impossible, qu'aucun doublon n'existait encore, et que le champ texte donnait la même information en apparence.</p>
+      <p>La dette de modèle a cette propriété : <strong>son coût de remboursement est à peu près proportionnel au nombre de lignes, et sa douleur est nulle jusqu'à ce qu'un rapport devienne impossible.</strong> Entre les deux, le tableur. C'est pourquoi la règle n'est pas « remodéliser quand ça fait mal » mais « remodéliser avant la 500<sup>e</sup> ligne » — un seuil arbitraire, comme tout dans cette série, dont le seul mérite est d'arriver avant la douleur.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler sur n'importe quelle instance, avant d'y brancher quoi que ce soit. Les quatre premiers points sont le modèle ; sans eux, le reste de la série ne tient pas.</p>
+  <ul>
+    <li>Le schéma de l'instance est <strong>écrit en SQL sur une page</strong> : objets, champs qui comptent, clés étrangères, cardinalités.</li>
+    <li><strong>Un fait vit sur l'objet dont il partage le cycle de vie.</strong> La source sur le compte, le stage sur l'opportunité, le champion en clé étrangère sur l'opportunité.</li>
+    <li>Aucun champ texte ne contient une liste. <strong>Si une chose a des dates, c'est un objet</strong> ; sinon, une liste fermée ; si elle n'en a qu'une, une activité.</li>
+    <li>La relation contact ↔ compte est une <strong>association avec rôle, <code>depuis</code> et <code>jusqua</code></strong>. Quand une personne part, on ferme la ligne.</li>
+    <li>Les orphelins et les mauvais rattachements sont <strong>mesurés</strong>. L'association par domaine est une proposition, jamais une écriture.</li>
+    <li>Les cassures propres à la plateforme sont connues : <strong>objet lead ou pas, un compte ou plusieurs, historique par champ ou global, formule ou roll-up</strong>.</li>
+    <li>Standard quand la plateforme comprend le fait, custom quand il est à vous, <strong>jamais un standard détourné</strong> ni doublé.</li>
+    <li>Les champs custom portent un <strong>préfixe</strong> et vivent dans un groupe à part.</li>
+    <li>Tout champ calculé est en <strong>lecture seule</strong>, porte sa <strong>date de calcul</strong>, et sa formule est au catalogue. Une alerte surveille sa fraîcheur.</li>
+    <li>On calcule <strong>là où vivent les données sources</strong>. Un champ calculé dans le CRM depuis des données hors CRM est un cache.</li>
+    <li>Les intégrations sont <strong>incrémentales, par lots, idempotentes</strong>, avec backoff sur <code>429</code>. Le ratio appels / enregistrements modifiés est suivi.</li>
+    <li>Les champs calculés ne déclenchent pas la synchronisation incrémentale.</li>
+    <li>L'<strong>historique des propriétés est exporté en continu</strong> vers le warehouse, avec la colonne <code>source</code> du changement.</li>
+    <li>Le temps par stage — médiane et p90 — est calculable depuis cet historique.</li>
+    <li>Les sept anti-patterns ont leurs <strong>détecteurs</strong> qui tournent. On en répare un par mois, pas sept d'un coup.</li>
+    <li>Chaque objet a un <strong><code>legacy_id</code></strong>, migration prévue ou non.</li>
+    <li>Une migration a une <strong>table de correspondance</strong> avec les abandons motivés, et se réconcilie <strong>par comptage sur les associations</strong>, pas seulement sur les fiches.</li>
+    <li>L'ancienne instance reste en lecture seule six mois. On remodélise en place, un objet à la fois — <strong>avant la 500<sup>e</sup> ligne</strong>, jamais au moment de changer d'outil.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-10-crm-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La donnée GTM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Mulish:wght@400;600;700&family=Sometype+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#27351F; --ink-2:#324428; --ink-3:#3E5331;
+  --paper:#F3F4EF; --card:#FFFFFF;
+  --accent:#FFB86B; --accent-d:#A85D12; --second:#8EC9F0; --second-d:#2C6FA3;
+  --contour:#A3AE96;
+  --alert:#D9483B; --text:#1D2417; --muted:#5F6A55;
+  --line:#E0E4D8;
+  --sans:'Mulish',system-ui,sans-serif;
+  --disp:'Familjen Grotesk',system-ui,sans-serif;
+  --mono:'Sometype Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#CBD3C2;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(163,174,150,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(163,174,150,.28)}
+.progress-bar{height:5px;background:rgba(163,174,150,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#B9C2AE;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(163,174,150,.18);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#8A967E}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:700;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#C8D0BF;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:var(--second-d)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:700}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(255,184,107,.18);color:#FFD3A3;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#EBEEE4;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#C8D0BF;white-space:pre}
+.schema pre strong{color:#fff;font-weight:700}
+
+/* ---------- FICHE DE SOURCE (signature) ---------- */
+.src{background:var(--ink);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.src.bad{border-left-color:var(--alert)}
+.src .sh{padding:13px 20px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.src .sh .nom{font-family:var(--mono);font-size:13.5px;font-weight:500;color:#fff}
+.src .sh .cout{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent)}
+.src.bad .sh .cout{color:#F5B3AB}
+.src .r{padding:11px 20px;border-top:1px solid rgba(163,174,150,.2);font-size:14.9px;color:#C8D0BF;display:flex;gap:16px;align-items:baseline}
+.src .r:first-of-type{border-top:none}
+.src .r .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);min-width:130px;flex-shrink:0;padding-top:3px}
+.src .r.warn .k{color:var(--second)}
+.src .r strong{color:#fff}
+.src .r code{font-family:var(--mono);font-size:12.2px;background:rgba(255,184,107,.18);color:#FFD3A3;padding:1.5px 5px;border-radius:4px}
+
+/* ---------- COMPARAISON D'ATTRIBUTION (signature) ---------- */
+.attrib{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:26px 0;overflow:hidden}
+.attrib .ah{background:var(--ink);color:#fff;padding:11px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.attrib .ah span:last-child{color:var(--accent)}
+.attrib .row{display:grid;grid-template-columns:150px 1fr 60px;gap:6px 16px;padding:12px 20px;border-top:1px solid var(--line);align-items:center;font-size:14.5px}
+.attrib .row .m{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:14px}
+.attrib .row .bar{display:flex;height:14px;border-radius:5px;overflow:hidden;background:#EBEEE4}
+.attrib .row .bar i{display:block;height:100%}
+.attrib .row .bar .seo{background:var(--second)}
+.attrib .row .bar .out{background:var(--accent)}
+.attrib .row .bar .pql{background:var(--ink-3)}
+.attrib .row .bar .med{background:#C9D0BC}
+.attrib .row .pct{font-family:var(--mono);font-size:12px;color:var(--accent-d);text-align:right}
+.attrib .leg{padding:10px 20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+.attrib .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#1B2614!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCEEEB;border-color:#F3D3CC}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#FFF2E3;border-color:#F7DDBC}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#E9F3FB;border-color:#C8E1F3}
+.key .label{color:var(--second-d)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#F8F9F5}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.cool:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#C8D0BF}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz code{font-family:var(--mono);font-size:12.4px;background:rgba(255,184,107,.18);color:#FFD3A3;padding:1.5px 5px;border-radius:4px}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(163,174,150,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B4BDA8}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#C8D0BF}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A2AC97;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(163,174,150,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+.final li code{font-family:var(--mono);font-size:12.4px;background:rgba(255,184,107,.18);color:#FFD3A3;padding:1.5px 5px;border-radius:4px}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(39,53,31,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .src .r{flex-direction:column;gap:3px}
+  .src .r .k{min-width:0}
+  .attrib .row{grid-template-columns:1fr}
+  .attrib .row .m{text-align:left}
+}
+</style>
+</head>
+<body>
+
+
+
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 11/12</div>
+    <h1>La donnée GTM</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — La matière</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>L'enrichissement</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>La déduplication</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Le matching</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>La normalisation</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — La machine</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Le lead routing</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>L'attribution</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>La fraîcheur</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Une source qui se dégrade</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Build vs buy</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Le RGPD en pratique</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Le délai divisé par six</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Deux comptes pour un e-mail</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 11 sur 12</span><span>Bloc machine</span></div>
+  <h2>La donnée GTM</h2>
+  <p>La matière première de tout ce qui précède : d'où viennent les faits sur un compte, comment on sait que deux fiches sont la même entreprise, qui reçoit un lead et pourquoi, et à quel canal on attribue une signature. Chaque opération de ce cours a l'air d'un détail technique. Chacune décide d'un chiffre que quelqu'un présentera comme un fait. <strong>Un identifiant n'est jamais la chose qu'il identifie.</strong></p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>L'enrichissement</h3></div>
+
+  <p>Un compte créé par un formulaire a un e-mail, parfois un nom d'entreprise. C'est tout. Le score de fit du cours 2 a besoin de l'effectif, du nombre de sites, du secteur ; le routing de la leçon 5 a besoin du segment ; l'outbound du cours 5 a besoin d'un prénom et d'un poste. <strong>L'enrichissement est l'opération qui va chercher ces faits ailleurs</strong> — et « ailleurs » est le mot qui compte, parce que chaque ailleurs a sa couverture, son exactitude, sa fraîcheur et son prix.</p>
+
+  <h4>D'où viennent les faits</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Source</th><th>Ce qu'elle sait</th><th>Ce qu'elle ne sait pas</th><th>Prix</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Les registres publics</strong> — Sirene en France, les registres du commerce ailleurs</td><td>L'entité légale : SIREN, raison sociale, adresse, effectif par tranche, code NAF, établissements</td><td>Les personnes. Le site web. L'effectif exact.</td><td>Gratuit</td></tr>
+      <tr><td><strong>Les fournisseurs de données</strong></td><td>Les contacts, les postes, les technologies, parfois l'effectif « réel »</td><td>Les PME françaises de 20 à 200 personnes, souvent. Leur couverture est faite pour les grands comptes anglophones.</td><td>Par enregistrement ou par crédit</td></tr>
+      <tr><td><strong>Le site web du compte</strong> — scraping, extraction par LLM (cours 12)</td><td>Ce que l'entreprise dit d'elle-même : ses sites, ses métiers, ses offres d'emploi</td><td>Ce qui n'est pas écrit. Et il casse dès que le site change.</td><td>Du temps d'ingénieur, et de la maintenance</td></tr>
+      <tr><td><strong>Le produit</strong> — les events du cours 6</td><td>Ce que le compte fait <em>chez vous</em> : sites créés, utilisateurs invités</td><td>Tout ce qui se passe avant l'inscription</td><td>Gratuit, et le plus fiable</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="src">
+    <div class="sh"><span class="nom">sirene</span><span class="cout">registre public · 0 €</span></div>
+    <div class="r"><span class="k">Ce qu'elle donne</span><span>SIREN, raison sociale, code NAF, tranche d'effectif, <strong>la liste des établissements</strong> — donc, pour Kairo, une première estimation du nombre de sites.</span></div>
+    <div class="r"><span class="k">Couverture ICP</span><span><strong>97 %</strong> sur l'échantillon. Ce qui manque : les comptes dont le nom saisi ne matche rien — un problème de normalisation (leçon 4), pas de source.</span></div>
+    <div class="r"><span class="k">Exactitude</span><span>96 % sur la raison sociale et le NAF. L'effectif est une tranche déclarée, parfois vieille de deux ans.</span></div>
+    <div class="r"><span class="k">Fraîcheur</span><span>Mise à jour continue côté registre ; Kairo relit chaque compte ICP tous les 12 mois.</span></div>
+    <div class="r warn"><span class="k">Ce qu'elle ne dit pas</span><span>Aucune personne, aucun e-mail, aucun site web. Et un établissement n'est pas un site au sens de Kairo : un siège administratif compte, un entrepôt aussi.</span></div>
+  </div>
+
+  <div class="src">
+    <div class="sh"><span class="nom">vendeur_a</span><span class="cout">fournisseur · 0,35 € / contact</span></div>
+    <div class="r"><span class="k">Ce qu'il donne</span><span>Des personnes : nom, poste, e-mail professionnel, parfois un téléphone. C'est ce que la cascade du cours 5 va chercher.</span></div>
+    <div class="r"><span class="k">Couverture ICP</span><span><strong>61 %</strong> des comptes ont au moins un contact au bon rôle. La brochure disait « plus de 90 % des entreprises françaises » — des entreprises, pas des PME de 20 à 200.</span></div>
+    <div class="r"><span class="k">Exactitude</span><span>84 % des e-mails délivrables à la vérification (cours 5). Le poste est juste dans 7 cas sur 10.</span></div>
+    <div class="r"><span class="k">Fraîcheur</span><span>Inconnue par contact — le fournisseur ne donne pas de date. Kairo stocke la sienne : <code>obtenu_le</code>, et relit à 9 mois.</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne dit pas</span><span>Le nombre de sites, le segment, rien de ce qui fait l'ICP. Et il ne sait pas qu'une personne s'est opposée chez vous — il la renverra (leçon 10).</span></div>
+  </div>
+
+  <p>Kairo a testé cinq fournisseurs sur les mêmes 200 comptes vérifiés à la main. Le meilleur couvrait l'effectif de <strong>61 %</strong> d'entre eux avec 84 % d'exactitude à ±20 %. Sirene couvrait 97 % — par tranche, sans un seul contact. Aucune source ne suffit ; la question n'est jamais <em>laquelle</em>, c'est <em>dans quel ordre</em>, et c'est la cascade du cours 5.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le cours 2 a posé les trois propriétés d'une source : la <strong>couverture</strong> (sur combien de vos comptes elle a une réponse), l'<strong>exactitude</strong> (combien de réponses sont justes), la <strong>fraîcheur</strong> (de quand date la réponse). Ce cours en ajoute une quatrième, le <strong>coût</strong>, et une règle : on ne connaît aucune des trois premières sans un échantillon vérifié à la main.</p>
+      <p>Deux cents comptes que quelqu'un a appelés, ou dont quelqu'un a lu le site. C'est le seul instrument de mesure qui existe. Sans lui, la couverture annoncée par le fournisseur est un chiffre marketing, et l'exactitude est une croyance.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un fait enrichi ne remplace jamais un champ. Il s'ajoute, avec sa source et sa date, et une vue décide de la valeur retenue.</p>
+<pre><code class="language-sql">create table enrichissements (
+  id         bigserial primary key,
+  compte_id  bigint not null references comptes(id),
+  champ      text not null,        -- 'effectif', 'nb_sites'
+  valeur     text not null,
+  source     text not null,        -- 'sirene', 'vendeur_a',
+                                   -- 'site_web_llm', 'produit'
+  obtenu_le  date not null,
+  confiance  numeric(3,2)          -- 0..1, si la source en donne
+);
+
+-- la valeur retenue : priorité par source,
+-- puis la plus fraîche
+create view v_compte_effectif as
+select distinct on (compte_id) compte_id, valeur, source, obtenu_le
+from enrichissements
+where champ = 'effectif'
+order by compte_id,
+  case source when 'produit'  then 1
+              when 'sirene'   then 2
+              when 'vendeur_a' then 3
+              else 9 end,
+  obtenu_le desc;</code></pre>
+      <p>La règle qui découle : <strong>on n'écrase jamais un fait, on en empile un nouveau</strong>. C'est ce qui permet la leçon 7 (la fraîcheur) et la leçon 8 (une source qui se dégrade). Un champ écrasé n'a ni passé ni provenance.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>L'enrichissement automatique de tout, à l'entrée. Chaque contact créé déclenche trois fournisseurs. C'est simple, c'est cher, et ça enrichit à 90 % des comptes qu'on ne travaillera jamais — hors ICP, doublons, adresses personnelles. L'ordre est l'inverse : filtrer avec le gratuit (registre, domaine), enrichir avec le payant seulement ce qui a passé le filtre. Chez Kairo, ça a divisé la facture d'enrichissement par quatre sans perdre un compte utile.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Constituez l'échantillon : 200 comptes de l'ICP, vérifiés à la main sur trois champs. Faites tourner chaque source dessus. Vous avez maintenant une couverture et une exactitude mesurées par source et par champ — et probablement une surprise sur celle que vous payez le plus cher.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>La déduplication</h3></div>
+
+  <p>Un doublon, c'est deux enregistrements pour une seule chose réelle. Le cours 10 a montré d'où ils viennent — la casse d'un e-mail, un import, une intégration qui crée sans chercher. Cette leçon montre comment on les empêche, comment on les trouve, et surtout comment on les fusionne <em>sans casser autre chose</em>, parce qu'une fusion est l'opération la plus destructrice qu'on puisse faire dans un CRM.</p>
+
+  <h4>Trois niveaux</h4>
+
+  <ol>
+    <li><strong>Empêcher à l'écriture.</strong> Une clé unique normalisée — l'e-mail en minuscules, sans espaces — et une recherche avant toute création. C'est le niveau qui coûte le moins et que personne ne met en place, parce qu'il faut le faire dans chaque outil qui écrit.</li>
+    <li><strong>Détecter.</strong> Les doublons exacts, par clé. Puis les doublons probables, par similarité — sur un sous-ensemble restreint par une clé de blocage (même domaine, même ville), sinon la comparaison est en n².</li>
+    <li><strong>Résoudre.</strong> La fusion : quelle fiche survit, quelle valeur gagne pour chaque champ, où vont les associations et l'historique. Et un journal, parce que la fusion est irréversible dans l'outil.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le mot important est <strong>survivance</strong> (survivorship) : quand deux fiches fusionnent, chaque champ doit choisir une valeur. Le plus récent ? Le plus rempli ? Celui de la source la plus fiable ? Il n'y a pas de bonne réponse générale — il y a une règle <em>par champ</em>, écrite dans le catalogue du cours 9.</p>
+      <p>Et une vérité inconfortable : <strong>l'e-mail identifie une boîte aux lettres, pas une personne, et encore moins une entreprise.</strong> Deux personnes peuvent partager <code>contact@</code>. Une personne peut avoir trois adresses. Une adresse peut être celle d'un cabinet comptable qui gère dix clients. La leçon 12 montre ce que coûte de l'oublier.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La clé normalisée, les candidats par blocage et similarité, et le journal de fusion.</p>
+<pre><code class="language-sql">-- 1. empêcher : une clé normalisée, unique
+alter table contacts
+  add column email_cle text generated always as
+    (lower(trim(email))) stored;
+create unique index on contacts (email_cle);
+
+-- 2. détecter : comptes similaires, bloqués par domaine
+create extension if not exists pg_trgm;
+select a.id, b.id, a.nom, b.nom,
+       similarity(a.nom_norm, b.nom_norm) as sim
+from comptes a
+join comptes b on b.id &gt; a.id
+  and b.domaine = a.domaine              -- blocage
+where similarity(a.nom_norm, b.nom_norm) &gt; 0.6
+order by sim desc;
+
+-- 3. résoudre : un journal, toujours
+create table fusions (
+  id          bigserial primary key,
+  objet       text not null,
+  survivant   bigint not null,
+  absorbe     bigint not null,
+  methode     text not null,     -- 'email_exact', 'trgm'
+  score       numeric,
+  decide_par  text not null,     -- 'auto' ou un humain
+  le          timestamptz not null default now(),
+  annulee_le  timestamptz,
+  instantane  jsonb not null     -- la fiche absorbée, entière
+);</code></pre>
+      <p><code>instantane</code> est ce qui rend une fusion annulable : la fiche absorbée, telle qu'elle était, avec ses associations. Sans lui, une fusion fausse est une perte définitive — et chez Kairo, il y en a eu trente et une.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Une fusion automatique n'est acceptable que sur une clé <strong>déterministe et non partagée</strong> — un SIREN, un e-mail nominatif sur un domaine d'entreprise. Tout le reste est une <em>proposition</em> avec un score, dans une file de revue. Et toute fusion, automatique ou non, est journalisée avec un instantané. La règle tient en trois mots : <strong>proposer, journaliser, pouvoir annuler</strong>.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Comptez les doublons exacts sur l'e-mail normalisé. Puis listez les outils qui créent des contacts sans chercher d'abord — le formulaire, l'import, la synchronisation, l'outil de séquences. Chacun est une source de doublons futurs, et le corriger à l'écriture coûte une heure par outil.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Le matching</h3></div>
+
+  <p>Le cours 10 a décrit les quatre cassures de la relation contact ↔ compte. Le <strong>matching</strong> est l'opération qui la construit : décider qu'une personne appartient à une entreprise, qu'une entreprise est celle d'un registre, qu'un domaine est celui d'un compte. Trois identités — la personne, l'entité légale, le domaine — qu'il faut faire correspondre alors qu'aucune ne désigne exactement la même chose.</p>
+
+  <div class="schema">
+    <span class="t">Trois identités, deux ponts, et là où ils cassent</span>
+<pre>
+   PERSONNE                  DOMAINE                    ENTITÉ LÉGALE
+   (e-mail)                  (kairo.fr)                 (SIREN, raison sociale)
+      │                         │                            │
+      │  nadia@kairo.fr ──────► kairo.fr ◄────────────────── Kairo SAS
+      │                         │                            │
+   casse quand :             casse quand :               casse quand :
+   · adresse personnelle     · domaine partagé            · deux SIREN, un site web
+     (gmail, orange)           (groupe, franchise,          (holding + filiale)
+   · cabinet, prestataire      cabinet comptable)        · un SIREN, dix sites web
+   · changement d'employeur  · pas de site web              (marques)
+
+   Règle : le domaine est un pont, pas une preuve.
+</pre>
+  </div>
+
+  <h4>Déterministe d'abord, probabiliste ensuite</h4>
+
+  <p>Un matching se fait par couches, de la plus sûre à la moins sûre, et on s'arrête à la première qui répond :</p>
+
+  <ol>
+    <li><strong>Une clé exacte non partagée.</strong> Un SIREN saisi, un domaine d'entreprise qui n'est pas dans la liste des domaines partagés. Match automatique.</li>
+    <li><strong>Une combinaison de signaux.</strong> Nom d'entreprise normalisé similaire à plus de 0,8 <em>et</em> même ville <em>et</em> domaine compatible. Score, seuil, match automatique au-dessus, revue entre les deux.</li>
+    <li><strong>La revue humaine</strong> pour ce qui reste entre 0,6 et 0,9 — une file, un CSM, dix minutes par jour.</li>
+    <li><strong>Rien.</strong> En dessous, le contact reste orphelin, ce qui vaut mieux qu'un mauvais compte : un orphelin se voit, un mauvais rattachement non.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La <strong>liste des domaines partagés</strong> est la donnée la plus utile et la plus négligée du matching. Elle contient les messageries grand public, mais aussi ce que seule votre base vous apprend : les groupes dont dix filiales écrivent depuis le même domaine, les franchises, les cabinets qui gèrent plusieurs clients. Elle se construit en regardant les domaines à plus de trois comptes distincts — et elle grandit à chaque incident.</p>
+      <p>La règle de décision qui la complète : un domaine partagé <em>bloque</em> le match automatique, il ne le remplace pas par un autre. Sur ces domaines, seul le SIREN ou un humain décide.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le matching est une table, pas un champ : chaque rattachement garde sa méthode, son score et qui l'a décidé.</p>
+<pre><code class="language-sql">create table domaines_partages (
+  domaine text primary key,
+  raison  text not null   -- 'grand_public', 'groupe',
+                          -- 'franchise', 'cabinet'
+);
+
+create table matching (
+  contact_id  bigint not null references contacts(id),
+  compte_id   bigint not null references comptes(id),
+  methode     text not null,   -- 'siren', 'domaine',
+                               -- 'nom_ville', 'humain'
+  score       numeric(3,2) not null,
+  decide_par  text not null,
+  le          timestamptz not null default now(),
+  primary key (contact_id, compte_id)
+);
+
+-- couche 1 : domaine exact, non partagé
+insert into matching
+select c.id, k.id, 'domaine', 1.00, 'auto', now()
+from contacts c
+join comptes k on k.domaine = split_part(c.email,'@',2)
+where not exists (select 1 from domaines_partages d
+                  where d.domaine = k.domaine)
+  and not exists (select 1 from matching m
+                  where m.contact_id = c.id);
+
+-- ce qui reste va en couche 2, puis en revue.
+-- Kairo : 71 % en couche 1, 18 % en couche 2,
+-- 7 % en revue, 4 % orphelins assumés.</code></pre>
+      <p>Le <code>score</code> à 1,00 sur la couche 1 n'est pas une coquetterie : c'est ce qui permet, plus tard, de ne réexaminer que les rattachements faits à 0,75 quand une règle change.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le seuil unique. « On matche à partir de 0,8. » Un seuil unique force à choisir entre des faux positifs (mauvais comptes, invisibles) et des faux négatifs (orphelins, visibles). Deux seuils — automatique au-dessus, revue entre les deux, rien en dessous — coûtent dix minutes par jour de revue et évitent les deux. La leçon 12 est l'histoire d'un seuil unique.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Construisez la liste des domaines partagés de votre base : tous les domaines rattachés à plus de trois comptes distincts, plus les messageries grand public. Regardez-la. Chaque ligne qui n'est pas une messagerie est un groupe, une franchise ou un cabinet — et un mauvais rattachement en attente.</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>La normalisation</h3></div>
+
+  <p>« GROUPE VERVAIN SAS », « Vervain (crèches) », « vervain » : une entreprise, trois valeurs, aucun regroupement possible. La normalisation est l'opération ennuyeuse qui rend tout le reste possible — la déduplication, le matching, le score, les rapports par secteur ou par pays. Elle est ennuyeuse parce qu'elle n'a pas de fin, et nécessaire parce que <strong>rien de ce qui précède ne marche sur des chaînes brutes</strong>.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Quoi</th><th>Le problème</th><th>La forme normalisée</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Le nom d'entreprise</strong></td><td>Casse, accents, ponctuation, forme juridique (SAS, SARL, GmbH), « Groupe », « Le », « The »</td><td>Minuscules, sans accents ni ponctuation, formes juridiques et articles retirés — <em>à côté</em> du nom brut, jamais à la place</td></tr>
+      <tr><td><strong>Le pays</strong></td><td>« France », « FR », « FRANCE », « Frankreich »</td><td>Le code ISO 3166-1 à deux lettres. Une table de correspondance pour le reste</td></tr>
+      <tr><td><strong>Le secteur</strong></td><td>Chaque source a sa taxonomie : NAF, catégories du fournisseur, texte libre du formulaire</td><td><em>Votre</em> taxonomie — une liste fermée de dix à vingt secteurs qui comptent pour l'ICP — et une table de correspondance par source</td></tr>
+      <tr><td><strong>Le téléphone</strong></td><td>Espaces, points, indicatif ou non, « 0 » initial</td><td>E.164 : <code>+33612345678</code></td></tr>
+      <tr><td><strong>Le poste</strong></td><td>« DRH », « Directrice des ressources humaines », « Head of People », « RRH »</td><td>Un rôle dans une liste fermée — celle des personas du cours 2 — par correspondance de motifs, puis LLM pour le reste (cours 12)</td></tr>
+      <tr><td><strong>L'effectif</strong></td><td>« 50 », « 50-99 », « ~50 », « 50 ETP »</td><td>Un entier <em>ou</em> une tranche de votre grille, jamais les deux dans le même champ</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui évite 80 % des erreurs : <strong>normaliser à l'écriture, garder le brut</strong>. On ne modifie jamais la valeur reçue ; on en dérive une valeur normalisée dans une colonne à côté. Le brut est la preuve, le normalisé est l'outil. Le jour où la règle de normalisation change — et elle change —, on recalcule depuis le brut.</p>
+      <p>Et une limite : la normalisation ne crée pas d'information. « vervain » et « Vervain Nord » se normalisent en deux valeurs différentes, et c'est juste : ce sont peut-être deux entreprises. Décider qu'elles n'en font qu'une n'est pas de la normalisation, c'est du matching — avec un score et une revue.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une fonction, une colonne générée, et une table de correspondance par source pour les secteurs.</p>
+<pre><code class="language-sql">create extension if not exists unaccent;
+
+create or replace function normalise_nom(t text)
+returns text language sql immutable as $$
+  select trim(regexp_replace(
+    regexp_replace(
+      lower(unaccent(t)),
+      '\m(sas|sarl|sa|eurl|sasu|gmbh|ltd|inc|groupe|le|la|les|the)\M',
+      '', 'g'),
+    '[^a-z0-9]+', ' ', 'g'))
+$$;
+
+alter table comptes
+  add column nom_norm text
+    generated always as (normalise_nom(nom)) stored;
+create index on comptes using gin (nom_norm gin_trgm_ops);
+
+-- secteurs : une taxonomie à nous,
+-- une correspondance par source
+create table secteurs_mapping (
+  source        text not null,   -- 'naf', 'vendeur_a', 'formulaire'
+  valeur_source text not null,
+  secteur_kairo text not null
+    check (secteur_kairo in ('sante','petite_enfance',
+      'commerce','restauration','industrie','services',
+      'logistique','autre')),
+  primary key (source, valeur_source)
+);
+-- 'naf' / '88.91A' → 'petite_enfance'
+-- 'vendeur_a' / 'Child Care' → 'petite_enfance'</code></pre>
+      <p>La colonne <code>nom_norm</code> est <em>générée</em> : impossible de la remplir à la main, impossible qu'elle se désynchronise du brut. C'est la version base de données de « normaliser à l'écriture ».</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Adopter la taxonomie d'un fournisseur comme la sienne. Elle a deux cents secteurs, dont douze concernent Kairo, et elle change quand le fournisseur change. La taxonomie de l'ICP a dix valeurs, elle est à vous, et chaque source s'y projette par une table. Le jour où on change de fournisseur, on ajoute vingt lignes à la table de correspondance — pas un seul rapport ne bouge.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez le champ secteur de votre base et comptez ses valeurs distinctes. Si c'est plus de trente, vous avez la taxonomie de quelqu'un d'autre, ou du texte libre. Écrivez la vôtre en dix valeurs, puis la table de correspondance. Les valeurs qui ne se projettent nulle part vont dans <code>autre</code> — et <code>autre</code> se revoit chaque mois.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Le lead routing</h3></div>
+
+  <p>Un lead est prêt — MQL du cours 3, PQL du cours 6, réponse à une séquence du cours 5. Quelqu'un doit le prendre. Le <strong>routing</strong> est la règle qui décide qui, et le délai entre « prêt » et « pris » est l'une des variables les plus rentables de tout le parcours : chez Kairo, un lead contacté dans l'heure obtient un rendez-vous <strong>2,6 fois plus souvent</strong> qu'un lead contacté après huit heures. Mêmes leads, mêmes commerciaux. Seul le délai change.</p>
+
+  <h4>Trois familles de règles</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Règle</th><th>Comment</th><th>Bon quand</th><th>Casse quand</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Round-robin</strong></td><td>Chacun son tour, éventuellement pondéré par la capacité</td><td>Les commerciaux sont interchangeables et le volume est régulier</td><td>Un commercial est en congé, ou un lead à 34 k€ tombe sur le plus junior</td></tr>
+      <tr><td><strong>Territoire</strong></td><td>Une partition : géographie, segment, taille, secteur</td><td>La partition prédit qui vend le mieux à qui</td><td>La partition est héritée de la vente terrain (la géographie) alors qu'on vend à distance</td></tr>
+      <tr><td><strong>Score</strong></td><td>Le lead le plus chaud au commercial disponible, ou le lead au commercial qui a le meilleur taux sur ce profil</td><td>Le volume est élevé et l'historique permet de mesurer</td><td>Le score est faux (cours 8), ou les commerciaux apprennent à le contourner</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>En pratique, on combine : des <strong>exclusions</strong> d'abord (client existant → CS ; compte déjà en séquence → le commercial de la séquence ; partenaire → le responsable partenaires), un <strong>territoire</strong> par segment, un <strong>round-robin</strong> pondéré à l'intérieur, et une <strong>escalade</strong> : sans premier contact sous deux heures, le lead est réaffecté. Et c'est ici — à l'attribution du lead — que <code>source_acquisition</code> du cours 9 est écrite, une seule fois.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le routing est de la <strong>configuration</strong>, au sens du cours 9 : des règles versionnées, possédées par l'ops, que personne ne modifie à la main un mardi. Et il produit un <strong>journal</strong> : quel lead, quelle règle, qui, quand, et quand le premier contact a eu lieu.</p>
+      <p>Ce journal est ce qui met fin à la conversation la plus répétitive d'une équipe commerciale : « pourquoi il a eu trois PQL cette semaine et moi un seul ? ». La réponse n'est plus une impression, c'est une requête. Et c'est aussi la table qui mesure le délai — la seule métrique de routing qui compte, parce que c'est la seule qui change le taux de rendez-vous.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Les règles dans une table ordonnée, le journal dans une autre, et le délai qui en sort.</p>
+<pre><code class="language-sql">create table regles_routing (
+  ordre     smallint not null,
+  version   smallint not null,
+  nom       text not null,
+  condition text not null,   -- 'client_existant',
+                             -- 'segment = multi_5plus'
+  cible     text not null,   -- 'cs', 'seniors_rr',
+                             -- 'tous_rr', 'sequence_owner'
+  actif     boolean not null default true,
+  primary key (version, ordre)
+);
+
+create table attributions (
+  id                bigserial primary key,
+  contact_id        bigint not null,
+  compte_id         bigint,
+  regle             text not null,
+  version           smallint not null,
+  assigne_a         bigint not null,
+  assigne_le        timestamptz not null default now(),
+  premier_contact_le timestamptz,   -- rempli par l'activité
+  reaffecte_le      timestamptz
+);
+
+-- le délai, en heures ouvrées, médiane et p90
+select date_trunc('week', assigne_le) as sem,
+  percentile_cont(0.5) within group (order by
+    heures_ouvrees(assigne_le, premier_contact_le)) as med,
+  percentile_cont(0.9) within group (order by
+    heures_ouvrees(assigne_le, premier_contact_le)) as p90
+from attributions
+where premier_contact_le is not null
+group by 1 order by 1;</code></pre>
+      <p><code>heures_ouvrees()</code> est une fonction à écrire une fois — un délai calendaire compte les week-ends et fait paraître mauvais un lead arrivé le vendredi soir. C'est une convention, comme tout, et elle est dans le registre.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le territoire géographique par réflexe. Il vient de la vente terrain, où le commercial se déplace. Kairo vend en visioconférence à toute la France ; découper par région, c'est répartir les leads selon une variable qui ne prédit rien — et créer des inégalités qu'aucun journal ne justifie. La bonne clé de partition est celle qui prédit qui conclut le mieux, et chez Kairo c'est le segment : les comptes à cinq sites et plus vont aux deux commerciaux qui les gagnent.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Mesurez le délai médian entre « lead prêt » et premier contact, en heures ouvrées, sur le dernier trimestre. Puis croisez-le avec le taux de rendez-vous par tranche de délai. Si la première heure convertit deux fois mieux que la journée, chaque heure de délai a un prix — et la leçon 11 raconte comment on le récupère.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>L'attribution</h3></div>
+
+  <p>Un compte a lu deux articles, reçu une séquence outbound, cliqué une publicité, ouvert un essai, et signé. Quel canal a « fait » la vente ? L'attribution est la règle qui répond, et cette leçon a une thèse simple : <strong>aucune règle d'attribution n'est vraie</strong>. Elles sont toutes des conventions pour répartir un budget, et la seule erreur est de présenter l'une d'elles comme une mesure.</p>
+
+  <h4>Les modèles, sur les mêmes 145 clients</h4>
+
+  <div class="attrib">
+    <div class="ah"><span>Part de l'outbound dans les signatures — 145 clients, 4 modèles</span><span>même donnée</span></div>
+    <div class="row"><span class="m">Premier contact</span><div class="bar"><i class="seo" style="width:44%"></i><i class="out" style="width:18%"></i><i class="pql" style="width:24%"></i><i class="med" style="width:14%"></i></div><span class="pct">18 %</span></div>
+    <div class="row"><span class="m">Dernier contact</span><div class="bar"><i class="seo" style="width:21%"></i><i class="out" style="width:34%"></i><i class="pql" style="width:31%"></i><i class="med" style="width:14%"></i></div><span class="pct">34 %</span></div>
+    <div class="row"><span class="m">Linéaire</span><div class="bar"><i class="seo" style="width:33%"></i><i class="out" style="width:26%"></i><i class="pql" style="width:27%"></i><i class="med" style="width:14%"></i></div><span class="pct">26 %</span></div>
+    <div class="row"><span class="m">En U (40/20/40)</span><div class="bar"><i class="seo" style="width:32%"></i><i class="out" style="width:29%"></i><i class="pql" style="width:26%"></i><i class="med" style="width:13%"></i></div><span class="pct">29 %</span></div>
+    <div class="leg"><span><i class="seo"></i>SEO / contenu</span><span><i class="out"></i>Outbound</span><span><i class="pql"></i>PQL / produit</span><span><i class="med"></i>Média</span></div>
+  </div>
+
+  <p>Entre 18 % et 34 % pour l'outbound, selon la règle. Le CAC outbound du cours 9 varie donc du simple au double <em>sans qu'un seul fait change</em>. Tom préfère le dernier contact ; Inès le premier ; et les deux ont une raison qui ressemble à un argument.</p>
+
+  <h4>Pourquoi aucune n'est vraie</h4>
+
+  <ul>
+    <li><strong>La séquence n'est pas la cause.</strong> Qu'un compte ait lu un article avant de répondre à une séquence ne dit pas que l'article a compté. Il dit qu'il a été lu.</li>
+    <li><strong>On n'attribue que ce qu'on a instrumenté.</strong> La recommandation d'un confrère, la conversation dans un salon, le message privé : invisibles. Le modèle répartit 100 % du crédit entre les canaux qu'il voit.</li>
+    <li><strong>Les canaux interagissent.</strong> L'angle validé en outbound (cours 5) a nourri les pages du cours 6. À qui va le crédit d'une page écrite grâce à un message froid ?</li>
+    <li><strong>La seule mesure causale est l'expérience.</strong> Un groupe témoin qui ne reçoit pas le canal — l'incrémentalité — comme le groupe témoin du cours 6. C'est cher, c'est lent, et c'est la seule chose qui réponde à « combien de ces signatures n'auraient pas eu lieu sans ».</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'attribution est <strong>une convention de répartition du budget</strong>, et c'est très bien ainsi — à condition de le dire. Le cours 9 a fixé celle de Kairo : le premier contact connu, écrit une fois dans <code>source_acquisition</code>, possédé par Maud. Elle sous-estime l'outbound, tout le monde le sait, et c'est écrit dans la ligne « ce qu'il ne dit pas » du contrat.</p>
+      <p>Ce que la convention permet : un CAC par canal <em>stable</em>, comparable d'un trimestre à l'autre. Ce qu'elle ne permet pas : savoir si l'outbound « marche ». Pour ça, il y a la réserve de 30 % de comptes jamais touchés du cours 5 — un groupe témoin qui existait déjà.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une table de touches, et les quatre modèles en une requête — pour montrer les quatre chiffres côte à côte, jamais un seul.</p>
+<pre><code class="language-sql">-- touches : sessions (cours 6), séquences (cours 5),
+-- clics média, events produit — un canal, une date
+create table touches (
+  compte_id bigint not null, canal text not null,
+  le timestamptz not null
+);
+
+with t as (
+  select compte_id, canal, le,
+    row_number() over (partition by compte_id order by le)      as n,
+    row_number() over (partition by compte_id order by le desc) as n_inv,
+    count(*)     over (partition by compte_id)                  as total
+  from touches
+  where compte_id in (select compte_id from signatures)
+)
+select canal,
+  count(*) filter (where n = 1)     as premier_contact,
+  count(*) filter (where n_inv = 1) as dernier_contact,
+  round(sum(1.0 / total), 1)        as lineaire,
+  round(sum(case when n = 1 and n_inv = 1 then 1.0
+                 when n = 1 or n_inv = 1 then 0.4
+                 else 0.2 / greatest(total - 2, 1) end), 1)
+                                    as en_u
+from t group by canal order by canal;</code></pre>
+      <p>Quatre colonnes, un seul <code>GROUP BY</code>. Le jour où quelqu'un présente une seule d'entre elles comme « la part de l'outbound », montrez les trois autres.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>L'attribution répartit, elle ne mesure pas. Choisissez un modèle, écrivez-le dans le registre avec ce qu'il sous-estime, et ne le changez pas au milieu d'un trimestre. Pour savoir si un canal <em>cause</em> des signatures, il faut un groupe témoin — et rien d'autre ne le remplace.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites tourner la requête à quatre modèles sur les signatures des douze derniers mois. Regardez le canal dont la part varie le plus d'un modèle à l'autre : c'est celui dont le CAC est le plus contesté, et celui pour lequel un groupe témoin rapporterait le plus.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>La fraîcheur</h3></div>
+
+  <p>Un fait sur une entreprise a une date de péremption. Les gens changent de poste — de l'ordre d'un quart des contacts B2B chaque année, selon les études des fournisseurs, qui ont intérêt à ce que le chiffre soit haut mais qui ne se trompent pas sur l'ordre de grandeur. Les entreprises ouvrent des sites, en ferment, sont rachetées. Un enrichissement de dix-huit mois n'est pas faux : il est <strong>vieux</strong>, et vieux veut dire faux avec une probabilité qui augmente chaque mois.</p>
+
+  <p>La fraîcheur est une métrique de qualité au même titre que la couverture et l'exactitude, avec une différence : elle se dégrade <em>toute seule</em>, sans qu'aucune source ne change. Une base qu'on n'a pas touchée depuis un an a perdu un quart de ses contacts, et rien dans les données ne le montre.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Chaque champ a une <strong>demi-vie</strong> — le délai au bout duquel la moitié des valeurs sont périmées. Le SIREN d'une entreprise ne bouge pas. Son effectif bouge lentement. Le poste d'une personne bouge vite. Son numéro de portable, très vite. Une politique de fraîcheur est une durée de validité par champ, dérivée de sa demi-vie et de ce qu'il alimente : un champ qui entre dans le routing ou dans le score se ré-enrichit plus souvent qu'un champ de reporting.</p>
+      <p>Et c'est un budget : ré-enrichir tout, tout le temps, coûte ce que la leçon 1 a divisé par quatre. On ré-enrichit ce qui est périmé <em>et</em> utilisé. Le reste attend qu'on en ait besoin.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La colonne <code>obtenu_le</code> de la leçon 1 rend la fraîcheur calculable par champ. Une table de durées de validité rend le ré-enrichissement automatique.</p>
+<pre><code class="language-sql">create table validite_champs (
+  champ     text primary key,
+  ttl_jours int  not null,   -- durée de validité
+  priorite  smallint not null  -- 1 = routing/score
+);
+insert into validite_champs values
+  ('siren', 3650, 3), ('effectif', 365, 1),
+  ('nb_sites', 180, 1), ('poste_contact', 270, 2),
+  ('telephone', 180, 2);
+
+-- fraîcheur par champ : âge médian, part périmée
+select e.champ,
+  percentile_cont(0.5) within group
+    (order by current_date - e.obtenu_le)      as age_median_j,
+  round(100.0 * avg((current_date - e.obtenu_le
+        &gt; v.ttl_jours)::int), 1)               as perimes_pct
+from v_derniers_enrichissements e
+join validite_champs v using (champ)
+group by 1 order by perimes_pct desc;
+
+-- la file de ré-enrichissement : périmé ET utile
+select e.compte_id, e.champ
+from v_derniers_enrichissements e
+join validite_champs v using (champ)
+join comptes k on k.id = e.compte_id
+where current_date - e.obtenu_le &gt; v.ttl_jours
+  and v.priorite = 1
+  and k.score_fit &gt;= 60;   -- l'ICP seulement</code></pre>
+      <p>La dernière clause est celle qui tient le budget : on ne rafraîchit pas ce qu'on ne travaillera pas. Un compte hors ICP avec un effectif de deux ans n'est pas un problème.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le champ sans date. Un effectif qui a été écrit dans le CRM il y a on ne sait quand, par on ne sait quelle source. Il a l'air aussi vrai qu'un effectif d'hier. Sans <code>obtenu_le</code>, la fraîcheur n'existe pas, et toute la base a l'âge de son plus vieux champ sans qu'on puisse le dire. C'est la même règle qu'au cours 10 pour les propriétés calculées : <strong>un fait sans date de fraîcheur est un mensonge en attente</strong>.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Calculez l'âge médian des trois champs qui entrent dans votre score de fit. Si l'un dépasse douze mois, le score est calculé sur une entreprise qui n'existe plus tout à fait. Puis écrivez la table des durées de validité — cinq lignes suffisent — et la file de ré-enrichissement qui en découle.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Une source qui se dégrade</h3></div>
+
+  <p>Un fournisseur change son modèle sans prévenir. Une API change un format. Un scraper continue de tourner sur un site qui a changé de structure et renvoie des valeurs vides ou fausses — sans erreur. Un extracteur par LLM (cours 12) dérive parce que le modèle a été mis à jour. Aucune de ces dégradations ne fait planter quoi que ce soit. <strong>Elles se voient dans les distributions, ou elles ne se voient pas.</strong></p>
+
+  <h4>Les symptômes, par ordre d'apparition</h4>
+
+  <ul>
+    <li><strong>Le taux de remplissage chute</strong> — la source répond, mais vide. Le plus facile à voir, si on le regarde.</li>
+    <li><strong>La distribution bouge</strong> — la médiane de l'effectif passe de 45 à 120 en une semaine ; la part d'un secteur double. C'est l'alerte du cours 3 sur la médiane des scores, généralisée.</li>
+    <li><strong>Le désaccord avec les autres sources monte</strong> — deux sources qui étaient d'accord à 85 % le sont à 60 %. L'une des deux a changé, et on ne sait pas laquelle sans l'échantillon.</li>
+    <li><strong>L'aval se dégrade</strong> — le taux de rebond des e-mails monte (cours 5, seuil 3 %), les rendez-vous « mauvais interlocuteur » du cours 3 augmentent. C'est le symptôme le plus tardif et le plus cher.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le contrôle de qualité d'une source ressemble à celui d'une chaîne de production : on ne vérifie pas chaque pièce, on suit des <strong>indicateurs par lot</strong> et on compare à une <strong>référence</strong>. La référence, c'est l'échantillon de 200 comptes vérifiés à la main de la leçon 1 — ré-enrichi chaque mois par toutes les sources, pour mesurer leur exactitude <em>dans le temps</em>, pas une seule fois à l'achat.</p>
+      <p>C'est ici que ce cours rejoint la formation avancée sur la donnée : la validation de schéma, la détection d'anomalies, les tests de distribution sont exactement les outils du cours <a href="../../../Avanc%C3%A9e/data-for-ai/2.data-cleaning-classique/8_validation-schema-donnees.html">validation de schéma</a> et du cours <a href="../../../Avanc%C3%A9e/data-for-ai/2.data-cleaning-classique/7_detection-anomalies-outliers.html">détection d'anomalies</a> de <a href="../../../Avanc%C3%A9e/data-for-ai/README.md">Avancée / data-for-ai</a>. La donnée GTM n'est pas une donnée à part : c'est de la donnée, avec un CRM au bout.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une table de qualité par source, par champ et par semaine, alimentée automatiquement, et une alerte sur ce qui bouge.</p>
+<pre><code class="language-sql">create table qualite_sources (
+  semaine     date not null,
+  source      text not null,
+  champ       text not null,
+  demandes    int  not null,
+  remplis     int  not null,
+  mediane     numeric,            -- si numérique
+  accord_ref  numeric(4,1),       -- % d'accord avec
+                                  -- l'échantillon vérifié
+  primary key (semaine, source, champ)
+);
+
+-- alerte : remplissage ou accord qui chute
+-- de plus de 10 points vs les 4 semaines précédentes
+with s as (
+  select *, 
+    avg(100.0 * remplis / demandes) over w as rempli_ref,
+    avg(accord_ref) over w                 as accord_ref4
+  from qualite_sources
+  window w as (partition by source, champ
+               order by semaine
+               rows between 4 preceding and 1 preceding)
+)
+select semaine, source, champ,
+  round(100.0 * remplis / demandes, 1) as rempli,
+  round(rempli_ref, 1)                 as rempli_avant,
+  accord_ref, round(accord_ref4, 1)    as accord_avant
+from s
+where 100.0 * remplis / demandes &lt; rempli_ref - 10
+   or accord_ref &lt; accord_ref4 - 10;</code></pre>
+      <p>Chez Kairo, cette alerte a sonné une fois pour un fournisseur dont l'effectif était passé d'une valeur exacte à une tranche — même champ, même format, valeurs décalées. Aucune erreur, aucune exception. Trois semaines de scores de fit faux, détectées par une médiane.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Une source ne casse pas, elle dérive. On ne le voit qu'en suivant, par semaine, son taux de remplissage, ses distributions et son accord avec un échantillon vérifié. Ce suivi coûte une table et une requête ; son absence coûte trois semaines de scores faux, ou six mois si le chiffre monte au lieu de descendre — le cours 6 l'a montré.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Pour votre source d'enrichissement principale, tracez le taux de remplissage hebdomadaire de ses trois champs les plus utilisés sur les six derniers mois. S'il y a une marche dans la courbe, quelqu'un a changé quelque chose ce jour-là — et personne ne vous l'a dit.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Build vs buy</h3></div>
+
+  <p>Faut-il acheter ses données d'enrichissement ou les construire ? La question est mal posée, parce que la réponse est <em>par champ</em>, et qu'elle dépend d'une chose que seul l'échantillon vérifié de la leçon 1 révèle : <strong>la couverture sur votre ICP</strong>, pas la couverture en général.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Champ</th><th>Acheter</th><th>Construire</th><th>Kairo a choisi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L'entité légale</strong> — SIREN, raison sociale, établissements</td><td>Les fournisseurs la revendent, souvent en retard</td><td>Le registre public, gratuit, à jour, avec les établissements — donc les sites</td><td><strong>Construire</strong> : Sirene, 97 % de couverture</td></tr>
+      <tr><td><strong>Les contacts</strong> — nom, poste, e-mail</td><td>C'est leur métier ; la couverture sur les PME françaises est moyenne mais existe</td><td>Scraping de réseaux professionnels : fragile, juridiquement exposé (leçon 10), et interdit par leurs conditions</td><td><strong>Acheter</strong>, en cascade (cours 5)</td></tr>
+      <tr><td><strong>Le nombre de sites</strong> — la variable de l'ICP</td><td>Aucun fournisseur ne le connaît : c'est spécifique à Kairo</td><td>Extraction depuis le site web du compte par LLM (cours 12), validée sur l'échantillon</td><td><strong>Construire</strong> : 88 % d'exactitude, 0,02 € par compte</td></tr>
+      <tr><td><strong>Les technologies</strong></td><td>Bonne couverture, cher, et Kairo n'en a pas besoin</td><td>Possible, inutile</td><td>Ni l'un ni l'autre</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La ligne du nombre de sites est celle qui compte : <strong>la variable la plus discriminante de l'ICP n'existait chez aucun fournisseur</strong>, parce qu'elle n'est discriminante que pour Kairo. Ce qui est spécifique à votre ICP se construit, parce que personne d'autre n'a de raison de le vendre.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle en une phrase : <strong>on achète ce qui est générique et juridiquement lourd, on construit ce qui est spécifique à l'ICP</strong>. Les contacts sont génériques (tout le monde en veut) et lourds (leçon 10) — on achète. Le nombre de sites est spécifique — on construit.</p>
+      <p>Et le coût caché de « construire », qu'aucun devis ne montre : la <strong>maintenance</strong>. Un scraper casse quand le site change. Un extracteur LLM dérive quand le modèle change. L'échantillon vérifié de la leçon 1 et l'alerte de la leçon 8 ne sont pas optionnels pour une source construite — ils sont la seule chose qui distingue « construire » de « avoir construit un jour ».</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Les sources sont de la configuration : une table qui dit ce que chacune coûte, couvre, et combien de temps ses faits valent.</p>
+<pre><code class="language-sql">create table sources (
+  source        text primary key,
+  type          text not null
+    check (type in ('registre','fournisseur',
+                    'construit','produit')),
+  champs        text[] not null,
+  cout_unitaire numeric(8,4),   -- € par enregistrement
+  couverture_icp numeric(4,1),  -- % sur l'échantillon
+  exactitude    numeric(4,1),   -- % sur l'échantillon
+  ttl_jours     int not null,
+  responsable   text not null   -- qui répare quand ça casse
+);
+
+insert into sources values
+ ('sirene','registre','{siren,raison_sociale,
+   etablissements,naf,tranche_effectif}',
+   0, 97.0, 96.0, 365, 'rayan'),
+ ('vendeur_a','fournisseur','{contacts,poste,email}',
+   0.35, 61.0, 84.0, 270, 'maud'),
+ ('site_web_llm','construit','{nb_sites,villes}',
+   0.02, 79.0, 88.0, 180, 'rayan');
+
+-- le coût réel pour 1 000 comptes ICP par mois :
+--   cascade contacts : ~350 € (après filtre)
+--   sirene : 0 €
+--   llm : 20 € + 2 h de maintenance / mois</code></pre>
+      <p>La colonne <code>responsable</code> est celle qu'on oublie sur une source construite. Un scraper sans responsable est un scraper cassé dont personne ne sait qu'il est cassé.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Construire par principe, parce que « c'est juste une API et un cron ». Le premier jour, oui. Le trentième, le site a changé, le modèle a été mis à jour, et l'ingénieur qui l'a écrit est sur autre chose. Une source construite coûte deux heures par mois pour toujours — si ce n'est pas budgété, elle sera abandonnée en silence, et la leçon 8 sonnera trois semaines plus tard.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Remplissez la table <code>sources</code> pour votre base. La colonne <code>couverture_icp</code> se mesure sur l'échantillon, pas sur la brochure. Puis regardez le champ le plus discriminant de votre ICP : s'il n'a pas de source, c'est votre premier chantier de construction — et probablement un cas pour le cours 12.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Le RGPD en pratique</h3></div>
+
+  <p>Cette leçon n'est pas un avis juridique ; c'est ce qu'un growth engineer doit avoir <em>construit</em> pour qu'une prospection B2B en Europe soit défendable — et ce qui, en pratique, est contrôlé. Les principes viennent du règlement et des recommandations de la CNIL ; leur application à un cas précis se vérifie avec quelqu'un dont c'est le métier.</p>
+
+  <h4>Ce qui doit exister</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Obligation</th><th>Ce que ça veut dire pour la prospection B2B</th><th>Ce qu'il faut construire</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Une base légale</strong></td><td>Pour des contacts professionnels, sollicités au titre de leur fonction, c'est en général l'<em>intérêt légitime</em> — documenté, avec une mise en balance écrite</td><td>Un champ <code>base_legale</code> par contact, et le document de mise en balance dans le registre des traitements</td></tr>
+      <tr><td><strong>L'information</strong></td><td>La personne doit savoir d'où viennent ses données et comment s'opposer — au plus tard au premier contact</td><td>Une mention dans le premier message, un lien, et <code>informe_le</code> rempli par la séquence</td></tr>
+      <tr><td><strong>Le droit d'opposition</strong></td><td>Un « ne me recontactez plus » vaut partout, tout de suite, pour toujours — pas seulement dans l'outil qui a envoyé le message</td><td><strong>Une liste d'opposition unique</strong>, source de vérité, propagée à tous les outils avant tout envoi</td></tr>
+      <tr><td><strong>La minimisation</strong></td><td>On ne stocke que ce qu'on utilise. Les douze champs du fournisseur qu'aucun score ne lit n'ont pas à être là</td><td>Le catalogue du cours 9 : un champ sans lecteur ne s'enrichit pas</td></tr>
+      <tr><td><strong>La durée de conservation</strong></td><td>Un prospect qui n'a pas réagi n'est pas gardé indéfiniment — la recommandation courante est de l'ordre de trois ans après le dernier contact</td><td>Un traitement de purge, avec une date de dernier contact fiable</td></tr>
+      <tr><td><strong>Les sous-traitants</strong></td><td>Chaque fournisseur, chaque outil qui voit des données personnelles est un sous-traitant avec un contrat</td><td>La table <code>sources</code> gagne une colonne : le contrat signé, et sa date</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La distinction qui organise tout : <strong>une adresse professionnelle nominative</strong> (<code>prenom.nom@entreprise.fr</code>) reste une donnée personnelle — mais sollicitée au titre de la fonction, elle relève de l'intérêt légitime. <strong>Une adresse personnelle</strong> (<code>gmail.com</code>) est la personne, pas la fonction : on ne la prospecte pas, même si elle est dans un fichier acheté. La liste des domaines partagés de la leçon 3 sert aussi à ça.</p>
+      <p>Et la réalité opérationnelle : le RGPD est rarement un problème de principe, c'est un problème de <strong>propagation</strong>. L'opposition reçue par le support, l'outil de séquences qui ne l'a jamais vue, le fournisseur qui réinjecte le contact trois mois plus tard. La liste d'opposition unique est la seule protection qui tienne.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La liste d'opposition est une table maître, et une contrainte l'applique avant tout envoi.</p>
+<pre><code class="language-sql">create table oppositions (
+  email_cle  text primary key,
+  recu_le    date not null,
+  canal      text not null,   -- 'email','support','tel'
+  portee     text not null
+    check (portee in ('prospection','tout'))
+);
+
+alter table contacts
+  add column base_legale text
+    check (base_legale in ('interet_legitime',
+                           'consentement','contrat')),
+  add column informe_le date,
+  add column dernier_contact_le date;
+
+-- aucune séquence n'enrôle un contact opposé,
+-- non informé, ou sur adresse personnelle
+create or replace function verifie_enrolement()
+returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from oppositions o
+             join contacts c on c.email_cle = o.email_cle
+             where c.id = new.contact_id) then
+    raise exception 'contact opposé';
+  end if;
+  if exists (select 1 from contacts c
+             join domaines_partages d
+               on d.domaine = split_part(c.email,'@',2)
+             where c.id = new.contact_id
+               and d.raison = 'grand_public') then
+    raise exception 'adresse personnelle';
+  end if;
+  return new;
+end $$;
+create trigger trg_enrolement before insert
+  on enrolements_sequence
+  for each row execute function verifie_enrolement();
+
+-- la purge : prospects sans contact depuis 3 ans
+delete from contacts
+where dernier_contact_le &lt; current_date - 1095
+  and id not in (select contact_id from contacts_comptes
+                 join comptes on comptes.id = compte_id
+                 where comptes.statut = 'client');</code></pre>
+      <p>Le déclencheur est la « propagation » en une fonction : peu importe quel outil enrôle, la base refuse. Dans un CRM du commerce, l'équivalent est une propriété <code>opposition</code> synchronisée <em>avant</em> tout workflow d'envoi — et vérifiée par une requête hebdomadaire.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le fournisseur qui réinjecte. Un contact s'est opposé, on l'a supprimé, et trois mois plus tard la cascade d'enrichissement le recrée depuis un autre fournisseur, sans historique, et la séquence repart. C'est pour ça que la liste d'opposition est une table <em>séparée</em>, qui survit à la suppression du contact, indexée sur l'e-mail normalisé — et que tout enrôlement passe par elle.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Trouvez où sont stockées les oppositions aujourd'hui. Si la réponse contient le mot « et » — dans l'outil de séquences <em>et</em> dans le CRM <em>et</em> dans une boîte mail du support —, il n'y a pas de liste d'opposition, il y a trois listes partielles. La construction de la table unique est un après-midi ; sa propagation, une semaine.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Le délai divisé par six</h3></div>
+
+  <p>Depuis le cours 6, les leads arrivent de trois endroits : les MQL d'Inès, les PQL du produit, les réponses aux séquences. Tom les répartit lui-même, chaque matin, depuis une file — comme quand il était seul, sauf que le volume a été multiplié par deux et demi et qu'il dirige maintenant quatre commerciaux. Le délai médian entre « lead prêt » et premier contact est remonté à <strong>11 heures ouvrées</strong>, p90 à 2,3 jours. C'est dans le SLA de 24 h du cours 3. Et c'est pourtant le problème.</p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Semaine 1 · la mesure qui change la conversation</span>
+      <h5>Un lead dans l'heure, c'est 2,6 fois plus de rendez-vous</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th>Délai avant premier contact</th><th>Leads</th><th>Rendez-vous obtenu</th></tr></thead>
+        <tbody>
+          <tr><td>&lt; 1 h ouvrée</td><td class="num">180</td><td class="num"><strong>34 %</strong></td></tr>
+          <tr><td>1 à 4 h</td><td class="num">310</td><td class="num">26 %</td></tr>
+          <tr><td>4 à 8 h</td><td class="num">420</td><td class="num">19 %</td></tr>
+          <tr><td>&gt; 8 h</td><td class="num">690</td><td class="num"><strong>13 %</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Rayan sort ce tableau de la table <code>attributions</code> — qui n'existait pas encore sous ce nom, mais dont les données étaient dans l'historique des propriétés (cours 10) et les activités. Ce n'est pas une preuve de causalité : les leads contactés vite sont peut-être ceux qui avaient l'air chauds. Mais l'écart est assez grand, et assez régulier, pour que Nadia décide qu'on le teste.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaines 2 à 3 · les règles, écrites avant le code</span>
+      <h5>Exclusions, segment, round-robin, escalade</h5>
+      <p>Maud écrit les règles dans <code>regles_routing</code>, version 1, dans l'ordre :</p>
+      <ol>
+        <li>Compte client existant → le CSM du compte, pas un commercial.</li>
+        <li>Compte en séquence outbound active → le commercial de la séquence.</li>
+        <li>Score de fit &lt; 60 → pas de routing ; le lead va dans un parcours automatisé, un humain ne le prend que s'il revient.</li>
+        <li>Segment « cinq sites et plus » → round-robin entre les deux commerciaux seniors.</li>
+        <li>Le reste → round-robin sur les quatre, pondéré par la capacité (maximum six nouveaux leads par jour et par personne, congés lus dans l'agenda).</li>
+        <li>Sans activité sortante dans les deux heures ouvrées → réaffectation au suivant, et une ligne dans <code>reaffecte_le</code>.</li>
+      </ol>
+      <p>Et une règle qui n'est pas une règle de routing mais qui vit au même endroit : <code>source_acquisition</code> est écrite <em>ici</em>, une fois, depuis la première session ou séquence connue. Le contrat du cours 9 trouve son auteur.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 4 · le rollout</span>
+      <h5>Un commercial, une semaine, puis tous</h5>
+      <p>Comme au cours 9 : les règles tournent une semaine sur un seul commercial, en parallèle de la file de Tom. Deux bugs trouvés — l'agenda lu au mauvais fuseau, et un compte client existant routé à un commercial parce que son domaine était dans <code>domaines_partages</code> et que le matching l'avait laissé orphelin. Corrigés avant la release.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Mois 2 · le résultat</span>
+      <h5>11 heures → 1,8 heure</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Avant</th><th>Après</th></tr></thead>
+        <tbody>
+          <tr><td>Délai médian avant premier contact</td><td class="num">11 h ouvrées</td><td class="num"><strong>1,8 h</strong></td></tr>
+          <tr><td>p90</td><td class="num">2,3 j</td><td class="num"><strong>6 h</strong></td></tr>
+          <tr><td>Taux de rendez-vous sur leads entrants</td><td class="num">19 %</td><td class="num"><strong>25 %</strong></td></tr>
+          <tr><td>Temps de Tom sur la répartition</td><td class="num">45 min / jour</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Le délai est divisé par six. Le taux de rendez-vous monte de six points — moins que le 2,6× du tableau initial, ce qui confirme qu'une partie de l'écart était de la sélection, et que le reste était bien du délai. Sur 1 600 leads par trimestre, six points, c'est <strong>une centaine de rendez-vous de plus</strong> sans un lead de plus.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Mois 3 · l'effet non cherché</span>
+      <h5>La fin de « pourquoi lui et pas moi »</h5>
+      <p>Un commercial se plaint d'avoir reçu moins de PQL que les autres. Maud lui montre le journal : 41, 38, 44, 39 sur le trimestre — et deux jours de congé. La conversation dure trois minutes. Elle durait, avant, une réunion d'équipe par mois.</p>
+    </div>
+  </div>
+
+  <h4>Ce qui a fait marcher l'histoire</h4>
+
+  <ul>
+    <li><strong>La mesure d'abord</strong> — le tableau des délais a précédé toute règle. Sans lui, le routing aurait été un projet d'outil ; avec lui, c'est un projet de rendez-vous.</li>
+    <li><strong>Les règles en configuration versionnée</strong>, écrites par Maud, lues par le code de Rayan. Le cours 9 dans sa forme la plus concrète.</li>
+    <li><strong>Les exclusions avant tout.</strong> Un client existant routé à un commercial est le pire incident possible : il vient de recevoir un appel de prospection de l'entreprise qui le facture.</li>
+    <li><strong>L'escalade.</strong> Deux heures sans activité, réaffecté. C'est elle qui tient le p90 — la médiane, le round-robin suffisait.</li>
+  </ul>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Tom voulait un territoire par <strong>région</strong>, « comme partout ». Pourquoi Maud a-t-elle refusé, et sur quelle donnée ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Parce qu'une clé de partition doit prédire qui conclut le mieux, et que la région ne prédit rien chez Kairo.</strong></p>
+      <p>Le territoire géographique vient de la vente terrain, où le commercial se déplace et où la proximité est un coût réel. Kairo vend en visioconférence à toute la France : la région d'un compte n'a aucun rapport avec le commercial qui le gagnera. La donnée qui tranche est dans l'historique : le taux de signature par commercial <em>et par segment</em>. Deux commerciaux gagnent les comptes à cinq sites et plus à 31 % contre 17 % pour les deux autres. Aucun écart de ce genre n'existe par région.</p>
+      <p>La règle générale : une partition de routing est une hypothèse sur ce qui prédit la conclusion. Comme toute hypothèse de cette série, elle se vérifie dans l'historique avant d'entrer dans la configuration — et elle se re-vérifie chaque trimestre, parce que les commerciaux changent.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Deux comptes pour un e-mail</h3></div>
+
+  <p>Six mois avant le routing, pendant le chantier du cours 10. Le matching a laissé des doublons de comptes visibles — les onze crèches Vervain, des groupes à un compte par domaine, des fiches créées deux fois par deux commerciaux. Rayan écrit un script de déduplication. Il tourne un vendredi soir. Il fusionne <strong>214 paires de comptes</strong>. Trente et une étaient deux entreprises distinctes.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Jour 0 · la règle</span>
+      <h5>Même e-mail → même contact ; deux contacts communs → même compte</h5>
+      <p>Le script fait deux choses. D'abord, il fusionne les contacts dont l'e-mail normalisé est identique — c'est juste, c'est la leçon 2. Ensuite, il fusionne les comptes qui partagent <em>au moins deux contacts</em> après cette première passe, en gardant le compte au MRR le plus élevé. La règle paraît prudente : deux contacts communs, ce n'est pas un hasard. Un seul seuil, automatique, sans revue, sans journal. « On regardera lundi. »</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Jour 0 · Ferréol</span>
+      <h5>Deux franchisés, un franchiseur, une adresse RH</h5>
+      <p><strong>Boulangeries Ferréol</strong> est une franchise. Deux franchisés sont clients de Kairo, séparément : <em>Ferréol Toulouse</em>, quatre sites, 720 € par mois, et <em>Ferréol Bordeaux</em>, trois sites, 540 € par mois. Deux SIREN, deux contrats, deux dates de renouvellement, deux commerciaux. Le franchiseur fournit les adresses e-mail — tout le monde est en <code>@ferreol.fr</code> — et sa responsable RH, <code>rh@ferreol.fr</code>, est en contact sur les deux comptes, une fois avec une majuscule, une fois sans. Un responsable de site a aussi été créé deux fois, à Toulouse et à Bordeaux, parce qu'il a changé de magasin.</p>
+      <p>Deux contacts communs après fusion des e-mails. Les deux comptes fusionnent. Toulouse survit, Bordeaux est absorbé : <strong>un compte, 1 260 € par mois, sept sites, un commercial, un CSM, une date de renouvellement</strong> — celle de Toulouse.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Jour 1 à 5 · ce que fait un compte fusionné</span>
+      <h5>La facturation ne suit pas</h5>
+      <p>La facturation est la source de vérité du MRR (cours 9) : elle a toujours deux clients. La synchronisation nocturne cherche le compte Bordeaux par <code>legacy_id</code>, ne le trouve plus, journalise une erreur que personne ne lit, et met à jour Toulouse avec <em>son</em> MRR : 720 €. Le compte fusionné affiche 720 € pour sept sites.</p>
+      <p>Le lendemain, le signal <code>sites_retires</code> ne se déclenche pas — les sites sont là. Mais la contraction du cours 8 se déclenche : <strong>−540 €</strong> sur un compte. Léa appelle Toulouse pour comprendre quels sites ils ont retirés. Toulouse n'a rien retiré. La conversation est étrange, et se termine sans conclusion.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Semaine 2 à 4 · Bordeaux disparaît</span>
+      <h5>Les e-mails, le score, le renouvellement</h5>
+      <p>Sabrina, l'administratrice de Bordeaux, reçoit maintenant le parcours d'accueil de Toulouse — « invitez le responsable de votre deuxième site » — sur un compte qu'elle administre depuis deux ans. Le health score v2 (cours 8) calcule un usage relatif sur sept sites dont trois viennent d'« apparaître » : la médiane des huit semaines est faussée, le score passe orange sans raison. Et la date de renouvellement de Bordeaux, qui tombait dans cinq semaines, n'existe plus : celle de Toulouse est dans sept mois. Personne ne prépare le renouvellement de Bordeaux.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Semaine 5 · la découverte</span>
+      <h5>« Pourquoi notre facture mentionne Toulouse ? »</h5>
+      <p>Sabrina appelle le support : un e-mail automatique de Kairo cite « vos quatre sites de Toulouse ». Le support ouvre le compte, voit sept sites, deux villes, et remonte à Maud. Maud cherche Bordeaux : introuvable. Elle cherche dans <code>fusions</code> : la table n'existe pas encore. Elle cherche dans l'historique des propriétés exporté au cours 10 : <strong>là, tout est encore visible</strong> — l'ancien identifiant, les anciens sites, l'ancienne date de renouvellement.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaines 5 à 6 · la réparation</span>
+      <h5>Trente et une paires, trois jours</h5>
+      <p>Rayan reprend les 214 fusions une par une contre l'historique. Trente et une joignaient deux entités distinctes : des franchises, deux groupes dont les filiales partagent un domaine, un cabinet comptable qui gère quatre clients avec la même adresse, et — le plus gênant — deux entreprises sans rapport dont un dirigeant commun utilisait <code>gmail.com</code>. Trente et un comptes recréés depuis l'historique, associations rebranchées, <code>legacy_id</code> restaurés pour la facturation. <strong>Trois jours.</strong> Sans l'export d'historique du cours 10, c'était impossible.</p>
+      <p>Bordeaux renouvelle, avec deux semaines de retard et une remise de geste commercial. Le coût total : trois jours de Rayan, une journée de Maud, une remise, et un client qui a dit « vous ne savez plus qui on est ».</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic</h4>
+
+  <ol>
+    <li><strong>L'e-mail identifie une boîte aux lettres.</strong> Pas une personne, pas une entreprise. <code>rh@ferreol.fr</code> est une fonction chez un franchiseur ; elle est légitimement en contact avec vingt franchisés. La règle « deux contacts communs » supposait que les contacts appartiennent à une entreprise. Ils appartiennent à un domaine.</li>
+    <li><strong>Un seul seuil, automatique.</strong> La leçon 3 en deux : au-dessus de la certitude, automatique ; entre les deux, revue. « Deux contacts communs » est entre les deux. Trente et une paires en revue, c'est trois heures de Maud. Trente et une fusions fausses, c'est quatre jours.</li>
+    <li><strong>Pas de journal, pas d'instantané.</strong> La fusion est destructrice dans le CRM : le compte absorbé n'existe plus. Sans <code>fusions.instantane</code>, la réparation dépendait d'un export d'historique qui, par chance, existait depuis six semaines.</li>
+    <li><strong>La clé de fusion des comptes n'était pas une clé de compte.</strong> Deux entreprises sont la même quand elles ont le même SIREN — pas quand elles partagent des gens. Kairo avait le SIREN, par Sirene, depuis la leçon 1. Le script ne l'a pas regardé.</li>
+    <li><strong>Un vendredi soir.</strong> Une opération irréversible sur 214 comptes, lancée avant deux jours sans personne pour regarder les alertes.</li>
+  </ol>
+
+  <h4>Le fix, en trois temps</h4>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">1 · la clé</span>
+      <h5>Un compte fusionne sur le SIREN, ou pas du tout automatiquement</h5>
+      <p>Deux comptes avec le même SIREN fusionnent automatiquement. Deux comptes qui partagent un domaine, des contacts ou un nom similaire vont en revue avec un score. Un domaine dans <code>domaines_partages</code> — et <code>ferreol.fr</code> y entre, raison <code>franchise</code> — bloque toute proposition.</p>
+    </div>
+    <div class="ev">
+      <span class="when">2 · le journal</span>
+      <h5>Proposer, journaliser, pouvoir annuler</h5>
+      <p>La table <code>fusions</code> de la leçon 2, avec l'instantané de la fiche absorbée et de ses associations. Une fusion s'annule en une requête pendant quatre-vingt-dix jours. Et une règle de Maud : aucune fusion automatique le vendredi, ni la veille d'un jour férié — les alertes de synchronisation doivent avoir quelqu'un pour les lire le lendemain.</p>
+    </div>
+    <div class="ev">
+      <span class="when">3 · les alertes qui existaient déjà</span>
+      <h5>Une erreur de synchro sur un <code>legacy_id</code> introuvable est une alerte, pas une ligne de log</h5>
+      <p>La synchronisation facturation → CRM journalisait « compte introuvable » depuis le premier jour. Personne ne lisait ce journal. Un compte que la facturation connaît et que le CRM ne trouve plus est désormais une alerte à Maud le matin même — c'est exactement le désaccord entre copies du client du cours 9, mesuré en continu.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Les règles écrites après</span>
+    <p>(1) <strong>Un identifiant n'est jamais la chose qu'il identifie</strong> : l'e-mail est une boîte, le domaine est un pont, seul le SIREN est une entreprise. (2) Fusion automatique sur clé déterministe non partagée seulement ; tout le reste en revue avec un score. (3) Toute fusion est journalisée avec un instantané et annulable. (4) Aucune opération irréversible sans quelqu'un pour lire les alertes le lendemain. (5) Une erreur de synchronisation sur un identifiant introuvable est une alerte du matin.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Le script avait une règle qui paraissait prudente : <strong>deux</strong> contacts communs, pas un. Pourquoi le seuil n'a-t-il rien changé ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Parce que le seuil portait sur la mauvaise variable.</strong> Compter les contacts communs mesure à quel point deux comptes partagent des <em>personnes</em> — et dans une franchise, un groupe ou un cabinet, deux entreprises distinctes partagent des personnes par construction. Passer le seuil de un à deux, ou à cinq, ne change pas la nature de l'erreur : on décide qu'une entité légale est la même sur une preuve qui ne parle pas d'entité légale.</p>
+      <p>La bonne variable existait, gratuite, dans la base depuis la leçon 1 : le SIREN. Deux SIREN différents, ce sont deux entreprises, quel que soit le nombre de contacts communs. C'est la version matching de la leçon du cours 8 sur le health score : un seuil sur une variable qui ne prédit pas reste faux à tous les niveaux du seuil.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler sur n'importe quelle base GTM avant d'y brancher un score, un routing ou une séquence. Les cinq premiers points sont la matière ; sans eux, le reste calcule sur du sable.</p>
+  <ul>
+    <li>Un <strong>échantillon de 200 comptes vérifiés à la main</strong> existe. C'est le seul instrument qui mesure couverture, exactitude et dérive.</li>
+    <li>Chaque fait enrichi est stocké <strong>avec sa source et sa date</strong>, empilé, jamais écrasé. Une vue choisit la valeur retenue.</li>
+    <li>On filtre avec le gratuit avant d'enrichir avec le payant. L'enrichissement de tout à l'entrée est une facture, pas une stratégie.</li>
+    <li>L'e-mail normalisé est une <strong>clé unique à l'écriture</strong>, dans chaque outil qui crée des contacts.</li>
+    <li>Le nom d'entreprise, le pays, le secteur, le téléphone, le poste sont <strong>normalisés à l'écriture, le brut gardé</strong>. La taxonomie des secteurs est la vôtre, avec une table de correspondance par source.</li>
+    <li>Le matching se fait par couches : <strong>déterministe, puis score, puis revue, puis rien</strong>. Deux seuils, jamais un.</li>
+    <li>La <strong>liste des domaines partagés</strong> existe et grandit à chaque incident. Un domaine partagé bloque le match automatique.</li>
+    <li>Une fusion automatique ne se fait que sur une <strong>clé déterministe non partagée</strong> — le SIREN pour un compte. Tout le reste est une proposition.</li>
+    <li>Toute fusion est <strong>journalisée avec un instantané</strong> et annulable pendant 90 jours. Jamais un vendredi.</li>
+    <li>Le routing est de la <strong>configuration versionnée</strong> : exclusions d'abord, partition qui prédit la conclusion, round-robin pondéré, escalade sous deux heures.</li>
+    <li>Le journal <code>attributions</code> mesure le <strong>délai avant premier contact</strong> en heures ouvrées, médiane et p90, chaque semaine.</li>
+    <li>La partition de routing est <strong>vérifiée dans l'historique</strong> — taux de signature par commercial et par segment — et re-vérifiée chaque trimestre.</li>
+    <li>L'attribution est <strong>une convention écrite au registre</strong>, avec ce qu'elle sous-estime. Les quatre modèles sont montrés côte à côte ; aucun n'est présenté comme une mesure.</li>
+    <li>Un canal se mesure par <strong>groupe témoin</strong>, pas par attribution.</li>
+    <li>Chaque champ a une <strong>durée de validité</strong> ; la file de ré-enrichissement ne contient que ce qui est périmé <em>et</em> utilisé.</li>
+    <li>La qualité de chaque source est suivie <strong>par semaine</strong> : remplissage, distribution, accord avec l'échantillon. Une chute de dix points est une alerte.</li>
+    <li>Une source construite a un <strong>responsable</strong> et deux heures de maintenance budgétées par mois.</li>
+    <li>La <strong>liste d'opposition</strong> est une table unique, séparée des contacts, vérifiée avant tout enrôlement. Les adresses personnelles ne sont pas prospectées. La purge tourne.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-11-datagtm-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

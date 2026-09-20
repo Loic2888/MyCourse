@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Go-To-Market en une carte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#0E2F2A; --ink-2:#14403A; --ink-3:#1C534A;
+  --paper:#F3F5F1; --card:#FFFFFF;
+  --route:#F0A202; --water:#2A7F9E; --contour:#8FAF9F;
+  --alert:#C0453C; --text:#16241F; --muted:#5E6F68;
+  --line:#DFE5DE;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --disp:'Archivo',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+/* ---------- LAYOUT ---------- */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#DCE7E2;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+/* ---------- SIDEBAR ---------- */
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(143,175,159,.22)}
+.brand .serie{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--route);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:#8FAF9F;margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(143,175,159,.22)}
+.progress-bar{height:5px;background:rgba(143,175,159,.2);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--route);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8FAF9F;margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--route)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#C6D6CF;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(143,175,159,.13);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:11px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:16px}
+.lesson-list a.active .lesson-num{color:var(--route)}
+.lesson-check{margin-left:auto;color:var(--route);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#93AFA5}
+.menu-toggle{display:none}
+
+/* ---------- HEADER ---------- */
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+/* ---------- SECTIONS ---------- */
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--route);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.06em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+a.inline{color:var(--water);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- LA SIGNATURE : paire concept / donnée ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--water)}
+.data{background:var(--ink);color:#CFE0DA;border-top:3px solid var(--route)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:600}
+.concept .label{color:var(--water)}
+.data .label{color:var(--route)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:13.2px;background:rgba(240,162,2,.14);color:var(--route);padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:13.2px;background:#EDF1EF;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li{margin-bottom:7px}
+.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+
+/* ---------- SCHEMA ASCII ---------- */
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--route);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:13px;line-height:1.72;color:#CFE0DA;white-space:pre}
+
+/* ---------- CODE ---------- */
+pre[class*="language-"],.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;color:inherit;padding:0;font-size:12.9px;line-height:1.65}
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12.9px;line-height:1.65;background:#0A231F!important}
+
+/* ---------- CALLOUTS ---------- */
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:600;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FDF4F3;border-color:#F2DCDA}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--route);background:#FDF8EC;border-color:#F2E5C6}
+.exercise .label{color:#A66F02}
+.key{border-left-color:var(--water);background:#EFF6F9;border-color:#D5E6EE}
+.key .label{color:var(--water)}
+
+/* ---------- TABLES ---------- */
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;letter-spacing:.02em;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+tbody tr:nth-child(even){background:#FAFBFA}
+
+/* ---------- TIMELINE (les histoires) ---------- */
+.timeline{margin:30px 0;border-left:2px solid var(--contour);padding-left:0}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--route);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.good:before{background:var(--water)}
+.ev .when{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+/* ---------- QUIZ ---------- */
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#CFE0DA}
+.quiz .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--route);margin-bottom:13px;display:block;font-weight:600}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--route);padding:9px 0;list-style:none;border-top:1px solid rgba(143,175,159,.25);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'▸ ';}
+.quiz details[open] summary:before{content:'▾ ';}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B9CDC6}
+
+/* ---------- CHECKLIST ---------- */
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#CFE0DA}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#9FBBB1;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(143,175,159,.18);font-size:15.4px}
+.final li:before{content:'☐';position:absolute;left:0;top:11px;color:var(--route);font-size:16px}
+.final li strong{color:#fff}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.2)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--route);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(14,47,42,.28)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:11.4px}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 1/12</div>
+    <h1>Le Go-To-Market en une carte</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — De quoi on parle</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>À quoi sert un go-to-market</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>Les cinq pièces</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Le vocabulaire en six mots</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>GTM n'est pas marketing</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Comment on va au marché</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Les quatre motions</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Le ticket moyen décide</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Pourquoi on n'en choisit qu'une</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Le cycle de vente comme contrainte</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Est-ce que ça marche</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>PMF contre GTM fit</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Les 7 signaux d'alerte</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Kairo trouve sa motion</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Kairo copie le mauvais modèle</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 1 sur 12</span><span>Aucun prérequis</span></div>
+  <h2>Le Go-To-Market en une carte</h2>
+  <p>Un produit qui marche ne se vend pas tout seul. Le go-to-market, c'est la réponse à une seule question : <strong>comment ce produit rencontre-t-il les gens qui en ont besoin, de façon répétable et rentable ?</strong> Ce cours donne la carte complète — les pièces, les quatre façons de jouer, et comment savoir qu'on s'est trompé.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>À quoi sert un go-to-market</h3></div>
+
+  <p>Une startup peut mourir de deux façons. Soit elle construit quelque chose dont personne ne veut — c'est le cas le plus documenté, et de loin le plus commenté. Soit elle construit quelque chose que des gens veulent vraiment, mais elle n'arrive pas à les trouver à un coût qui tienne. Le second cas est plus rare dans les récits et beaucoup plus fréquent dans la réalité, parce qu'il est plus humiliant : le produit est bon, les clients sont contents, et la boîte ferme quand même.</p>
+
+  <p>Le go-to-market, c'est ce qui traite le second cas. Ce n'est pas une campagne, ce n'est pas un lancement, ce n'est pas un plan marketing. C'est la <strong>machine par laquelle un produit rencontre son marché</strong>, et surtout : la démonstration que cette rencontre peut se reproduire.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le produit répond à la question <em>« est-ce que ça marche ? »</em>. Le go-to-market répond à <em>« est-ce que ça se vend, encore et encore, sans que ça coûte plus cher que ça ne rapporte ? »</em></p>
+      <p>Le mot qui porte tout le poids, c'est <strong>répétable</strong>. Avoir vendu cinq fois grâce au carnet d'adresses du fondateur n'est pas un go-to-market. C'est cinq ventes. Le carnet d'adresses finit toujours par s'épuiser, et ce jour-là on découvre qu'on n'avait pas de machine.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un GTM qui existe, c'est un GTM sur lequel on peut lancer <strong>trois requêtes</strong> et obtenir une réponse :</p>
+      <ul>
+        <li>D'où viennent mes clients ? → un champ <code>source</code> fiable</li>
+        <li>Combien m'ont-ils coûté ? → une dépense rattachable à un canal</li>
+        <li>En combien de temps se remboursent-ils ? → un <code>payback</code></li>
+      </ul>
+      <p>Si aucune des trois ne se calcule, il n'y a pas de go-to-market. Il y a de la chance, et de la chance on ne peut pas prévoir le mois prochain.</p>
+    </div>
+  </div>
+
+  <h4>La différence entre vendre et avoir un GTM</h4>
+
+  <p>Prenons deux boîtes qui ont toutes les deux fait 500 000 € l'an dernier. La première a signé 12 clients, tous issus de conversations personnelles du fondateur, chacun avec un contrat différent, sans qu'on sache dire pourquoi ceux-là ont signé et pas les autres. La seconde a signé 104 clients, dont 70 % sont arrivés par le même chemin, avec un coût d'acquisition qui varie de moins de 20 % d'un trimestre à l'autre.</p>
+
+  <p>Sur le compte de résultat, elles sont identiques. En réalité la seconde a une entreprise et la première a une série d'anecdotes. On s'en aperçoit au moment de lever des fonds ou de recruter : la seconde peut dire <em>« donne-moi 200 000 € et je te ramène 40 clients »</em>, la première ne peut rien promettre du tout.</p>
+
+  <p>C'est pour ça que le go-to-market est un sujet de dirigeant et pas un sujet d'exécution. Il ne s'agit pas de faire plus d'efforts sur ce qu'on fait déjà. Il s'agit de savoir <strong>si le chemin qu'on emprunte peut supporter dix fois plus de trafic</strong>.</p>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Un go-to-market n'est pas validé par du chiffre d'affaires. Il est validé par de la <strong>prévisibilité</strong> : la capacité à dire, avec une marge d'erreur honnête, ce que produira le prochain euro investi.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Confondre « on a des clients » et « on a un go-to-market ». Les premiers clients d'une startup arrivent presque toujours par des chemins qui ne se reproduisent pas : le réseau, un article, une conférence, un ami d'ami. Ce sont de vrais clients, ça ne fait pas une machine. Le test honnête : <em>retirez le fondateur de l'équation — combien de ces ventes auraient eu lieu ?</em></p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez l'entreprise pour laquelle vous travaillez. Sans ouvrir le CRM, essayez de répondre aux trois questions de la carte 🗄️. Puis ouvrez le CRM et vérifiez. L'écart entre ce que vous croyiez et ce que la donnée dit est la mesure exacte du travail qui vous attend.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>Les cinq pièces</h3></div>
+
+  <p>Un go-to-market tient en cinq décisions. Elles ont l'air indépendantes ; elles ne le sont pas du tout, et c'est tout l'intérêt de les voir ensemble.</p>
+
+  <div class="schema">
+    <span class="t">La carte du go-to-market</span>
+<pre>
+                    ┌─────────────────┐
+                    │     SEGMENT     │   à qui on vend
+                    └────────┬────────┘
+                             │
+              ┌──────────────┼──────────────┐
+              │              │              │
+       ┌──────┴──────┐ ┌─────┴─────┐ ┌──────┴──────┐
+       │    OFFRE    │ │   CANAL   │ │   MOTION    │
+       │  quoi + la  │ │ par où on │ │  qui fait   │
+       │   promesse  │ │ les touche│ │  avancer    │
+       └──────┬──────┘ └─────┬─────┘ └──────┬──────┘
+              │              │              │
+              └──────────────┼──────────────┘
+                             │
+                    ┌────────┴────────┐
+                    │      PRIX       │   combien, et comment
+                    └─────────────────┘
+
+        Bouger une pièce oblige à rebouger les quatre autres.
+</pre>
+  </div>
+
+  <p><strong>Le segment</strong>, c'est à qui on vend. Pas « les PME » — ça ne veut rien dire. Un segment utile est assez étroit pour qu'on puisse en faire une liste : les cabinets comptables de 10 à 50 personnes en France qui utilisent déjà un outil de facturation en ligne. Si vous ne pouvez pas en faire une liste, ce n'est pas un segment, c'est une intuition.</p>
+
+  <p><strong>L'offre</strong>, c'est ce qu'on vend et surtout la promesse qui l'accompagne. Le même logiciel peut être vendu comme « gagnez 4 heures par semaine » ou comme « ne ratez plus jamais une échéance légale ». Ce ne sont pas deux formulations, ce sont deux produits différents, qui s'achètent par des personnes différentes, à des prix différents.</p>
+
+  <p><strong>Le canal</strong>, c'est par où on atteint les gens du segment : le mail froid, la recherche Google, LinkedIn, un partenaire qui les a déjà comme clients, un événement. Le canal n'est pas un choix libre — il découle du segment. Des médecins libéraux et des développeurs ne se trouvent pas aux mêmes endroits.</p>
+
+  <p><strong>La motion</strong>, c'est qui fait avancer la vente : le produit lui-même, un commercial, du contenu, un partenaire. C'est la pièce la plus structurante et celle à laquelle on réfléchit le moins. Tout le module 2 lui est consacré.</p>
+
+  <p><strong>Le prix</strong>, c'est combien et surtout <em>comment</em> on facture : par utilisateur, à l'usage, au forfait, à l'année. Le prix est traité comme une décision financière alors que c'est une décision go-to-market : c'est lui qui détermine ce qu'on peut se permettre de dépenser pour acquérir un client, donc quelle motion est accessible.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Les cinq pièces forment un système. Vous ne pouvez pas en changer une seule et garder les autres.</p>
+      <p>Exemple concret. Vous décidez de passer de 50 € à 2 000 € par mois. Ça a l'air d'une décision de prix. En réalité : à 2 000 €, personne ne paie par carte bleue sans parler à quelqu'un — il faut donc des commerciaux (motion). Des commerciaux ont besoin de rendez-vous qualifiés — il faut donc générer de la demande ciblée (canal). Et à ce prix on n'achète plus un outil, on achète une solution à un problème coûteux — il faut donc reformuler la promesse (offre) et s'adresser à des entreprises plus grosses (segment).</p>
+      <p>Une décision. Cinq changements.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Chaque pièce est un champ, ou un jeu de champs, et ils vivent tous sur des objets différents :</p>
+      <ul>
+        <li>Segment → les propriétés du <strong>compte</strong> (effectif, secteur, pays)</li>
+        <li>Offre → la <strong>ligne de produit</strong> sur l'opportunité</li>
+        <li>Canal → <code>source</code> et <code>utm_*</code> sur le <strong>contact</strong></li>
+        <li>Motion → le <strong>pipeline</strong> dans lequel l'opportunité est rangée</li>
+        <li>Prix → le <strong>montant</strong> et la fréquence de facturation</li>
+      </ul>
+      <p>Un GTM cohérent, c'est quand ces cinq champs <strong>racontent la même histoire sur la même ligne</strong>. Quand vous voyez une opportunité à 24 000 € dans le pipeline « self-serve » avec une source « essai gratuit », vous ne regardez pas une bonne nouvelle. Vous regardez une incohérence — et derrière une incohérence, il y a toujours un process que quelqu'un contourne.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Traiter le prix comme une décision de fin de parcours, arbitrée par la finance une fois le produit construit. Le prix est la <strong>première</strong> contrainte du go-to-market, parce qu'il fixe le budget d'acquisition par client. On y revient en détail à la leçon 6 — c'est probablement la leçon la plus utile de ce cours.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Écrivez les cinq pièces de votre entreprise en une phrase chacune. Puis imaginez qu'on divise le prix par cinq. Laquelle des quatre autres pièces devient intenable en premier ?</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Le vocabulaire en six mots</h3></div>
+
+  <p>Six mots suffisent pour suivre n'importe quelle conversation go-to-market. Les voici avec, pour chacun, ce qu'il veut dire et ce qu'il est réellement dans une base de données — parce que c'est là que les malentendus se cachent.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:15%">Mot</th><th style="width:42%">💬 Ce que ça veut dire</th><th>🗄️ Ce que c'est dans la donnée</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lead</strong></td><td>Quelqu'un qui pourrait devenir client. Un nom, un contexte, un début d'intérêt.</td><td>Une ligne dans la table des contacts, avec une étape de cycle de vie. Rien de plus.</td></tr>
+      <tr><td><strong>ICP</strong></td><td><em>Ideal Customer Profile</em> — le portrait-robot du client qu'on veut. Pas celui qu'on a.</td><td>Un jeu de filtres sur les propriétés du compte, souvent doublé d'un score recalculé à chaque enrichissement.</td></tr>
+      <tr><td><strong>Pipeline</strong></td><td>L'ensemble des ventes en cours. Aussi : le montant que ça représente. Aussi : la suite des étapes.</td><td>Les opportunités ouvertes, avec leur étape et leur montant. <strong>Le mot désigne trois choses différentes</strong> — voir le piège plus bas.</td></tr>
+      <tr><td><strong>CAC</strong></td><td>Coût d'acquisition client. Ce qu'il faut dépenser pour en gagner un de plus.</td><td>Dépenses commerciales et marketing d'une période ÷ nombre de nouveaux clients. Le décalage temporel entre les deux est le nid à erreurs.</td></tr>
+      <tr><td><strong>ARR</strong></td><td>Revenu annuel récurrent. La photo du chiffre d'affaires si tout s'arrêtait aujourd'hui.</td><td>Somme des abonnements actifs normalisés au mois, × 12. Les contrats annuels, les remises et les essais cassent tous ce calcul.</td></tr>
+      <tr><td><strong>Churn</strong></td><td>Les clients qui partent. Le trou dans le seau.</td><td>Un taux — mais lequel ? Il faut d'abord décider ce qui compte comme « parti », et cette décision change le chiffre du simple au double.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Ces six mots ont l'air d'être des faits. Ce sont des <strong>conventions</strong>. Quelqu'un, un jour, a décidé de la ligne de partage — et ce quelqu'un avait un intérêt.</p>
+      <p>Le responsable marketing dont la prime dépend du nombre de leads qualifiés n'a pas les mêmes incitations que le directeur commercial dont la prime dépend du taux de transformation de ces leads. Ils vont se battre sur la définition du mot « qualifié », et ils auront tous les deux raison.</p>
+      <p>C'est le fil rouge de toute cette série : <strong>la plupart des chiffres du go-to-market sont des conventions déguisées en faits.</strong> Retenez le réflexe — devant un chiffre, demandez toujours qui en a fixé la définition.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Voilà à quoi ressemble une convention quand on la regarde de près :</p>
+<pre><code class="language-sql">-- « Combien de clients a-t-on perdus ? »
+-- Version 1 : le compte est marqué comme perdu
+SELECT count(*) FROM comptes
+WHERE statut = 'churned'
+  AND date_churn BETWEEN '2026-01-01' AND '2026-03-31';
+
+-- Version 2 : plus personne ne s'est connecté depuis 60 jours
+SELECT count(*) FROM comptes c
+WHERE c.statut = 'actif'
+  AND c.derniere_activite &lt; current_date - 60;</code></pre>
+      <p>Les deux requêtes sont défendables. Elles ne renvoient <strong>pas du tout</strong> le même nombre. La première est celle du reporting, la seconde est celle de la réalité — et l'écart entre les deux, c'est le churn que vous n'avez pas encore constaté.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Le mot <strong>pipeline</strong> est le plus traître des six, parce qu'il désigne trois choses et que personne ne précise laquelle. « On a 2 millions de pipeline » (un montant). « Il faut revoir le pipeline » (la suite des étapes). « Ce deal est dans mon pipeline » (l'ensemble des affaires en cours). Quand quelqu'un l'emploie, demandez lequel des trois — la question passe pour de la rigueur et elle vous évitera des semaines de quiproquo.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une équipe annonce que le CAC a baissé de 30 % ce trimestre. Citez deux façons d'obtenir ce résultat <em>sans</em> que rien ne se soit amélioré.</p>
+    <details><summary>Voir une réponse</summary>
+    <p><strong>Un.</strong> Changer le dénominateur : compter comme « nouveau client » ce qui était avant compté comme extension de contrat. Le numérateur ne bouge pas, le CAC chute.</p>
+    <p><strong>Deux.</strong> Jouer sur le décalage : les clients signés ce trimestre ont été prospectés il y a six mois, avec un budget plus faible. Si les dépenses ont augmenté récemment, le CAC calculé sur la période en cours paraît excellent — et se dégradera mécaniquement dans deux trimestres.</p>
+    <p><strong>Un troisième, en bonus.</strong> Retirer les salaires du numérateur et ne garder que le budget publicitaire. C'est le plus fréquent, et le plus dangereux : on croit avoir un CAC de 1 200 € quand il est à 4 000 €.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>GTM n'est pas marketing</h3></div>
+
+  <p>C'est la confusion la plus répandue, et elle coûte cher parce qu'elle mène à ranger le go-to-market dans un service au lieu de le traiter comme une décision d'entreprise.</p>
+
+  <p>Le marketing est un moyen d'atteindre des gens. C'est une des routes sur la carte. Le go-to-market, <strong>c'est la carte</strong> : il englobe le choix du segment, la construction de l'offre, le prix, la façon de vendre, et la manière de garder les clients une fois signés. Le marketing est l'un de ses chapitres.</p>
+
+  <div class="schema">
+    <span class="t">Ce que recouvre réellement le go-to-market</span>
+<pre>
+   ┌──────────────────────── GO-TO-MARKET ────────────────────────┐
+   │                                                              │
+   │   PRODUIT        MARKETING       VENTE        SUCCÈS CLIENT  │
+   │   ────────       ─────────       ─────        ─────────────  │
+   │   packaging      génération      qualifier    onboarding     │
+   │   positionnement de demande      négocier     rétention      │
+   │   PRIX           contenu         closing      expansion      │
+   │                  notoriété                                   │
+   │                                                              │
+   └──────────────────────────────────────────────────────────────┘
+                             ▲
+                 une seule colonne, c'est le marketing
+</pre>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le test est simple : une décision de go-to-market engage au moins deux des quatre colonnes ci-dessus.</p>
+      <p>« Lancer une campagne LinkedIn » n'engage que le marketing — c'est du marketing. « Passer d'un abonnement par utilisateur à un abonnement à l'usage » change la façon de vendre, la promesse produit, la mesure du succès client et le discours marketing — c'est du go-to-market.</p>
+      <p>C'est pour ça qu'un go-to-market se décide au niveau de la direction générale. Un directeur marketing qui n'a pas la main sur le prix et sur la définition du segment ne peut pas, structurellement, porter un go-to-market.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Chaque équipe possède naturellement ses champs :</p>
+      <ul>
+        <li>Marketing → l'acquisition (<code>source</code>, <code>campagne</code>, <code>utm_*</code>)</li>
+        <li>Vente → l'opportunité (<code>étape</code>, <code>montant</code>, <code>date_closing</code>)</li>
+        <li>Succès client → la rétention (<code>usage</code>, <code>renouvellement</code>, <code>santé</code>)</li>
+      </ul>
+      <p>Le go-to-market est précisément la question qu'on <strong>ne peut pas répondre sans joindre les trois</strong> : <em>quel canal d'acquisition produit les clients qui restent le plus longtemps ?</em></p>
+<pre><code class="language-sql">SELECT ct.source,
+       count(*)                     AS clients,
+       avg(o.montant)               AS panier,
+       avg(cp.mois_de_retention)    AS duree
+FROM contacts ct
+JOIN opportunites  o  ON o.contact_id = ct.id
+JOIN comptes       cp ON cp.id = o.compte_id
+WHERE o.statut = 'gagnee'
+GROUP BY ct.source
+ORDER BY duree DESC;</code></pre>
+      <p>Si cette requête est impossible à écrire chez vous parce que les trois équipes ont trois bases, la conclusion n'est pas technique : <strong>vous n'avez pas un go-to-market, vous avez trois métiers qui cohabitent.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Cette requête est, à elle seule, la raison d'être du RevOps. On y consacrera le cours 9 — mais retenez dès maintenant que la capacité à la lancer est un meilleur indicateur de maturité go-to-market que n'importe quel dashboard.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Nommer quelqu'un « responsable go-to-market » sans lui donner autorité sur le prix et sur le choix du segment. On crée alors un poste qui a la responsabilité du résultat sans le levier qui le produit — c'est une façon élégante de désigner un coupable à l'avance.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Listez les trois dernières décisions importantes prises dans votre entreprise. Pour chacune, comptez combien des quatre colonnes elle engage. Combien étaient réellement des décisions de go-to-market — et qui les a prises ?</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Les quatre motions</h3></div>
+
+  <p>La motion, c'est la réponse à une question très concrète : <strong>qui, ou quoi, fait avancer la vente d'une étape à la suivante ?</strong> Il y a quatre réponses possibles, et à peu près toutes les entreprises du monde en utilisent une comme moteur principal.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:20%">Motion</th><th style="width:28%">Qui fait avancer</th><th style="width:26%">La journée type</th><th>Le signal que ça marche</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Sales-led</strong><br><em>par la vente</em></td><td>Un commercial. Il prospecte, qualifie, fait la démo, négocie, signe.</td><td>Des appels, des rendez-vous, un CRM qu'on remplit.</td><td>Le taux de transformation monte quand on forme les commerciaux.</td></tr>
+      <tr><td><strong>Marketing-led</strong><br><em>par la demande</em></td><td>Du contenu et de la publicité. Les gens arrivent en levant la main.</td><td>On publie, on mesure, on optimise des campagnes.</td><td>Le volume d'entrants augmente plus vite que le budget.</td></tr>
+      <tr><td><strong>Product-led</strong><br><em>PLG</em></td><td>Le produit lui-même. On l'essaie, on l'adopte, on paie.</td><td>On instrumente, on teste, on réduit les frictions d'usage.</td><td>Des comptes payants apparaissent sans qu'on leur ait parlé.</td></tr>
+      <tr><td><strong>Partner-led</strong><br><em>par les partenaires</em></td><td>Quelqu'un qui a déjà la confiance du client : intégrateur, revendeur, place de marché.</td><td>On recrute et on anime des partenaires.</td><td>Un partenaire ramène plusieurs clients sans qu'on le relance.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Une motion n'est pas un style, c'est une <strong>machine</strong>, avec des pièces différentes selon le modèle.</p>
+      <p>Une motion sales-led demande des commerciaux, un processus de qualification, un CRM tenu, et du management. Une motion product-led demande un produit qui s'explique tout seul, une instrumentation fine de l'usage, et une équipe capable de faire des expériences. Ce ne sont pas les mêmes compétences, pas les mêmes outils, pas les mêmes profils à recruter.</p>
+      <p>Choisir une motion, ce n'est donc pas choisir une tactique. C'est choisir <strong>quelle entreprise on va construire</strong>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>On ne déclare pas sa motion : on la lit. Chacune laisse une empreinte reconnaissable.</p>
+      <ul>
+        <li><strong>Sales-led</strong> → beaucoup d'activités (<code>appels</code>, <code>emails</code>) par opportunité, cycle long, faible volume</li>
+        <li><strong>Marketing-led</strong> → la majorité des contacts ont une <code>source</code> entrante</li>
+        <li><strong>PLG</strong> → beaucoup d'<code>events</code> produit <em>avant</em> la première conversation humaine</li>
+        <li><strong>Partner-led</strong> → un champ <code>partenaire</code> rempli sur les opportunités gagnées</li>
+      </ul>
+<pre><code class="language-sql">-- Quelle est réellement notre motion ?
+SELECT count(a.id)::float / count(DISTINCT o.id) AS activites_par_opp,
+       percentile_cont(0.5) WITHIN GROUP (
+         ORDER BY o.date_closing - o.date_creation) AS cycle_median_j
+FROM opportunites o
+LEFT JOIN activites a ON a.opportunite_id = o.id
+WHERE o.statut = 'gagnee';</code></pre>
+      <p>Moins de 3 activités et un cycle sous 20 jours : le produit vend tout seul. Plus de 25 activités et un cycle au-delà de 90 jours : c'est un commercial qui porte la vente à bout de bras. <strong>La donnée tranche là où les réunions s'enlisent.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Croire que product-led veut dire « sans commerciaux ». Presque toutes les entreprises PLG qui dépassent quelques millions d'euros ont des commerciaux. Ce qui change, c'est <em>quand</em> ils interviennent : pas pour créer l'intérêt, mais pour le convertir une fois que le produit l'a déjà démontré. Le commercial n'ouvre plus la porte, il finalise. On appelle ça le <em>sales assist</em>, et on y revient au cours 6.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Lancez mentalement la requête ci-dessus sur votre entreprise. Quelle motion la donnée dirait-elle ? Est-ce celle que la direction pense avoir ?</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Le ticket moyen décide</h3></div>
+
+  <p>Si vous ne deviez retenir qu'une chose de ce cours, prenez celle-là. <strong>Le montant annuel payé par un client détermine la motion que vous pouvez vous offrir.</strong> Pas vos préférences, pas votre culture d'entreprise, pas ce qui a marché chez quelqu'un d'autre. Le montant.</p>
+
+  <p>La raison est arithmétique. Chaque motion a un coût d'acquisition plancher, en dessous duquel elle ne descend pas. Un commercial coûte ce qu'il coûte, et il ne peut fermer qu'un nombre limité d'affaires par an. Si le client ne rapporte pas assez pour absorber ce coût, la motion est hors de portée — quelle que soit la qualité de l'exécution.</p>
+
+  <div class="schema">
+    <span class="t">L'échelle ACV → motion accessible</span>
+<pre>
+  ACV (revenu annuel par client)
+  │
+  │  > 100 000 €   ██  Vente terrain, comité d'achat
+  │                    cycle 6–18 mois · appels d'offres · juridique
+  │
+  │  10k – 100k €  ██  Vente interne ou terrain
+  │                    cycle 1–6 mois · démo · négociation
+  │
+  │  1k – 10k €    ██  Vente interne, cycle court, gros volume
+  │                    souvent PLG + un commercial en appui
+  │
+  │  < 1 000 €     ██  Self-serve obligatoire
+  │                    un humain dans la boucle = perte sèche
+  ▼
+</pre>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le calcul qui décide de tout, et qu'on peut faire sur un coin de table :</p>
+      <p>Un commercial coûte environ <strong>85 000 €</strong> par an, tout compris (salaire, charges, variable, outils, management). La règle du métier veut qu'il génère 4 à 6 fois son coût pour que l'opération tienne, disons <strong>400 000 €</strong> de contrats par an.</p>
+      <p>Combien d'affaires peut-il fermer ? Avec un cycle de deux mois et un taux de transformation raisonnable, entre 30 et 50 par an. Prenons 40.</p>
+      <p>400 000 ÷ 40 = <strong>10 000 €</strong>. C'est le ticket annuel en dessous duquel un commercial dédié ne se rentabilise pas. En dessous, il faut que quelque chose d'autre fasse le travail : le produit, ou le contenu.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>L'ACV se calcule, et il faut le calculer <strong>en médiane autant qu'en moyenne</strong> :</p>
+<pre><code class="language-sql">SELECT avg(mrr * 12)  AS acv_moyen,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY mrr * 12) AS acv_median,
+       count(*)       AS nb_clients
+FROM abonnements
+WHERE statut = 'actif';</code></pre>
+      <p>Si la moyenne dépasse nettement la médiane, vous avez une distribution <strong>bimodale</strong> : quelques gros clients écrasent la moyenne, et la majorité de vos clients sont beaucoup plus petits que vous ne le croyez.</p>
+      <p>C'est une des erreurs les plus coûteuses du go-to-market : dimensionner une équipe commerciale sur un ACV moyen de 18 000 € alors que la médiane est à 4 000 €, parce que deux contrats exceptionnels tirent le chiffre vers le haut. <strong>On recrute pour un marché qui n'existe pas.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>La question n'est jamais « quelle motion je préfère ». Elle est : <em>combien mon client me rapporte-t-il par an, et qu'est-ce que ça me laisse dépenser pour aller le chercher ?</em> Tout le reste en découle.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Raisonner sur le revenu total plutôt que sur le revenu par client. Deux entreprises à 2 millions d'ARR n'ont rien à voir si l'une a 20 clients et l'autre 2 000 : la première a besoin de commerciaux qui savent gérer des comptes, la seconde d'un produit qui se vend sans parler à personne. Le chiffre d'affaires ne dit rien du go-to-market ; le ticket, si.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une entreprise vend à 250 € par mois et veut recruter des commerciaux terrain, qui se déplacent chez les clients. Sans rien savoir d'autre, pourquoi est-ce presque certainement une erreur ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>250 €/mois font 3 000 € d'ACV. Un commercial terrain coûte au moins 85 000 € par an et, parce qu'il se déplace, ferme moins d'affaires qu'un commercial sédentaire — disons 25 par an. Coût par affaire : 3 400 €. <strong>Le coût d'acquisition dépasse la première année complète de revenu</strong>, avant même de compter le coût du produit et le churn. Il faudrait plus de deux ans pour rembourser un client qui ne restera peut-être pas deux ans.</p>
+    <p>À ce ticket, la seule voie est un produit qui se vend seul, éventuellement assisté par une vente interne à fort volume.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Pourquoi on n'en choisit qu'une</h3></div>
+
+  <p>La tentation est permanente : faire un peu d'outbound, un peu de contenu, lancer un essai gratuit, et parler à deux ou trois partenaires. Ça paraît prudent — on ne met pas tous ses œufs dans le même panier. C'est en réalité la façon la plus fiable de n'en réussir aucune.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Chaque motion a un <strong>coût fixe d'amorçage</strong> qu'il faut payer entièrement avant d'obtenir le moindre résultat.</p>
+      <p>Pour l'outbound : des domaines d'envoi chauffés pendant des semaines, une liste construite, des messages testés sur des centaines d'envois avant de savoir lequel fonctionne. Pour le contenu : six à douze mois avant que la recherche Google ne rapporte quoi que ce soit. Pour le PLG : une instrumentation produit complète, et un parcours d'inscription retravaillé jusqu'à ce qu'il tienne sans aide.</p>
+      <p>Ces coûts ne se partagent pas. En lancer deux en même temps ne coûte pas une fois et demie : ça coûte deux fois, avec une équipe qui n'a ni le temps ni l'attention d'amener l'une ou l'autre jusqu'au point où elle commence à produire. <strong>On paie deux amorçages et on n'en termine aucun.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>On fait souvent deux motions sans l'avoir décidé. Les symptômes sont nets :</p>
+      <ul>
+        <li>Deux <strong>pipelines</strong> avec des étapes différentes, et personne ne sait lequel fait foi</li>
+        <li>Deux définitions du mot « lead » qui coexistent dans le même CRM</li>
+        <li>Deux sources qui se disputent l'attribution du même client</li>
+        <li>Des champs obligatoires pour une équipe, vides pour l'autre</li>
+      </ul>
+<pre><code class="language-sql">-- Combien de pipelines vivants, et quel volume chacun ?
+SELECT p.nom, count(o.id) AS opps,
+       round(avg(o.montant)) AS panier_moyen
+FROM pipelines p
+LEFT JOIN opportunites o
+       ON o.pipeline_id = p.id
+      AND o.date_creation &gt; current_date - 90
+GROUP BY p.nom ORDER BY opps DESC;</code></pre>
+      <p>Si deux pipelines ont chacun un volume significatif <em>et</em> des paniers moyens très différents, vous faites deux go-to-market. Ce n'est pas forcément une erreur — mais ça doit être une décision, pas une découverte.</p>
+    </div>
+  </div>
+
+  <h4>Quand ajouter la deuxième</h4>
+
+  <p>Le critère n'est pas le temps écoulé ni la taille de l'équipe. C'est la <strong>prévisibilité</strong>. Vous êtes prêt à ajouter une motion quand vous pouvez dire, au début du mois, combien de clients vous signerez à la fin, avec une marge d'erreur d'environ 20 % — et que vous avez raison plusieurs mois d'affilée.</p>
+
+  <p>Tant que ce n'est pas le cas, la première motion n'est pas terminée. Y ajouter une seconde ne diversifie pas le risque : ça prive la première des ressources qui lui manquaient précisément pour devenir prévisible.</p>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Ajouter une motion pour compenser une motion qui ne marche pas. C'est le réflexe le plus naturel et le plus destructeur : l'outbound ne donne rien depuis quatre mois, alors on lance un blog. Mais si l'outbound échoue parce que le segment est mal défini ou que la promesse ne porte pas, <strong>le contenu échouera pour exactement la même raison</strong> — simplement six mois plus tard, ce qui rendra le diagnostic encore plus difficile.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Combien de motions votre entreprise mène-t-elle réellement, en comptant celles que personne n'a décidées ? Pour chacune, sauriez-vous nommer la personne qui en est responsable ?</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Le cycle de vente comme contrainte</h3></div>
+
+  <p>Le cycle de vente, c'est le temps qui sépare le premier contact de la signature. On le traite comme une statistique ; c'est en réalité le <strong>métronome de toute l'entreprise</strong>, et il contraint trois choses qu'on ne relie généralement pas entre elles.</p>
+
+  <p><strong>La vitesse d'apprentissage.</strong> Avec un cycle de neuf mois, vous pouvez tester une hypothèse de go-to-market environ une fois par an. Avec un cycle de trois semaines, une fois par mois. À budget et intelligence égaux, la seconde entreprise apprendra douze fois plus vite. C'est le vrai avantage des cycles courts, bien avant la trésorerie.</p>
+
+  <p><strong>La trésorerie.</strong> Vous payez les commerciaux, la publicité et les outils <em>maintenant</em> ; le client paie dans neuf mois, puis mensuellement. Plus le cycle est long, plus vous financez longtemps une machine qui ne rapporte encore rien.</p>
+
+  <p><strong>Le forecast.</strong> Un cycle long signifie que ce qui se signera dans six mois est déjà, en grande partie, dans le pipeline aujourd'hui. C'est une bonne nouvelle — on peut prévoir. C'en est une mauvaise aussi : si le pipeline est vide aujourd'hui, le trimestre est déjà perdu et plus aucun effort ne le rattrapera.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Il existe une formule qui réunit tout le go-to-market en une ligne, la <strong>sales velocity</strong> :</p>
+      <p style="font-family:var(--mono);font-size:14px;background:#EDF1EF;padding:14px;border-radius:8px;text-align:center">(opportunités × panier × taux de closing)<br>÷ longueur du cycle</p>
+      <p>Elle donne le revenu généré par unité de temps, et elle dit surtout quelque chose d'utile : il y a <strong>quatre leviers, pas un</strong>.</p>
+      <p>Quand une direction veut accélérer, elle demande presque toujours plus d'opportunités — c'est le levier le plus visible et le plus coûteux. Or diviser le cycle par deux produit exactement le même effet que doubler le volume d'affaires, et coûte souvent bien moins cher : il suffit parfois de supprimer une étape de validation ou de fournir un modèle de contrat pré-validé par le juridique.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le cycle se mesure <strong>en médiane</strong>, jamais en moyenne — quelques affaires interminables déforment tout :</p>
+<pre><code class="language-sql">SELECT statut,
+       percentile_cont(0.5) WITHIN GROUP (
+         ORDER BY date_cloture - date_creation) AS median_j,
+       count(*) AS n
+FROM opportunites
+WHERE date_cloture IS NOT NULL
+  AND date_cloture &gt; current_date - 365
+GROUP BY statut;</code></pre>
+      <p>Et surtout : <strong>mesurez aussi les affaires perdues.</strong> L'erreur quasi universelle est de ne calculer le cycle que sur les deals gagnés, ce qui le sous-estime lourdement — les affaires qui traînent sont précisément celles qui finissent par ne pas se faire.</p>
+      <p>Le chiffre qui compte pour la trésorerie n'est pas « combien de temps met un client à signer », mais <strong>« combien de temps une équipe passe sur une affaire, gagnée ou perdue »</strong>.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Le cycle qui s'allonge sans qu'on l'ait décidé. C'est le symptôme d'une montée en gamme silencieuse : les commerciaux, cherchant de plus gros contrats, visent des entreprises plus grandes — qui ont des comités d'achat, des services juridiques et des budgets annuels. Le panier moyen monte, tout le monde se félicite, et personne ne remarque que le go-to-market vient de changer de catégorie sans que le produit ni le prix aient suivi. C'est exactement l'histoire de la leçon 12.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Calculez la sales velocity de votre entreprise, puis regardez lequel des quatre termes serait le plus facile à améliorer de 30 %. Est-ce celui sur lequel l'équipe travaille en ce moment ?</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>PMF contre GTM fit</h3></div>
+
+  <p>Deux expressions qu'on emploie souvent l'une pour l'autre, alors qu'elles désignent deux réussites différentes — et qu'on peut parfaitement avoir l'une sans l'autre.</p>
+
+  <p>Le <strong>product-market fit</strong>, c'est quand les gens qui essaient votre produit restent. Le problème que vous résolvez est réel, votre solution est suffisamment bonne, et les clients ne partent pas. C'est une question de produit et de marché.</p>
+
+  <p>Le <strong>go-to-market fit</strong>, c'est quand vous savez en trouver d'autres — de façon répétable, prévisible et rentable. C'est une question de machine.</p>
+
+  <div class="schema">
+    <span class="t">Les quatre cases</span>
+<pre>
+                     PAS DE GTM FIT        GTM FIT
+                   ┌────────────────────┬────────────────────┐
+                   │                    │                    │
+        PMF        │  Des clients       │   La bonne case.   │
+                   │  heureux qu'on ne  │   On accélère.     │
+                   │  sait pas          │                    │
+                   │  répliquer.        │                    │
+                   │                    │                    │
+                   ├────────────────────┼────────────────────┤
+                   │                    │                    │
+      PAS DE PMF   │  Le début normal.  │  Le pire des cas.  │
+                   │  On cherche.       │  Une machine qui   │
+                   │                    │  remplit un seau   │
+                   │                    │  percé, vite.      │
+                   └────────────────────┴────────────────────┘
+</pre>
+  </div>
+
+  <p>La case en haut à gauche — du PMF sans GTM fit — est la plus fréquente et la plus douloureuse. L'entreprise a de vrais clients qui l'adorent, des témoignages sincères, un produit qu'on ne quitte pas. Et pourtant la croissance plafonne, parce que chaque nouveau client demande autant d'efforts que le précédent. Ces entreprises-là mettent souvent des années à comprendre leur problème, précisément parce que tous les signaux qu'elles regardent sont bons.</p>
+
+  <p>La case en bas à droite est plus rare et plus violente. La machine tourne, l'acquisition fonctionne, les clients entrent — et sortent aussi vite. Chaque euro dépensé en acquisition finance un client qui partira avant d'avoir remboursé son coût. Plus on accélère, plus on perd d'argent. C'est la raison pour laquelle <strong>« scaler avant le PMF » est la faute la plus chère du métier</strong> : on met de l'essence dans une voiture sans roues.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Chacun a son test.</p>
+      <p><strong>PMF</strong> — le test dit de Sean Ellis : demandez à vos utilisateurs ce qu'ils ressentiraient si le produit disparaissait demain. Si <strong>plus de 40 %</strong> répondent « très déçu », vous y êtes probablement. En dessous, non.</p>
+      <p><strong>GTM fit</strong> — le test de l'argent : triplez le budget d'acquisition. Si le coût d'acquisition par client reste à peu près stable, vous avez une machine. S'il explose, vous aviez une niche, et vous venez d'en toucher le fond.</p>
+      <p>Ce second test est brutal mais il n'a pas de substitut. Un canal qui fonctionne à 5 000 € par mois ne prouve rien sur son comportement à 50 000 €.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p><strong>Le PMF se lit dans la courbe de rétention.</strong> Regroupez les clients par mois d'arrivée, et suivez la part encore active mois après mois. La question n'est pas de savoir si la courbe descend — elle descend toujours. C'est de savoir <strong>si elle s'aplatit</strong>.</p>
+<pre><code class="language-sql">SELECT date_trunc('month', date_signature) AS cohorte,
+       count(*) FILTER (WHERE mois_ecoules &gt;= 1) AS m1,
+       count(*) FILTER (WHERE mois_ecoules &gt;= 3) AS m3,
+       count(*) FILTER (WHERE mois_ecoules &gt;= 6) AS m6
+FROM vue_retention
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p>Une courbe qui se stabilise autour de 60 % au sixième mois : il existe un noyau de clients pour qui le produit est indispensable. Une courbe qui continue de tomber vers zéro : il n'y a pas de noyau, et aucune quantité d'acquisition ne compensera.</p>
+      <p><strong>Le GTM fit se lit dans la stabilité du CAC à l'échelle</strong>, et dans le payback : combien de mois d'abonnement faut-il pour rembourser le coût d'acquisition ?</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Le PMF se constate dans la rétention, le GTM fit dans la stabilité du coût quand on accélère. Les deux se mesurent ; aucun des deux ne se décrète en réunion.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Prendre une bonne semaine pour une preuve. Un canal qui donne d'excellents résultats pendant quinze jours ne dit rien — il peut s'agir d'une saisonnalité, d'un effet de nouveauté, ou du fait qu'on vient de récolter les prospects les plus faciles d'une liste qui va s'épuiser. Le GTM fit se juge sur plusieurs mois <em>et</em> sur un changement d'échelle, pas sur un bon chiffre.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Placez votre entreprise dans l'une des quatre cases. Puis demandez à deux collègues de faire le même exercice sans vous dire votre réponse. Si vous n'êtes pas d'accord, c'est le résultat le plus intéressant de ce cours.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Les 7 signaux d'alerte</h3></div>
+
+  <p>Un go-to-market ne tombe pas en panne d'un coup. Il envoie des signaux, longtemps avant que le chiffre ne décroche. Voici les sept plus fiables, ce qu'ils veulent dire, et comment les détecter dans la donnée plutôt qu'en réunion.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:4%">#</th><th style="width:30%">Le signal</th><th style="width:34%">Ce qu'il veut dire</th><th>Comment le voir</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Le CAC monte quand on augmente le budget</strong></td><td>Le canal est saturé, ou la cible est trop large : on paie pour toucher des gens hors ICP.</td><td>CAC par canal et par mois, croisé avec la dépense. Une courbe qui se redresse après un seuil.</td></tr>
+      <tr><td>2</td><td><strong>Chaque affaire est différente</strong></td><td>Il n'y a pas de segment. On fait du sur-mesure en croyant faire du produit.</td><td>Écart-type du panier moyen, et nombre de lignes de produit distinctes par contrat.</td></tr>
+      <tr><td>3</td><td><strong>Les deals se ferment « grâce au fondateur »</strong></td><td>La motion n'est pas répétable. Elle tient dans une seule tête.</td><td>Taux de closing par commercial. Si celui du fondateur écrase les autres, c'est lui le produit.</td></tr>
+      <tr><td>4</td><td><strong>Le cycle s'allonge</strong></td><td>Montée en gamme non décidée : on vise plus gros sans avoir adapté offre, prix ni process.</td><td>Cycle médian par trimestre, croisé avec la taille des comptes signés.</td></tr>
+      <tr><td>5</td><td><strong>Beaucoup de « no decision »</strong></td><td>Le problème n'est pas assez douloureux. Le vrai concurrent, c'est le statu quo.</td><td>Part des affaires perdues sans concurrent identifié. Au-delà de 30 %, la promesse ne porte pas.</td></tr>
+      <tr><td>6</td><td><strong>Bon closing, mauvaise rétention</strong></td><td>On vend bien à la mauvaise cible. Le discours dépasse le produit.</td><td>Rétention à 6 mois segmentée par canal d'acquisition. L'écart entre canaux est souvent énorme.</td></tr>
+      <tr><td>7</td><td><strong>Le forecast se trompe toujours dans le même sens</strong></td><td>Les étapes du pipeline ne veulent rien dire. Elles décrivent l'espoir du commercial, pas l'état du client.</td><td>Écart forecast/réalisé sur 6 trimestres. Un biais constant est structurel, pas accidentel.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Ces sept signaux ont un point commun : ils se manifestent d'abord comme des <strong>problèmes d'effort</strong>, et c'est ce qui les rend dangereux.</p>
+      <p>« On ne prospecte pas assez. » « Il faut mieux former les commerciaux. » « Le marketing doit envoyer plus de leads. » Ces phrases sont toujours partiellement vraies, et elles orientent toujours vers la mauvaise réponse — parce qu'elles supposent que la machine est bonne et qu'il faut juste la pousser plus fort.</p>
+      <p>Le réflexe à construire : devant un résultat qui se dégrade, <strong>toujours se demander d'abord si c'est le chemin qui est mauvais, avant de se demander si on court assez vite.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le signal 6 est le plus révélateur, et personne ne le regarde parce qu'il demande de joindre deux mondes qui ne se parlent pas — l'acquisition et la rétention :</p>
+<pre><code class="language-sql">SELECT ct.source,
+       count(*) AS signes,
+       round(100.0 * count(*) FILTER (
+         WHERE cp.statut = 'actif') / count(*)) AS pct_actifs_6m
+FROM contacts ct
+JOIN opportunites o  ON o.contact_id = ct.id AND o.statut='gagnee'
+JOIN comptes      cp ON cp.id = o.compte_id
+WHERE o.date_cloture &lt; current_date - 180
+GROUP BY ct.source
+HAVING count(*) &gt; 10
+ORDER BY pct_actifs_6m;</code></pre>
+      <p>Un canal qui signe beaucoup et retient mal ne vous fait pas gagner de l'argent : <strong>il vous en fait perdre plus vite</strong>, en consommant du budget d'acquisition et du temps d'onboarding pour des clients qui partiront. Et il pollue le reste de l'analyse, parce que son volume écrase les moyennes globales.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Le signal 3 est le plus difficile à accepter parce qu'il est flatteur. Un fondateur qui ferme deux fois mieux que ses commerciaux en tire de la fierté, et l'entreprise en tire du chiffre d'affaires à court terme. C'est pourtant l'indicateur le plus net qu'il n'y a pas encore de machine — et le jour où le fondateur devra passer son temps ailleurs, le chiffre s'effondrera sans prévenir.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une entreprise voit son panier moyen augmenter de 40 % sur l'année et son cycle de vente passer de 3 à 7 semaines. La direction célèbre la montée en gamme. Quel signal devrait-on vérifier en priorité, et pourquoi ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Le signal 4, doublé du signal 6. Un panier qui monte avec un cycle qui s'allonge, c'est la signature d'une montée en gamme — qui peut être excellente <em>si elle a été décidée</em>, et dangereuse si elle est subie.</p>
+    <p>La question à trancher : le produit, le prix et le processus de vente ont-ils été adaptés aux entreprises plus grosses qu'on signe maintenant ? Si non, ces nouveaux clients vont demander des fonctionnalités qui n'existent pas, mobiliser un support disproportionné, et churner au renouvellement. <strong>Le panier aura monté, la rentabilité aura baissé</strong>, et le décalage ne sera visible que douze mois plus tard.</p>
+    <p>C'est précisément ce qui arrive à Kairo dans la leçon 12.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Kairo trouve sa motion</h3></div>
+
+  <div class="callout key">
+    <span class="label">Le décor — à retenir pour les 11 cours suivants</span>
+    <p><strong>Kairo</strong> édite un logiciel de gestion de planning pour les PME de 20 à 200 personnes. Abonnement mensuel, ticket moyen <strong>400 € / mois</strong>, soit <strong>4 800 € d'ACV</strong>. Quatre personnes : <strong>Nadia</strong> (fondatrice), <strong>Tom</strong> (premier commercial), <strong>Inès</strong> (growth), <strong>Rayan</strong> (growth engineer — c'est vous).</p>
+  </div>
+
+  <p>Première histoire : celle où la donnée tranche un débat que l'intuition n'arrivait pas à trancher.</p>
+
+  <div class="timeline">
+    <div class="ev good">
+      <span class="when">Mois 0 — le point de départ</span>
+      <h5>Onze clients, et aucune idée du douzième</h5>
+      <p>Kairo a onze clients payants. Nadia les a tous signés elle-même : d'anciens collègues, deux recommandations, un contact rencontré en conférence. Le produit fonctionne, les clients sont contents, personne n'est parti.</p>
+      <p>Mais Nadia ne sait pas dire d'où viendra le douzième. Son carnet d'adresses est épuisé.</p>
+    </div>
+    <div class="ev good">
+      <span class="when">Mois 1 — la décision qui allait être prise</span>
+      <h5>« On recrute trois commerciaux terrain »</h5>
+      <p>C'est la conclusion naturelle : il faut des gens qui aillent chercher des clients. Nadia prépare trois recrutements. Rayan demande vingt-quatre heures pour faire un calcul.</p>
+    </div>
+    <div class="ev good">
+      <span class="when">Mois 1 — le calcul de Rayan</span>
+      <h5>Le ticket ne le permet pas</h5>
+      <p>Un commercial terrain coûte environ <strong>85 000 €</strong> chargés. Avec des déplacements, il ferme au mieux <strong>25 affaires par an</strong>. Soit <strong>3 400 € de coût par client</strong>, pour un ACV de 4 800 €.</p>
+      <p>Autrement dit : plus de <strong>huit mois</strong> du revenu d'un client partent dans son acquisition, avant même de compter le coût du produit, du support et de l'infrastructure. Le payback réel dépasserait deux ans. Pour une entreprise qui a dix-huit mois de trésorerie, c'est une condamnation.</p>
+    </div>
+    <div class="ev good">
+      <span class="when">Mois 1 — ce que la donnée disait déjà</span>
+      <h5>Neuf sur onze avaient déjà vu le produit</h5>
+      <p>Rayan reprend les onze clients un par un. Neuf d'entre eux avaient <strong>déjà utilisé Kairo chez un collègue ou un ancien employeur</strong> avant de demander une démo. Le cycle médian entre le premier contact et la signature : <strong>19 jours</strong>. Nombre moyen d'échanges avant signature : <strong>2,4</strong>.</p>
+      <p>Le signal est sans ambiguïté. Ce n'est pas un commercial qui a vendu Kairo à ces gens-là : <strong>c'est le produit qui s'est vendu tout seul, et Nadia n'a fait que finaliser.</strong></p>
+    </div>
+    <div class="ev good">
+      <span class="when">Mois 2 — la décision réelle</span>
+      <h5>Product-led, avec un seul commercial en appui</h5>
+      <p>Kairo ouvre un essai gratuit de 14 jours, sans carte bleue. Rayan instrumente le produit pour repérer un seul événement : <strong>la création d'un troisième planning</strong> — le moment, visible dans les données des onze clients existants, où l'outil cesse d'être un test et devient un usage.</p>
+      <p>Tom, le commercial, n'appelle plus personne à froid. Il appelle uniquement les comptes qui ont franchi ce seuil. Un seul commercial, pas trois.</p>
+    </div>
+    <div class="ev good">
+      <span class="when">Mois 8 — le résultat</span>
+      <h5>68 clients, un CAC de 1 150 €, un payback de 3,5 mois</h5>
+      <p>Kairo est passée de 11 à <strong>68 clients</strong>. Le coût d'acquisition s'établit à <strong>1 150 €</strong> — trois fois moins que ce qu'aurait coûté la vente terrain. Le payback tombe à <strong>3,5 mois</strong>, ce qui signifie que chaque euro investi revient avant la fin du trimestre suivant et peut être réinvesti.</p>
+      <p>Le taux de transformation essai → payant se stabilise autour de 14 %, mois après mois. C'est ce chiffre stable, bien plus que les 68 clients, qui indique qu'il y a désormais une machine.</p>
+    </div>
+  </div>
+
+  <h4>Pourquoi ça a marché</h4>
+
+  <p>Aucune des décisions prises n'était brillante. Elles étaient simplement <strong>déduites plutôt que choisies</strong>.</p>
+
+  <p>Le ticket moyen a éliminé une motion (leçon 6). Le cycle court et le faible nombre d'échanges en ont désigné une autre (leçon 5). L'analyse des onze clients existants a fourni l'événement d'activation, qui n'a pas été inventé mais <em>observé</em>. Et le commercial n'a pas été supprimé : il a été déplacé à l'endroit où il crée de la valeur, c'est-à-dire après que le produit a déjà convaincu.</p>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Kairo n'a pas choisi sa motion, elle l'a <strong>lue</strong>. Onze clients suffisaient — c'est très peu, et c'était assez. La quantité de données nécessaire pour trancher une question de go-to-market est presque toujours plus faible qu'on ne le croit, à condition de poser la bonne question.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Reprenez les dix derniers clients de votre entreprise. Pour chacun : par quel chemin sont-ils arrivés, combien d'échanges avant la signature, combien de jours au total. Qu'est-ce que ces trente chiffres disent de votre motion — et est-ce celle que vous pratiquez ?</p>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Kairo copie le mauvais modèle</h3></div>
+
+  <p>Dix-huit mois plus tard. Kairo a 240 clients, la machine PLG tourne, et tout va bien. C'est exactement le moment où les erreurs coûteuses deviennent possibles — parce qu'il y a enfin de l'argent pour les commettre.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Janvier — l'article</span>
+      <h5>« Comment nous sommes passés de 2 à 30 M€ en outbound »</h5>
+      <p>Nadia lit le récit détaillé d'une entreprise qui a explosé grâce à une équipe commerciale terrain et une méthode de qualification rigoureuse. Tout y est : l'organisation, les scripts, les indicateurs. C'est convaincant, et c'est sincère.</p>
+      <p>Un chiffre est mentionné en passant, au détour d'un paragraphe : leur contrat moyen est de <strong>60 000 € par an</strong>. Personne ne le relève.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Février — la décision</span>
+      <h5>Deux commerciaux, un SDR, et une cible plus grosse</h5>
+      <p>Kairo recrute deux <em>account executives</em> et un <em>sales development representative</em>, achète un outil de prospection, et construit un playbook de qualification. Nouvelle cible : les entreprises de <strong>500 personnes et plus</strong>, pour justifier la structure de coûts.</p>
+      <p>Personne ne se demande si le produit, le prix et le cycle supportent ce changement de segment. On a changé une pièce sur cinq (leçon 2) en croyant n'en changer aucune.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Mars → avril — la fausse bonne nouvelle</span>
+      <h5>Le pipeline se remplit</h5>
+      <p>Les rendez-vous s'enchaînent. En huit semaines, <strong>1,4 M€ de pipeline</strong> apparaît au tableau de bord. Les réunions hebdomadaires sont euphoriques. Nadia envisage un troisième AE.</p>
+      <p>Le pipeline, rappelons-le, mesure des espoirs pondérés par des étapes que quelqu'un a définies (leçon 3). Il ne mesure pas du revenu.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Avril — le signal que personne ne lit</span>
+      <h5>Démo → proposition : 8 % contre 41 %</h5>
+      <p>Rayan remarque que sur le nouveau segment, seules <strong>8 %</strong> des démos débouchent sur une proposition commerciale. Sur le segment historique des 20-200, ce taux est de <strong>41 %</strong>.</p>
+      <p>Il le signale. La réponse est celle qu'on fait toujours : <em>« c'est normal, le cycle est plus long sur les grands comptes, laissons du temps. »</em> La phrase est vraie. Elle est aussi exactement ce qu'on dit quand un go-to-market ne fonctionne pas (leçon 10).</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Mai → juillet — l'enlisement</span>
+      <h5>Ce que veulent les entreprises de 500 personnes</h5>
+      <p>Les affaires ne se ferment pas, et les demandes reviennent toujours : authentification unique (<strong>SSO</strong>), accord de traitement des données signé par un juriste, intégration avec le logiciel de paie, hébergement dédié, audit de sécurité.</p>
+      <p>Kairo n'a rien de tout cela. Le produit a été conçu pour des entreprises de 40 personnes, où le décideur est aussi l'utilisateur. Le cycle de vente passe de <strong>19 jours à 5 mois</strong>.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Août — l'addition</span>
+      <h5>4 affaires en 7 mois, 36 750 € de CAC</h5>
+      <p>Les trois recrues et leurs outils coûtent <strong>21 000 € par mois</strong>, soit <strong>147 000 €</strong> sur sept mois. Quatre affaires signées, à un ACV moyen de <strong>14 000 €</strong> — plus élevé qu'avant, c'est vrai.</p>
+      <p>Coût d'acquisition : <strong>36 750 € par client</strong>. Payback : <strong>31 mois</strong>, sur des contrats annuels qui ne seront peut-être pas renouvelés. Pendant ces sept mois, l'attention de Nadia et d'Inès s'est détournée de la machine PLG, dont le taux de transformation a glissé de 14 % à 11 %.</p>
+      <p>Le coût réel n'est pas de 147 000 €. Il inclut les clients que la motion qui marchait n'a pas signés.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic en trois points</h4>
+
+  <ol>
+    <li><strong>Ils ont copié la motion sans copier le ticket.</strong> 60 000 € contre 4 800 € : un facteur 12. À 60 000 € d'ACV, une équipe commerciale terrain se rembourse en quelques mois. À 4 800 €, elle ne se rembourse jamais. La méthode décrite dans l'article était bonne — <em>pour l'entreprise qui l'avait écrite</em>. C'est la leçon 6, ignorée.</li>
+    <li><strong>Changer de segment a changé les quatre autres pièces sans qu'ils le décident.</strong> Viser 500+ personnes, c'était changer l'offre (SSO, conformité, intégrations), le canal, la motion et le prix. Une seule décision affichée, cinq décisions réelles. C'est la leçon 2, ignorée.</li>
+    <li><strong>Le signal était disponible dès le deuxième mois.</strong> 8 % contre 41 % sur la conversion démo → proposition : l'écart était énorme, mesuré, et signalé. Il a été écarté par une explication plausible. C'est le signal 5 de la leçon 10 — beaucoup d'affaires qui ne se décident jamais — et il disait que la promesse ne portait pas sur ce segment.</li>
+  </ol>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="callout">
+    <span class="label">1 — Immédiat (la semaine même)</span>
+    <p>Arrêter la prospection sur le segment 500+. Garder les quatre clients signés, mais les traiter honnêtement pour ce qu'ils sont : du sur-mesure, facturé comme tel, avec un périmètre écrit. Ne pas laisser leurs demandes dicter la feuille de route produit — c'est ainsi qu'on transforme une erreur de go-to-market en erreur de produit.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">2 — Sous 30 jours</span>
+    <p>Redéployer les deux AE sur le segment historique, en vente interne, branchés sur le signal d'activation — le même que Tom utilise depuis dix-huit mois. Le SDR passe sur la réactivation des essais gratuits abandonnés, là où le volume existe déjà. Personne n'est licencié : la compétence était bonne, elle était juste pointée vers le mauvais marché.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">3 — Structurel (pour que ça ne recommence pas)</span>
+    <p>Une règle écrite, que Rayan affiche : <strong>avant de copier le go-to-market de quelqu'un, comparer les ACV. Si le rapport dépasse 3, la motion ne transfère pas.</strong></p>
+    <p>Et une règle de pilotage : tout nouveau segment est jugé sur son <strong>taux de conversion démo → proposition</strong> au bout de 8 semaines, pas sur le montant de pipeline généré. Le pipeline mesure l'activité ; la conversion mesure si quelqu'un a envie d'acheter.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce qu'il faut vraiment retenir</span>
+    <p>Personne n'a été stupide dans cette histoire. L'article était honnête, la méthode était bonne, les recrues étaient compétentes, et la volonté de grandir était légitime. <strong>L'erreur tient entièrement dans un chiffre qu'on a lu sans le voir.</strong> C'est le propre des erreurs de go-to-market : elles sont invisibles pendant des mois, et évidentes une fois racontées.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question finale</span>
+    <p>Nadia vous demande : <em>« Alors on ne pourra jamais vendre aux grandes entreprises ? »</em> Que répondez-vous ?</p>
+    <details><summary>Voir une réponse</summary>
+    <p>Si, mais pas en copiant une motion — en changeant les cinq pièces ensemble, et dans le bon ordre.</p>
+    <p>Monter en gamme est un projet de <strong>produit</strong> avant d'être un projet commercial : il faut construire le SSO, la conformité, les intégrations, et un niveau de prix qui justifie une vente accompagnée. Une fois ces éléments en place, l'ACV monte réellement, et l'équipe commerciale terrain devient rentable.</p>
+    <p>Kairo a fait la séquence à l'envers : elle a recruté la machine de vente d'un produit qu'elle n'avait pas encore. <strong>La bonne question n'est jamais « peut-on vendre plus cher », mais « qu'est-ce qui doit être vrai pour qu'on puisse vendre plus cher ».</strong></p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+
+<div class="final">
+  <h3>La checklist go-to-market</h3>
+  <p class="intro">Les questions à poser devant n'importe quel go-to-market — le vôtre, celui d'un client, celui d'une entreprise qu'on vous propose de rejoindre. Si plus de trois restent sans réponse chiffrée, il n'y a pas encore de machine.</p>
+  <ul>
+    <li><strong>Le segment se met en liste.</strong> Vous pouvez produire un fichier des entreprises visées, pas une description.</li>
+    <li><strong>Les trois requêtes passent.</strong> D'où viennent les clients, combien ils ont coûté, en combien de temps ils se remboursent.</li>
+    <li><strong>L'ACV est connu en médiane, pas seulement en moyenne.</strong> Un écart important entre les deux signale une distribution bimodale et un dimensionnement à refaire.</li>
+    <li><strong>La motion est cohérente avec l'ACV.</strong> Sous 10 000 € d'ACV, un commercial dédié par client ne se rembourse pas.</li>
+    <li><strong>Une seule motion est financée à fond.</strong> Les autres sont des expériences explicitement étiquetées comme telles.</li>
+    <li><strong>Le cycle est mesuré en médiane, gagnés <em>et</em> perdus.</strong> Ne compter que les affaires gagnées sous-estime toujours le cycle réel.</li>
+    <li><strong>La rétention est segmentée par canal d'acquisition.</strong> C'est la seule façon de repérer un canal qui signe bien et retient mal.</li>
+    <li><strong>Le CAC inclut les salaires.</strong> Pas seulement le budget publicitaire — c'est la falsification la plus courante et la plus coûteuse.</li>
+    <li><strong>Le payback est inférieur à 12 mois.</strong> Au-delà, chaque nouveau client consomme de la trésorerie plus vite qu'il n'en produit.</li>
+    <li><strong>Le taux de transformation est stable d'un mois à l'autre.</strong> La stabilité prouve la machine bien mieux que le volume.</li>
+    <li><strong>Le fondateur n'est pas le meilleur commercial.</strong> S'il l'est encore, la motion n'est pas transmissible.</li>
+    <li><strong>Avant de copier un go-to-market, les ACV ont été comparés.</strong> Au-delà d'un rapport de 3, la motion ne transfère pas.</li>
+  </ul>
+</div>
+
+<div class="callout key" style="margin-top:40px">
+  <span class="label">La suite</span>
+  <p>Le cours 2 s'attaque à la première pièce de la carte : <strong>l'ICP et la segmentation</strong> — comment définir le client qu'on vise, et surtout comment le traduire en filtres et en score exploitables dans un CRM.</p>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-01-gtm-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  // Marque une leçon comme lue quand elle est passée, et surligne la leçon courante
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  // Sidebar mobile
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

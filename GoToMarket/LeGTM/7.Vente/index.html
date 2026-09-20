@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le cycle de vente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#3B1D26; --ink-2:#4A2733; --ink-3:#5C333F;
+  --paper:#F4F1F0; --card:#FFFFFF;
+  --accent:#F5C518; --accent-d:#8A6B00; --second:#8DA9F0; --second-d:#4A61B0;
+  --contour:#B59BA3;
+  --alert:#CC4B3C; --text:#241A1D; --muted:#6C5860;
+  --line:#E6DEE0;
+  --sans:'Work Sans',system-ui,sans-serif;
+  --disp:'Sora',system-ui,sans-serif;
+  --mono:'Azeret Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#DED0D4;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(181,155,163,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(181,155,163,.28)}
+.progress-bar{height:5px;background:rgba(181,155,163,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#C7B6BC;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(181,155,163,.17);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#948187}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#CFC0C5;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:var(--second-d)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(245,197,24,.15);color:#F7D46B;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#EFEAEB;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#CFC0C5;white-space:pre}
+
+/* ---------- GRILLE DE QUALIFICATION (signature) ---------- */
+.grille{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:26px 0;overflow:hidden}
+.grille .gh{background:var(--ink);color:#fff;padding:12px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase}
+.grille .l{display:flex;gap:16px;padding:14px 20px;border-top:1px solid var(--line);align-items:flex-start}
+.grille .lettre{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--ink);font-family:var(--disp);font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.grille .l.off .lettre{background:#EDE6E8;color:var(--muted)}
+.grille .q{flex:1;font-size:15.2px;min-width:0}
+.grille .q .champ{font-family:var(--mono);font-size:12.3px;color:var(--muted);display:block;margin-top:6px;line-height:1.7}
+.grille .q .champ code{background:#EFEAEB;padding:1.5px 5px;border-radius:4px;color:var(--ink)}
+.grille .bloc{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--second-d);flex-shrink:0;padding-top:8px;text-align:right}
+
+/* ---------- FICHE DE STAGE (signature) ---------- */
+.stage{background:var(--ink);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.stage.bad{border-left-color:var(--alert)}
+.stage .sh{padding:13px 20px;background:rgba(0,0,0,.2);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stage .sh .nom{font-family:var(--disp);font-size:15.5px;font-weight:700;color:#fff}
+.stage .sh .pct{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent)}
+.stage.bad .sh .pct{color:#F0A99E}
+.stage .r{padding:11px 20px;border-top:1px solid rgba(181,155,163,.2);font-size:14.9px;color:#CFC0C5;display:flex;gap:16px;align-items:baseline}
+.stage .r:first-of-type{border-top:none}
+.stage .r .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);min-width:128px;flex-shrink:0;padding-top:3px}
+.stage .r strong{color:#fff}
+.stage .r code{font-family:var(--mono);font-size:12.2px;background:rgba(245,197,24,.15);color:#F7D46B;padding:1.5px 5px;border-radius:4px}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#2D151C!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCF1EF;border-color:#F2DAD5}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#FDF7E3;border-color:#F2E5B6}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#EEF1FC;border-color:#D8DFF7}
+.key .label{color:var(--second-d)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#FAF7F7}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.cool:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#CFC0C5}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(181,155,163,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B9A7AD}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#CFC0C5}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A59197;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(181,155,163,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(59,29,38,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .stage .r{flex-direction:column;gap:3px}
+  .stage .r .k{min-width:0}
+  .grille .bloc{display:none}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 7/12</div>
+    <h1>Le cycle de vente</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Ce qui se passe vraiment</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Du lead à la signature</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>La découverte</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>La démonstration</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Négociation et closing</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Qualifier</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>BANT, MEDDIC, SPICED</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>MEDDIC = des champs</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Les stages d'opportunité</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Le forecast et ses mensonges</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Cycle court, cycle long</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Le no-decision</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Le pipeline divisé par deux</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Le deal à 80 %</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 7 sur 12</span><span>Bloc motions</span></div>
+  <h2>Le cycle de vente</h2>
+  <p>Ce qui se passe entre le lead et la signature, et pourquoi presque tout s'y joue <strong>hors de votre présence</strong>. Les cadres de qualification — BANT, MEDDIC, SPICED — ne sont pas du folklore commercial : pour un growth engineer, ce sont des <strong>schémas de données</strong>. Un cadre qui n'est pas dans les champs du CRM n'est pas un cadre, c'est une affiche.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Du lead à la signature</h3></div>
+
+  <p>Le cycle de vente est souvent dessiné comme un tunnel qu'on fait descendre au prospect. C'est une représentation commode et trompeuse. Un cycle de vente est une <strong>suite de décisions prises par le client</strong> ; le vendeur ne fait pas avancer le deal, il rend l'avancement possible.</p>
+
+  <p>Les cinq moments, dans l'ordre :</p>
+
+  <ol>
+    <li><strong>La prise de contact</strong> — quelqu'un accepte de vous parler. Vient de l'outbound (cours 5), de l'inbound ou d'un PQL (cours 6).</li>
+    <li><strong>La découverte</strong> — vous comprenez le problème, ou vous croyez le comprendre.</li>
+    <li><strong>La démonstration et l'évaluation</strong> — le client vérifie que vous répondez à <em>son</em> problème.</li>
+    <li><strong>La proposition et la validation interne</strong> — le client vend votre solution à son entreprise.</li>
+    <li><strong>La signature</strong> — administration, juridique, bon de commande.</li>
+  </ol>
+
+  <h4>Ce que le tunnel ne montre pas</h4>
+
+  <p>Entre chacun de ces moments, il se passe quelque chose dont aucun CRM ne garde trace : <strong>une réunion à laquelle vous n'êtes pas</strong>.</p>
+
+  <div class="schema">
+    <span class="t">Un cycle vu des deux côtés</span>
+<pre>CE QUE VOUS VOYEZ              CE QUI SE PASSE VRAIMENT
+------------------             -----------------------------------
+J+0   appel de découverte  --&gt; J+2   il en parle à sa collègue
+                               J+4   sa collègue dit "on a déjà essayé"
+J+9   démo à 4 personnes   --&gt; J+11  débrief interne sans vous
+                               J+12  quelqu'un évoque un concurrent
+                               J+18  arbitrage budget avec 3 autres projets
+J+21  proposition envoyée  --&gt; J+24  passage en revue par la direction
+                               J+30  la DSI pose une question sécurité
+                               J+38  le projet passe après la refonte paie
+J+45  "on en reparle en septembre"
+
+Sur 45 jours : 3 moments visibles, au moins 7 décisions invisibles.</pre>
+  </div>
+
+  <p>C'est pour ça que la vente entre entreprises n'est pas un exercice de persuasion en face à face. <strong>C'est l'art de convaincre quelqu'un de vous défendre quand vous n'êtes pas dans la pièce.</strong> Tout le reste — la démo, la proposition, les relances — est de la logistique autour de cette idée.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Une conséquence pratique, et elle est contre-intuitive : votre activité n'est pas de l'avancement.</p>
+      <p>Un commercial qui a envoyé quatre relances cette semaine a l'impression d'avoir travaillé le deal. Du point de vue du client, il ne s'est rien passé — c'est même exactement le contraire, chaque relance sans réponse est une information qu'on refuse de lire.</p>
+      <p>Le seul avancement réel se mesure en <strong>actes du client</strong> : il a répondu, il a organisé une réunion, il a présenté quelqu'un, il a posé une question difficile. Une question difficile vaut dix « merci pour votre message ».</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>D'où une distinction qui doit exister dans le schéma : <code>sens</code> sur la table des activités. Sortante (vous) ou entrante (eux).</p>
+<pre><code class="language-sql">CREATE TABLE activites (
+  id             bigserial PRIMARY KEY,
+  opportunite_id bigint      NOT NULL,
+  contact_id     bigint,
+  type           text        NOT NULL,  -- mail, appel, reunion, doc
+  sens           text        NOT NULL   -- 'sortant' | 'entrant'
+                 CHECK (sens IN ('sortant','entrant')),
+  survenu_le     timestamptz NOT NULL
+);
+
+-- Les deals fantômes : on parle, personne ne répond
+SELECT o.id, o.nom, o.montant, o.stage,
+       max(a.survenu_le) FILTER (WHERE a.sens = 'entrant') AS dernier_signe_de_vie,
+       count(*)          FILTER (WHERE a.sens = 'sortant'
+                             AND a.survenu_le &gt; now() - interval '21 days') AS relances
+FROM opportunites o
+LEFT JOIN activites a ON a.opportunite_id = o.id
+WHERE o.statut = 'ouverte'
+GROUP BY o.id, o.nom, o.montant, o.stage
+HAVING max(a.survenu_le) FILTER (WHERE a.sens = 'entrant')
+       &lt; now() - interval '21 days'
+ORDER BY o.montant DESC;</code></pre>
+      <p>Cette requête produit, dans toutes les entreprises où je l'ai vue tourner, une liste que le directeur commercial ne veut pas voir : des deals au forecast, avec un montant, un stage avancé, et <strong>aucun signe de vie du client depuis six semaines</strong>.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Confondre son activité avec l'avancement du deal. C'est le biais le plus universel de la vente, et il est renforcé par les outils : un CRM affiche fièrement « 12 activités ce mois-ci », sans dire que douze sur douze sont sortantes. Dix relances ne sont pas dix activités, c'est <strong>un silence</strong>, et il ne faut qu'une ligne de SQL pour le savoir.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur le CRM que vous outillez : existe-t-il un moyen de distinguer une activité entrante d'une activité sortante ? Si non, c'est le premier champ à créer avant tout ce qui suit dans ce cours — sans lui, aucune des analyses des leçons 7, 8 et 10 n'est possible.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>La découverte</h3></div>
+
+  <p>La découverte, c'est le moment où l'on comprend le problème avant de proposer quoi que ce soit. C'est la phase la plus rentable du cycle et la plus souvent bâclée — l'immense majorité des cycles qui échouent ont échoué ici, plusieurs semaines avant de mourir officiellement.</p>
+
+  <h4>Les cinq choses qu'on cherche</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Ce qu'on cherche</th><th>La question qui le sort</th><th>Pourquoi ça compte</th></tr></thead>
+    <tbody>
+      <tr><td><strong>La situation actuelle</strong></td><td>« Comment vous faites aujourd'hui, concrètement ? »</td><td>Sans ça, vous vendez contre un adversaire que vous ne connaissez pas</td></tr>
+      <tr><td><strong>Ce que ça coûte</strong></td><td>« Ça vous prend combien de temps par semaine ? »</td><td>Un problème non chiffré ne survit pas à un arbitrage budgétaire</td></tr>
+      <tr><td><strong>Ce qui a été essayé</strong></td><td>« Vous avez déjà tenté de régler ça ? »</td><td>Révèle les objections futures avant qu'elles n'arrivent</td></tr>
+      <tr><td><strong>Qui souffre</strong></td><td>« Qui, dans l'équipe, ressent ça le plus ? »</td><td>C'est le début de la carte des personnes — et souvent du champion</td></tr>
+      <tr><td><strong>Pourquoi maintenant</strong></td><td>« Pourquoi vous regardez ça ce trimestre et pas l'an dernier ? »</td><td><strong>Le plus important, et le plus oublié</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le « pourquoi maintenant » mérite un arrêt. C'est ce qu'on appelle l'<strong>événement déclencheur</strong> : un fait daté qui rend l'inaction coûteuse. Une ouverture de site, un départ, une fusion, une obligation réglementaire, un contrat qui expire.</p>
+
+  <p>Sans événement déclencheur, il n'y a pas de date limite côté client, donc pas de raison de décider ce trimestre plutôt que le suivant. Et un projet sans date contrainte perd systématiquement contre tous ceux qui en ont une. C'est le mécanisme principal du <em>no-decision</em> de la leçon 10.</p>
+
+  <div class="callout key">
+    <span class="label">◆ La question qui tranche</span>
+    <p><em>« Qu'est-ce qui se passe si vous ne faites rien ? »</em></p>
+    <p>Si la réponse est <em>« on continue comme aujourd'hui, c'est pas idéal mais ça tourne »</em>, le deal est déjà mort — il ne le sait simplement pas encore. Poser cette question tôt permet de disqualifier pendant que ça coûte une heure. Six semaines plus tard, ça coûte un trimestre.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La découverte n'est pas un interrogatoire, c'est une <strong>enquête dont le client est le seul témoin</strong>. La différence est dans le sens de l'intérêt : dans un interrogatoire, on vérifie des cases ; dans une enquête, on cherche à comprendre quelque chose qu'on ne sait pas.</p>
+      <p>Les clients sentent la différence en trente secondes. Un commercial qui déroule une grille s'entend répondre poliment et ne saura jamais ce qui se passe vraiment.</p>
+      <p>Et c'est le seul moment du cycle où <strong>disqualifier est peu coûteux</strong>. Un « non » en semaine 1 est un cadeau ; le même « non » en semaine 14 a consommé une démo, une proposition, trois réunions et une place au forecast.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une découverte qui vit dans un champ <code>notes</code> en texte libre n'existe pas pour l'entreprise. Personne ne peut l'interroger, l'agréger, ni s'en servir pour décider.</p>
+      <p>La règle : <strong>du structuré pour ce qui doit être compté, du texte libre à côté pour la nuance.</strong> Jamais l'un à la place de l'autre.</p>
+<pre><code class="language-sql">ALTER TABLE opportunites
+  ADD COLUMN situation_actuelle    text,          -- liste fermée
+  ADD COLUMN cout_actuel_h_semaine numeric(5,1),  -- chiffré
+  ADD COLUMN evenement_declencheur text,          -- liste fermée
+  ADD COLUMN date_contrainte       date,          -- LA date
+  ADD COLUMN notes_decouverte      text;          -- la nuance, à côté
+
+-- Ce que ça permet, et qui est impossible en texte libre :
+SELECT evenement_declencheur,
+       count(*)                               AS opportunites,
+       round(avg((statut='gagnee')::int)*100) AS win_rate
+FROM opportunites
+WHERE statut IN ('gagnee','perdue')
+GROUP BY 1 ORDER BY 2 DESC;</code></pre>
+      <p>Cette dernière requête répond à une question qu'aucune entreprise ne sait traiter sans champs structurés : <strong>quels déclencheurs produisent réellement des signatures</strong> — et donc lesquels chercher en priorité dans l'outbound du cours 5.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Faire la démo pendant la découverte. Le client dit « vous pouvez me montrer ? », et le commercial, flatté, ouvre l'outil. À partir de cet instant, la découverte est terminée : on ne revient jamais à des questions ouvertes après avoir montré des écrans. On a échangé trente minutes d'information contre dix minutes de démonstration approximative, et la démo réelle arrivera sans hypothèse à prouver.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les dix dernières opportunités perdues du CRM que vous outillez et cherchez le champ « pourquoi maintenant ». S'il n'existe pas, lisez les notes : combien contiennent une <strong>date contrainte côté client</strong> ? Le ratio que vous obtiendrez est un excellent prédicteur du taux de no-decision de l'entreprise.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>La démonstration</h3></div>
+
+  <p>Une démo n'est pas une visite guidée du produit. C'est la <strong>preuve d'une hypothèse formulée en découverte</strong>. Si vous n'avez pas d'hypothèse, vous n'avez pas de démo, vous avez une présentation.</p>
+
+  <h4>La structure en quatre temps</h4>
+
+  <ol>
+    <li><strong>Rappeler le problème entendu.</strong> « La dernière fois vous m'avez dit que chaque ouverture de site vous coûte trois semaines de mise en place. » Si le client corrige, c'est déjà rentable : votre découverte était fausse et vous l'apprenez avant la proposition.</li>
+    <li><strong>Montrer uniquement ce qui résout ça.</strong> Pas les options, pas les nouveautés, pas ce dont vous êtes fier.</li>
+    <li><strong>Laisser le client manipuler.</strong> Dix minutes où il touche l'outil valent une heure où il vous regarde le toucher.</li>
+    <li><strong>Convenir de la suite, dans la réunion.</strong> Pas « je vous envoie un récapitulatif » — une date, avec des noms.</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="label">◆ La règle des trois écrans</span>
+    <p>Si vous montrez plus de trois écrans, vous avez arrêté de répondre à une question et commencé à faire un catalogue. Le catalogue a un effet mesurable et paradoxal : <strong>plus vous montrez de fonctionnalités, plus le client perçoit de risque</strong> — chaque écran supplémentaire est une chose de plus à apprendre, à déployer, à faire accepter à ses équipes.</p>
+  </div>
+
+  <h4>Qui est dans la salle change la nature de la démo</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Participants</th><th>Ce que c'est réellement</th><th>Le bon objectif</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 personne</strong></td><td>Une découverte qui continue</td><td>Sortir avec une deuxième réunion et un nom de plus</td></tr>
+      <tr><td><strong>3 à 6 personnes</strong></td><td>Une validation collective</td><td>Faire parler les silencieux — ce sont eux qui bloqueront</td></tr>
+      <tr><td><strong>6+ personnes</strong></td><td>Une formalité, la décision est déjà largement prise</td><td>Ne rien casser, et identifier l'<strong>absent</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Dans le troisième cas, le vrai sujet est toujours celui qui n'est pas venu. Une démo à huit personnes sans le directeur financier, sur un achat à 30 000 €, signifie que la réunion qui compte n'a pas encore eu lieu.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La démo est vécue comme une récompense — le client a montré de l'intérêt, on lui montre le produit. C'est un réflexe coûteux.</p>
+      <p>Une démo consomme une heure de commercial, souvent une heure d'avant-vente, et surtout elle <strong>brûle la curiosité</strong>. Après la démo, vous n'avez plus de raison naturelle de demander une réunion ; il faut inventer des prétextes, et les prétextes se voient.</p>
+      <p>D'où une règle qui semble arrogante et qui ne l'est pas : la démo se <em>mérite</em> des deux côtés. Elle a lieu quand vous savez quoi prouver et quand les bonnes personnes sont dans la salle.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>« Démo faite » est un événement peu prédictif — presque tous les deals ont une démo. Ce qui prédit, ce sont deux champs qu'on oublie de créer :</p>
+      <ul>
+        <li><code>nb_participants_client</code> — le nombre de personnes distinctes côté client</li>
+        <li><code>prochaine_etape_fixee</code> — une date convenue <em>pendant</em> la réunion, pas après</li>
+      </ul>
+<pre><code class="language-sql">SELECT CASE WHEN nb_participants_client &gt;= 3 THEN '3 et +'
+            ELSE '1 ou 2' END                        AS taille,
+       prochaine_etape_fixee IS NOT NULL             AS suite_fixee,
+       count(*)                                      AS opportunites,
+       round(avg((statut = 'gagnee')::int) * 100)    AS win_rate
+FROM opportunites
+WHERE statut IN ('gagnee','perdue') AND demo_faite_le IS NOT NULL
+GROUP BY 1, 2
+ORDER BY 4 DESC;</code></pre>
+      <p>Le croisement de ces deux colonnes sépare presque toujours la population en deux mondes. Et la deuxième — une suite convenue sur place — est celle que le commercial contrôle entièrement.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>La démo « personnalisée » qui prend trois jours de préparation. Elle impressionne, elle coûte une fortune, et elle crée une attente que la réalité du déploiement ne tiendra pas. Une démo préparée en trente minutes sur les <em>trois</em> écrans qui répondent au problème entendu convertit mieux qu'un environnement de démonstration monté sur mesure — parce que le client se projette dans quelque chose qu'il pourra reproduire lui-même.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Le CRM que vous outillez stocke-t-il le nombre de participants côté client à chaque réunion ? Dans la quasi-totalité des cas, non — l'information existe pourtant dans les invitations de l'agenda. C'est une des synchronisations les plus rentables à construire, et elle ne demande aucun changement de comportement commercial.</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Négociation et closing</h3></div>
+
+  <p>Le closing n'est pas une technique de persuasion. C'est ce qui reste à faire quand tout le reste a été bien fait — et quand le reste a été mal fait, aucune technique ne rattrape.</p>
+
+  <h4>La règle qui évite 80 % des dégâts</h4>
+
+  <p><strong>On ne négocie qu'avec quelqu'un qui a décidé d'acheter.</strong></p>
+
+  <p>Une remise accordée à quelqu'un qui n'a pas encore décidé n'accélère rien : elle réinitialise simplement le prix de référence, et la discussion repartira depuis le nouveau montant. Le signal « je peux baisser » est irréversible.</p>
+
+  <p>Concrètement : si le client n'a pas dit, d'une manière ou d'une autre, <em>« si on règle le point X, on y va »</em>, alors il n'y a rien à négocier. Il y a encore de la découverte à faire.</p>
+
+  <h4>Les quatre leviers qui ne sont pas le prix</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Levier</th><th>Vous donnez</th><th>Vous demandez en échange</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Durée</strong></td><td>Un tarif plus bas</td><td>Un engagement de 24 ou 36 mois</td></tr>
+      <tr><td><strong>Périmètre</strong></td><td>Un prix par site dégressif</td><td>Tous les sites d'un coup, pas trois pour commencer</td></tr>
+      <tr><td><strong>Calendrier</strong></td><td>Un mois offert</td><td>Le paiement annuel d'avance — qui vaut de la trésorerie</td></tr>
+      <tr><td><strong>Démarrage</strong></td><td>L'accompagnement au déploiement</td><td>Une référence publique, un témoignage, une étude de cas</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le principe tient en trois mots : <strong>toujours échanger, jamais donner</strong>. Une concession gratuite n'achète pas de la bonne volonté, elle achète une demande supplémentaire.</p>
+
+  <h4>Ce qu'une remise coûte réellement</h4>
+
+  <p>C'est le calcul que les commerciaux ne font jamais, et il est violent. Reprenons l'économie de Kairo du cours 4 : ARPA 540 €/mois, marge brute 72 %, donc 151 € de coût variable et <strong>389 € de contribution</strong>.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th></th><th>Plein tarif</th><th>Remise 10 %</th><th>Remise 20 %</th></tr></thead>
+    <tbody>
+      <tr><td>Prix mensuel</td><td class="num">540 €</td><td class="num">486 €</td><td class="num">432 €</td></tr>
+      <tr><td>Coût variable (inchangé)</td><td class="num">151 €</td><td class="num">151 €</td><td class="num">151 €</td></tr>
+      <tr><td><strong>Contribution</strong></td><td class="num"><strong>389 €</strong></td><td class="num"><strong>335 €</strong></td><td class="num"><strong>281 €</strong></td></tr>
+      <tr><td>Perte de contribution</td><td class="num">—</td><td class="num"><strong>−13,9 %</strong></td><td class="num"><strong>−27,8 %</strong></td></tr>
+      <tr><td>Payback (CAC 2 480 €)</td><td class="num">6,4 mois</td><td class="num"><strong>7,4 mois</strong></td><td class="num"><strong>8,8 mois</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Une remise de 10 % coûte 13,9 % de la marge, parce que le coût variable ne baisse pas avec le prix. Et elle ajoute un mois complet au payback — donc à la vitesse à laquelle l'entreprise peut se financer elle-même (cours 4).</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>« Quelle remise je peux faire ? » est la mauvaise question. La bonne est : <strong>« en échange de quoi ? »</strong>.</p>
+      <p>Ce n'est pas une astuce de négociation, c'est une hygiène de raisonnement. Une remise sans contrepartie signale que le prix affiché était faux, et un prix faux se paie pendant des années : chez les clients existants qui l'apprendront, chez les prochains prospects à qui le même commercial n'osera plus annoncer le plein tarif, et dans le renouvellement où la remise sera considérée comme acquise.</p>
+      <p>Retenez la version courte : <em>une remise n'est pas un geste commercial, c'est une modification permanente du modèle économique de ce compte.</em></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Deux champs, et ils doivent être obligatoires ensemble :</p>
+<pre><code class="language-sql">ALTER TABLE opportunites
+  ADD COLUMN remise_pct   numeric(4,1) NOT NULL DEFAULT 0,
+  ADD COLUMN motif_remise text
+    CHECK (motif_remise IN ('engagement_duree','paiement_annuel',
+                            'volume_sites','reference_publique',
+                            'concurrence','fin_de_trimestre',
+                            'aucune_contrepartie')),
+  ADD CONSTRAINT remise_motivee
+    CHECK (remise_pct = 0 OR motif_remise IS NOT NULL);</code></pre>
+      <p>Les deux dernières valeurs de la liste sont volontairement inconfortables. Une entreprise qui découvre que <strong>40 % de ses remises sont en <code>aucune_contrepartie</code> ou <code>fin_de_trimestre</code></strong> vient d'identifier une fuite de marge chiffrable — et le fait qu'elle soit inconfortable à cocher est exactement ce qui la rend utile.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>La remise de fin de trimestre. Elle sauve un chiffre, et elle enseigne au marché une leçon durable : <strong>il suffit d'attendre la fin du trimestre</strong>. Les acheteurs professionnels connaissent vos dates de clôture mieux que vos commerciaux. Le coût n'est pas la remise accordée, c'est toutes celles que vous accorderez ensuite parce que les prospects auront appris à patienter.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Calculez, sur les douze derniers mois du CRM que vous outillez, la remise moyenne pondérée par le montant — puis appliquez-lui le calcul de perte de contribution ci-dessus. Le chiffre obtenu se compare directement au budget d'acquisition. Dans beaucoup d'entreprises, les remises non motivées coûtent plus cher que la publicité.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>BANT, MEDDIC, SPICED</h3></div>
+
+  <p>Qualifier, c'est décider tôt de <strong>ne pas</strong> travailler un deal. C'est une machine à dire non, pas une machine à dire oui — et c'est pour ça que les commerciaux la détestent et que les entreprises qui l'installent gagnent du temps.</p>
+
+  <p>Trois cadres dominent, et ils ne sont pas interchangeables : ils viennent d'époques et de marchés différents.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Cadre</th><th>Les lettres</th><th>Né pour</th><th>Bon quand</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>BANT</strong></td>
+        <td>Budget · Authority · Need · Timing</td>
+        <td>Un monde où une seule personne décidait, avec un budget identifié</td>
+        <td>Cycle court, 1 à 2 interlocuteurs, ticket modeste</td>
+      </tr>
+      <tr>
+        <td><strong>MEDDIC</strong><br><em>(MEDDPICC étendu)</em></td>
+        <td>Metrics · Economic buyer · Decision criteria · Decision process · Identify pain · Champion <em>(+ Paper process, Competition)</em></td>
+        <td>Le logiciel d'entreprise, cycles longs, comités d'achat</td>
+        <td>4 décideurs et plus, 3 mois et plus, ticket élevé</td>
+      </tr>
+      <tr>
+        <td><strong>SPICED</strong></td>
+        <td>Situation · Pain · Impact · Critical event · Decision</td>
+        <td>Le SaaS par abonnement, où la vente ne s'arrête pas à la signature</td>
+        <td>Quand la même grille doit servir après la vente, en <em>customer success</em></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>La règle de choix</h4>
+
+  <p><strong>C'est la taille du comité d'achat qui décide du cadre, pas le montant.</strong></p>
+
+  <p>BANT échoue sur les ventes modernes parce qu'il suppose une <em>authority</em>, au singulier — une personne qui décide. Dans une PME de 140 personnes qui achète un logiciel à 30 000 € par an, ils sont souvent cinq : celui qui l'utilisera, son responsable, la direction financière, la personne qui gère l'informatique, et parfois le juridique pour les données personnelles. BANT ne pose aucune question sur les quatre autres.</p>
+
+  <p>À l'inverse, MEDDIC sur un cycle de quarante jours à 6 000 € coûte plus cher que le deal. Six champs à renseigner, un processus de décision à cartographier, un champion à tester — pour une vente qui se conclut en trois réunions. Le cadre doit être proportionné au cycle.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un cadre de qualification n'est pas un questionnaire. C'est <strong>la liste des choses que vous devez savoir avant d'investir du temps</strong>.</p>
+      <p>La distinction est opérationnelle : un questionnaire se déroule en réunion, dans l'ordre, et le client s'en aperçoit au bout de deux questions. Une liste de choses à savoir se remplit au fil de plusieurs conversations, dans le désordre, et ce qui manque à la fin est justement ce qui doit vous inquiéter.</p>
+      <p>Les deux façons de se tromper sont symétriques : le <strong>réciter</strong> tue le deal — le client a l'impression d'être un dossier ; l'<strong>ignorer</strong> tue le trimestre — on découvre en semaine 12 qu'on ne sait pas qui signe.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Ce qui doit vous intéresser dans tout ça, en tant que personne qui construit la machine :</p>
+      <p><strong>Un cadre de qualification n'existe que s'il est dans le schéma.</strong></p>
+      <p>Tant que MEDDIC vit dans une formation, un support de présentation ou la tête du directeur commercial, il n'a aucun effet mesurable. Le jour où <code>champion_contact_id</code> devient une colonne <code>NOT NULL</code> pour passer au stage 4, il devient réel.</p>
+      <p>C'est la vraie raison pour laquelle un growth engineer doit connaître ces cadres : <strong>c'est lui qui décide s'ils existent.</strong> Le directeur commercial peut acheter la formation ; seul l'ops peut rendre le champ bloquant. Toute la leçon suivante porte là-dessus.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Adopter MEDDIC en entier parce qu'une entreprise qu'on admire l'utilise. C'est exactement l'erreur du cours 1 sous une autre forme : <strong>on copie une pratique sans comparer les conditions qui la rendent rentable.</strong> MEDDIC est conçu pour des deals à six chiffres avec neuf interlocuteurs. Transposé à un cycle de six semaines, il produit des champs remplis à la va-vite et une équipe qui déteste le CRM — ce qui coûte bien plus cher que l'absence de cadre.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Comptez, sur les dix derniers deals gagnés du CRM que vous outillez, le nombre de contacts distincts rattachés à chaque opportunité. La médiane vous dit quel cadre est proportionné. Si elle est à 1, c'est probablement que vos contacts sont mal rattachés, pas que vos clients décident seuls — et ce problème-là est le sujet du cours 10.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>MEDDIC, ce sont des champs</h3></div>
+
+  <p>Voici la leçon la plus directement utile du cours. Chaque lettre de MEDDIC se traduit en un champ, un type, et un stage à partir duquel elle devient obligatoire. Lu comme ça, ce n'est plus du vocabulaire commercial — c'est une migration de schéma.</p>
+
+  <div class="grille">
+    <div class="gh">MEDDIC traduit en modèle de données</div>
+    <div class="l">
+      <div class="lettre">M</div>
+      <div class="q"><strong>Metrics</strong> — quel chiffre le client veut-il bouger, et de combien ?
+        <span class="champ"><code>metrique_cible</code> texte · <code>valeur_actuelle</code> num · <code>valeur_visee</code> num<br>Deux nombres, pas un : sans l'actuel, il n'y a pas d'écart, donc pas d'argumentaire chiffré.</span>
+      </div>
+      <div class="bloc">stage 3</div>
+    </div>
+    <div class="l">
+      <div class="lettre">E</div>
+      <div class="q"><strong>Economic buyer</strong> — qui peut dire oui quand tous les autres disent non ?
+        <span class="champ"><code>acheteur_economique_contact_id</code> → clé étrangère vers <code>contacts</code><br>Une clé étrangère, jamais du texte : elle force l'existence d'un contact réel, avec un nom et une fonction.</span>
+      </div>
+      <div class="bloc">stage 4</div>
+    </div>
+    <div class="l">
+      <div class="lettre">D</div>
+      <div class="q"><strong>Decision criteria</strong> — sur quoi vont-ils comparer ?
+        <span class="champ"><code>criteres_decision</code> liste fermée multi-valeurs + poids<br>Liste fermée : « prix », « sécurité », « facilité de déploiement », « support », « intégration paie »…</span>
+      </div>
+      <div class="bloc">stage 4</div>
+    </div>
+    <div class="l">
+      <div class="lettre">D</div>
+      <div class="q"><strong>Decision process</strong> — quelles étapes, quelles dates, qui valide quoi ?
+        <span class="champ">table fille <code>etapes_decision</code> (opportunite_id, libellé, date_prevue, responsable_contact_id)<br>Une table, pas un champ texte — parce que ce sont des lignes, et qu'on veut les compter et les dater.</span>
+      </div>
+      <div class="bloc">stage 4</div>
+    </div>
+    <div class="l">
+      <div class="lettre">I</div>
+      <div class="q"><strong>Identify pain</strong> — quel problème, et que coûte l'inaction ?
+        <span class="champ">déjà posé en découverte : <code>cout_actuel_h_semaine</code>, <code>evenement_declencheur</code>, <code>date_contrainte</code></span>
+      </div>
+      <div class="bloc">stage 3</div>
+    </div>
+    <div class="l">
+      <div class="lettre">C</div>
+      <div class="q"><strong>Champion</strong> — qui vous vend en interne quand vous n'êtes pas là ?
+        <span class="champ"><code>champion_contact_id</code> → clé étrangère · <code>champion_teste_le</code> date<br>La date est le champ intelligent : un champion ne se déclare pas, il se <strong>teste</strong>.</span>
+      </div>
+      <div class="bloc">stage 4</div>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Le champ qui change tout : <code>champion_teste_le</code></span>
+    <p>Un champion n'est pas quelqu'un qui vous aime bien. C'est quelqu'un qui a <strong>agi en votre absence</strong> : organisé une réunion, relancé un collègue, transféré votre document, défendu le projet dans un arbitrage.</p>
+    <p>Stocker la <em>date du dernier test</em> plutôt qu'une case « champion identifié » a un effet mécanique : ça oblige le test à avoir lieu, et ça rend visible un champion qu'on n'a pas vérifié depuis deux mois. La leçon 12 raconte ce que coûte l'absence de ce champ.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un cadre de qualification qui n'est pas dans les champs n'est pas un cadre, <strong>c'est une affiche</strong>.</p>
+      <p>Tout le monde connaît la scène : une formation MEDDIC de deux jours, très bien faite, très appréciée. Trois semaines plus tard, plus personne n'y pense — non par mauvaise volonté, mais parce que rien dans l'outil quotidien ne le rappelle.</p>
+      <p>Ce qui change un comportement, ce n'est ni la conviction ni la formation : c'est le fait que l'écran refuse d'enregistrer. C'est brutal, et c'est la seule chose qui marche.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le blocage technique, qui est la partie que vous seul pouvez faire :</p>
+<pre><code class="language-sql">-- Refuser le passage au stage 4 si la qualification est incomplète
+CREATE FUNCTION verifie_qualification() RETURNS trigger AS $$
+BEGIN
+  IF NEW.stage &gt;= 4 AND (
+       NEW.acheteur_economique_contact_id IS NULL
+    OR NEW.champion_contact_id            IS NULL
+    OR NEW.champion_teste_le              IS NULL
+    OR NEW.date_contrainte                IS NULL
+  ) THEN
+    RAISE EXCEPTION
+      'Stage 4 impossible : acheteur, champion (testé) et date contrainte requis';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_qualification
+  BEFORE INSERT OR UPDATE ON opportunites
+  FOR EACH ROW EXECUTE FUNCTION verifie_qualification();</code></pre>
+      <p>Quatre champs. Pas six, pas quatorze. Et des types qui <strong>interdisent le remplissage paresseux</strong> : deux clés étrangères et deux dates — impossible d'y écrire « à définir ».</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Rendre quatorze champs obligatoires d'un coup. Les commerciaux ne se rebellent pas, c'est pire : ils remplissent. « À définir », « oui », « en cours », « . ». Vous obtenez alors un CRM avec un taux de remplissage de 100 % et une donnée entièrement fausse — <strong>ce qui est strictement pire que pas de donnée</strong>, parce que plus personne ne se méfie. Quatre champs bloquants, typés pour résister à la paresse, valent mieux que quatorze champs texte.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur le CRM que vous outillez, regardez le champ qui désigne le décideur. Est-ce une relation vers un contact, ou du texte libre ? S'il est en texte libre, comptez les valeurs distinctes : vous trouverez « le DRH », « la direction », « à confirmer », et le même nom écrit de quatre façons. C'est la démonstration la plus rapide qu'un cadre de qualification n'existe pas dans cette entreprise.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Les stages d'opportunité</h3></div>
+
+  <p>Un stage n'est pas un état d'esprit, c'est un <strong>fait vérifiable</strong>. C'est la même règle qu'au cours 3 pour les étapes du funnel : <em>une étape est un fait qu'on peut écrire dans un <code>WHERE</code></em>. Elle s'applique ici avec une contrainte supplémentaire, et c'est elle qui fait toute la différence.</p>
+
+  <div class="callout key">
+    <span class="label">◆ La règle d'or</span>
+    <p>Le critère de sortie d'un stage est un <strong>fait côté client</strong>, jamais une action côté vendeur.</p>
+    <p>« Proposition envoyée » est une action que le commercial contrôle entièrement, donc elle ne prouve rien. « Proposition reçue et réunion de restitution fixée » est un fait que seul le client peut produire.</p>
+  </div>
+
+  <p>Voici la différence, sur le même moment du cycle :</p>
+
+  <div class="stage bad">
+    <div class="sh"><span class="nom">✗ Proposition envoyée</span><span class="pct">probabilité affichée : 70 %</span></div>
+    <div class="r"><span class="k">Critère de sortie</span><span>Le commercial a envoyé un document</span></div>
+    <div class="r"><span class="k">Qui le contrôle</span><span><strong>Le vendeur, entièrement.</strong> Il suffit d'appuyer sur « envoyer ».</span></div>
+    <div class="r"><span class="k">Ce que ça prouve</span><span>Rien sur l'intention du client. Un PDF envoyé à quelqu'un qui ne l'a pas demandé reste un PDF envoyé.</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="sh"><span class="nom">✓ Proposition en validation interne</span><span class="pct">probabilité mesurée : 61 %</span></div>
+    <div class="r"><span class="k">Critère de sortie</span><span>Le client a <strong>demandé</strong> la proposition, l'a reçue, et une date de restitution est fixée avec l'acheteur économique</span></div>
+    <div class="r"><span class="k">Qui le contrôle</span><span>Le client. Un refus de fixer la date est une information, pas un contretemps.</span></div>
+    <div class="r"><span class="k">Champs requis</span><span><code>acheteur_economique_contact_id</code>, <code>etapes_decision</code> (≥ 1 ligne datée), <code>date_contrainte</code></span></div>
+    <div class="r"><span class="k">Probabilité</span><span><strong>Dérivée</strong> de l'historique des opportunités fermées passées par ce stage — jamais saisie à la main.</span></div>
+  </div>
+
+  <h4>Combien de stages</h4>
+
+  <p>Cinq ou six. Au-delà, trois choses se produisent, toutes mauvaises : personne ne sait plus où placer un deal donné, les taux de passage deviennent illisibles faute d'effectifs suffisants par étape, et le commercial passe plus de temps à classer qu'à vendre. Le pipeline à quatorze étapes est un classique — on y reviendra au cours 10, parmi les anti-patterns qui pourrissent une instance.</p>
+
+  <p>Le test de bonne santé : <strong>deux commerciaux qui regardent le même deal doivent le classer au même stage</strong>. Si ce n'est pas le cas, les critères de sortie sont des opinions.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La probabilité doit être <strong>dérivée du stage, jamais saisie</strong>. C'est une règle qui paraît bureaucratique et qui est en réalité une protection.</p>
+      <p>Un commercial à qui on demande « tu le sens comment ? » répond honnêtement — et son honnêteté est structurellement optimiste. Il a vécu la réunion, il a entendu l'enthousiasme, il n'a pas assisté aux six réunions internes où le projet a glissé derrière trois autres.</p>
+      <p>Retirer ce champ ne consiste pas à se méfier des commerciaux. Ça consiste à ne pas leur demander une information qu'ils ne peuvent pas avoir.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La probabilité réelle se calcule, et la requête tient en dix lignes. C'est souvent la requête la plus gênante de l'année :</p>
+<pre><code class="language-sql">-- Probabilité RÉELLE par stage : parmi les opportunités qui sont
+-- passées par ce stage, combien ont fini gagnées ?
+SELECT h.stage,
+       count(DISTINCT h.opportunite_id)                       AS passees_par_la,
+       count(DISTINCT h.opportunite_id)
+         FILTER (WHERE o.statut = 'gagnee')                   AS gagnees,
+       round(100.0 * count(DISTINCT h.opportunite_id)
+               FILTER (WHERE o.statut = 'gagnee')
+             / count(DISTINCT h.opportunite_id), 1)           AS proba_reelle
+FROM historique_stages h
+JOIN opportunites o ON o.id = h.opportunite_id
+WHERE o.statut IN ('gagnee','perdue')
+  AND o.ferme_le &gt;= now() - interval '18 months'
+GROUP BY h.stage ORDER BY h.stage;</code></pre>
+      <p>Notez <code>historique_stages</code> : sans table d'historique, vous ne savez que par quel stage un deal <em>est</em> passé, pas par lesquels il <em>est passé</em>. C'est le même principe que la table <code>transitions</code> du cours 3.</p>
+      <p>Comparez ensuite <code>proba_reelle</code> aux pourcentages affichés dans l'outil. L'écart est presque toujours de vingt points sur les stages du milieu.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Laisser la probabilité modifiable à la main « pour les cas particuliers ». Il n'y a que des cas particuliers. Dès que le champ est modifiable, il devient le champ le plus modifié du CRM — toujours vers le haut, toujours en fin de trimestre. La leçon 12 raconte ce qu'un seul « 80 % » saisi à la main peut coûter.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Pour chaque stage du CRM que vous outillez, écrivez le critère de sortie en une phrase, puis posez-vous la question : <strong>est-ce un fait que le vendeur peut produire seul ?</strong> Comptez combien de stages échouent au test. Dans une instance jamais nettoyée, c'est en général la moitié.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Le forecast et ses mensonges</h3></div>
+
+  <p>Le forecast a l'air d'un exercice commercial. C'est en réalité une <strong>prévision de trésorerie</strong> : de lui dépendent les recrutements, le budget publicitaire, et parfois la décision de lever des fonds. C'est pour ça qu'un forecast faux ne coûte pas un chiffre raté, il coûte des décisions structurelles prises à l'envers — exactement ce qui est arrivé à Kairo au cours 4.</p>
+
+  <h4>Les trois méthodes</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Méthode</th><th>Comment</th><th>Défaut principal</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pondéré par stage</strong></td><td>Σ (montant × probabilité du stage)</td><td>Statistiquement faux sur un petit nombre de deals — voir ci-dessous</td></tr>
+      <tr><td><strong>Par engagement</strong></td><td>Le commercial classe chaque deal : <em>engagé</em> / <em>probable</em> / <em>pipeline</em></td><td>Repose sur un jugement humain, donc sur un biais humain</td></tr>
+      <tr><td><strong>Par cohorte historique</strong></td><td>« Les trimestres passés, X % du pipeline ouvert au jour 1 s'est signé »</td><td>Suppose que rien n'a changé — faux après un recrutement ou un changement de motion</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La bonne pratique n'est pas d'en choisir une : c'est de les <strong>calculer toutes les trois et de regarder l'écart</strong>. Quand les trois convergent, le trimestre est lisible. Quand elles divergent de 40 %, c'est l'information la plus utile de la semaine.</p>
+
+  <h4>Pourquoi le forecast pondéré ment</h4>
+
+  <p>Le pondéré suppose que la probabilité est une <em>fréquence</em>. Elle l'est — mais sur une population, pas sur un deal. Un deal à 60 % ne rapporte jamais 60 % du montant : il rapporte 100 % ou 0 %.</p>
+
+  <p>Sur cinq cents deals, la loi des grands nombres fait son travail et la somme pondérée est une bonne estimation. Sur douze deals, elle ne veut presque rien dire :</p>
+
+  <div class="schema">
+    <span class="t">12 deals à 30 k€, tous à 60 % — le forecast pondéré dit 216 k€</span>
+<pre>Résultat possible      Probabilité approchée    Revenu réel
+---------------------  -----------------------  -----------
+4 deals gagnés ou -           ~6 %                ≤ 120 k€
+5 à 6 deals gagnés           ~30 %             150 - 180 k€
+7 à 8 deals gagnés           ~42 %             210 - 240 k€   &lt;-- la cible
+9 à 10 deals gagnés          ~20 %             270 - 300 k€
+11 deals ou +                 ~2 %                ≥ 330 k€
+
+Une chance sur trois de finir sous 180 k€ sur un forecast à 216 k€.
+Ce n'est pas un problème de commerciaux. C'est la taille de l'échantillon.</pre>
+  </div>
+
+  <p>Conséquence pratique : sous cinquante deals par trimestre, un forecast ponctuel est une illusion de précision. Ce qu'il faut présenter, c'est une <strong>fourchette</strong> — et c'est exactement la même leçon que les trois scénarios de CAC du cours 4.</p>
+
+  <h4>Les quatre biais qui gonflent le chiffre</h4>
+
+  <ol>
+    <li><strong>L'optimisme sincère.</strong> Le commercial a vécu l'enthousiasme du client, pas les arbitrages internes.</li>
+    <li><strong>Les deals fantômes.</strong> Aucune activité entrante depuis des semaines, mais toujours au forecast (leçon 1).</li>
+    <li><strong>Le deal qui glisse.</strong> La date de clôture est repoussée, le montant et la probabilité ne bougent pas. Le deal traverse ainsi quatre trimestres consécutifs.</li>
+    <li><strong>La fin de trimestre.</strong> Les deals remontent d'un stage dans la dernière semaine, sans qu'aucun fait client ne le justifie.</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="label">◆ Le signal le plus fiable, et il est gratuit</span>
+    <p><strong>Le nombre de fois où la date de clôture a été repoussée.</strong></p>
+    <p>Un deal dont la date a glissé trois fois ne se signe presque jamais — et cette information existe déjà dans l'historique de votre CRM, il suffit d'en faire un champ. Un compteur incrémenté par déclencheur, et vous obtenez le meilleur prédicteur de perte dont vous disposerez jamais, sans rien demander à personne.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un forecast n'a pas besoin d'être juste. Il a besoin d'être <strong>stable dans son biais</strong>.</p>
+      <p>Un forecast systématiquement 30 % trop haut est parfaitement utilisable : on multiplie par 0,7 et on prend des décisions correctes. Un forecast qui est à +5 % un trimestre et à −40 % le suivant n'est utilisable d'aucune façon, même s'il est « juste en moyenne ».</p>
+      <p>Ce qui donne le bon indicateur de santé, et ce n'est pas l'écart : c'est <strong>la variance de l'écart</strong>. La question à poser à une direction commerciale n'est pas « votre forecast est-il fiable ? » mais « de combien vous êtes-vous trompés les six derniers trimestres, et dans quel sens ? ».</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le compteur de reports, en déclencheur — cinq lignes qui valent un trimestre de discussions :</p>
+<pre><code class="language-sql">ALTER TABLE opportunites
+  ADD COLUMN nb_reports_date int NOT NULL DEFAULT 0;
+
+CREATE FUNCTION compte_reports() RETURNS trigger AS $$
+BEGIN
+  IF NEW.date_cloture_prevue &gt; OLD.date_cloture_prevue THEN
+    NEW.nb_reports_date := OLD.nb_reports_date + 1;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_reports BEFORE UPDATE ON opportunites
+  FOR EACH ROW EXECUTE FUNCTION compte_reports();
+
+-- Et le chiffre qui calme une revue de pipeline :
+SELECT nb_reports_date,
+       count(*)                                   AS deals,
+       round(avg((statut='gagnee')::int)*100, 1)  AS win_rate
+FROM opportunites
+WHERE statut IN ('gagnee','perdue')
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p>Le résultat typique : 0 report → 50 % et plus ; 1 report → moitié moins ; 3 reports et plus → quelques pour cent. Aucun commercial ne conteste ce tableau, parce qu'il ne porte aucun jugement — il compte des faits.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Vouloir améliorer le forecast en demandant aux commerciaux « d'être plus prudents ». Ça déplace le biais au lieu de le réduire, et ça enseigne une stratégie rationnelle et désastreuse : <strong>sous-promettre systématiquement</strong>. Deux trimestres plus tard, le forecast est 25 % trop bas, l'entreprise sous-investit, et plus personne ne sait de combien corriger. Le biais ne se corrige pas par la consigne, il se corrige en <strong>retirant le jugement du calcul</strong>.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Reconstituez, sur les six derniers trimestres du CRM que vous outillez, le forecast annoncé et le réalisé. Tracez l'écart. Si vous obtenez une courbe qui oscille autour de zéro, c'est bon signe. Si elle est toujours du même côté, vous venez de trouver le coefficient correcteur que personne n'ose écrire.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Cycle court, cycle long</h3></div>
+
+  <p>La durée d'un cycle n'est pas une fatalité sectorielle, c'est la conséquence de facteurs identifiables — dont un pèse beaucoup plus lourd que les autres.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Facteur</th><th>Effet</th><th>Ce qu'on peut en faire</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Nombre de décideurs</strong></td><td class="num">très fort</td><td>Le seul vrai levier : réduire le périmètre initial pour réduire le comité</td></tr>
+      <tr><td><strong>Montant</strong></td><td class="num">fort</td><td>Un premier contrat plus petit franchit un seuil de validation plus bas</td></tr>
+      <tr><td><strong>Risque perçu</strong></td><td class="num">fort</td><td>Migration, données personnelles, dépendance : ça se traite par la preuve, pas par le discours</td></tr>
+      <tr><td><strong>Nouveauté de la catégorie</strong></td><td class="num">moyen</td><td>S'il faut expliquer <em>pourquoi ce type d'outil existe</em>, comptez le double</td></tr>
+      <tr><td><strong>Absence d'événement déclencheur</strong></td><td class="num">très fort</td><td>Se qualifie en découverte — ou ne se travaille pas (leçon 10)</td></tr>
+      <tr><td><em>Complexité du produit</em></td><td class="num">faible</td><td><em>Contre-intuitif : un produit complexe pour un problème urgent se vend vite</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La dernière ligne surprend et mérite d'être retenue : ce n'est pas la complexité qui ralentit, c'est le <strong>nombre de personnes qui doivent dire oui</strong>. Un outil technique acheté par un seul responsable convaincu se signe en trois semaines ; un outil simple acheté par un comité de six personnes met quatre mois.</p>
+
+  <h4>Ce que le cycle fait à l'économie</h4>
+
+  <p>Rappel du cours 4 : le cycle est le décalage entre le moment où vous payez le CAC et celui où le revenu commence. Un cycle qui passe de 45 à 90 jours n'allonge pas le payback de 45 jours — il allonge le <em>creux de trésorerie</em>, et pour une entreprise en croissance, c'est le chiffre qui décide du nombre de recrutements possibles.</p>
+
+  <p>Il entre aussi directement dans la <em>sales velocity</em> du cours 1 : nombre d'opportunités × ticket moyen × taux de réussite, divisé par la durée du cycle. C'est le seul des quatre termes qui se trouve au dénominateur, donc celui dont l'amélioration a le meilleur rendement — et celui qu'on regarde en dernier.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le piège du mix, et il est structurel : une équipe qui travaille des cycles courts et des cycles longs en même temps <strong>abandonne toujours les longs</strong>.</p>
+      <p>Ce n'est pas un défaut de discipline, c'est une réponse rationnelle à l'incitation. En fin de trimestre, le commercial choisit entre relancer un deal à 6 000 € qui peut se signer jeudi et faire avancer un deal à 40 000 € qui se signera peut-être en mars. Son objectif est trimestriel : il relance le petit. Chaque fin de trimestre, les gros deals prennent trois semaines de retard.</p>
+      <p>Deux sorties, et il faut en choisir une : <strong>séparer les équipes</strong>, ou <strong>séparer les objectifs</strong> — par exemple mesurer les cycles longs sur des jalons de progression plutôt que sur la signature.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Deux précautions pour mesurer un cycle, et les deux sont souvent manquées.</p>
+      <p><strong>La médiane, jamais la moyenne.</strong> Un seul deal à onze mois déplace la moyenne de plusieurs semaines et rend le chiffre inutilisable.</p>
+      <p><strong>Compter aussi les perdus.</strong> Calculer le cycle sur les seuls deals gagnés sous-estime systématiquement la durée réelle — les deals difficiles sont longs <em>et</em> se perdent plus souvent.</p>
+<pre><code class="language-sql">SELECT statut,
+       count(*) AS deals,
+       percentile_cont(0.5) WITHIN GROUP (
+         ORDER BY ferme_le - cree_le)            AS cycle_median,
+       percentile_cont(0.9) WITHIN GROUP (
+         ORDER BY ferme_le - cree_le)            AS cycle_p90
+FROM opportunites
+WHERE statut IN ('gagnee','perdue')
+  AND ferme_le &gt;= now() - interval '12 months'
+GROUP BY 1;</code></pre>
+      <p>Le p90 est le chiffre à connaître pour dimensionner la trésorerie : la médiane dit ce qui se passe d'habitude, le p90 dit ce qu'il faut pouvoir encaisser.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Comparer son cycle à celui d'une autre entreprise sans comparer les ACV et le nombre de décideurs. « Ils signent en trois semaines, pourquoi pas nous ? » — parce qu'ils vendent 2 000 € à une personne et vous 30 000 € à cinq. C'est exactement la règle écrite par Rayan au cours 1 : <strong>au-delà d'un rapport de trois sur l'ACV, rien ne se transfère</strong>, et surtout pas les durées.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Calculez le cycle médian des gagnés et celui des perdus sur le CRM que vous outillez. Si les perdus sont plus longs que les gagnés — c'est le cas le plus fréquent — vous mesurez la quantité de temps investie dans des deals qui ne se signeront pas. Multipliée par le coût horaire commercial, elle se compare au budget d'acquisition.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Le no-decision</h3></div>
+
+  <p>Votre concurrent le plus fréquent n'est pas un concurrent. C'est le <strong>statu quo</strong> — la décision de ne rien faire, qui ne coûte rien à personne et ne demande l'accord de personne.</p>
+
+  <p>Sur de nombreux marchés entre entreprises, une part substantielle des cycles <em>qualifiés</em> se termine sans décision : ni gagné, ni perdu face à quelqu'un. Simplement arrêté.</p>
+
+  <h4>Pourquoi c'est invisible</h4>
+
+  <p>Parce que les CRM ne proposent pas la case. Les motifs de perte fournis par défaut sont orientés concurrence et prix : « perdu — prix », « perdu — fonctionnalité manquante », « perdu — concurrent ». Un deal qui meurt de lenteur doit bien être rangé quelque part, alors le commercial coche « prix », qui est le motif le moins désagréable à annoncer en revue de pipeline.</p>
+
+  <p>Résultat : des entreprises entières optimisent leur tarification pour résoudre un problème qui n'en est pas un. C'est le cours 3 qui revient — <strong>les motifs de rejet doivent être une liste fermée, et la liste doit contenir les vraies catégories</strong>, y compris celles qu'on n'a pas envie de voir.</p>
+
+  <h4>Les trois causes, et leurs remèdes</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Cause</th><th>À quoi ça ressemble</th><th>Ce qui le réduit</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Pas d'événement déclencheur</strong></td>
+        <td>« C'est très intéressant, on regarde ça en début d'année prochaine »</td>
+        <td>Le qualifier en découverte. Pas de date contrainte → le deal ne monte pas au stage 4.</td>
+      </tr>
+      <tr>
+        <td><strong>Coût du changement sous-estimé</strong></td>
+        <td>Enthousiasme puis refroidissement dès que la migration est évoquée</td>
+        <td>Chiffrer le déploiement <em>tôt</em> et le prendre en charge. La peur du chantier bat souvent l'envie du résultat.</td>
+      </tr>
+      <tr>
+        <td><strong>Consensus négatif</strong></td>
+        <td>Personne n'est contre, personne ne porte. Le sujet disparaît de l'ordre du jour.</td>
+        <td>Un champion réel, testé — et un document fait pour être <strong>transféré sans vous</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Le document qui se transfère</span>
+    <p>Votre proposition commerciale est écrite pour votre interlocuteur. Elle sera lue par quatre personnes qui n'ont assisté à aucune réunion.</p>
+    <p>D'où une pratique simple et rarement faite : fournir au champion une page qu'il puisse <strong>envoyer telle quelle</strong> — le problème en trois lignes, le chiffre, ce qui se passe si rien n'est fait, le coût, la date. Pas de logo, pas d'argumentaire. Vous n'aidez pas le client à vous choisir, vous aidez votre champion à <em>vous vendre en interne</em>, ce qui est le vrai travail depuis la leçon 1.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Perdre contre un concurrent est une information exploitable : vous savez qui, sur quoi, et vous pouvez y répondre.</p>
+      <p>Perdre contre rien ne dit rien du tout — sauf si vous l'avez qualifié. C'est ce qui rend le no-decision si coûteux : il consomme autant de temps qu'un vrai cycle, et il ne produit aucun apprentissage.</p>
+      <p>Et il y a une asymétrie cruelle : les deals qui finissent en no-decision sont souvent les <em>plus agréables</em>. Le client est enthousiaste, poli, disponible. Il n'y a pas d'objection à traiter, donc rien qui alerte. Un deal difficile où l'on se bat contre un concurrent est bien plus sain qu'un deal facile où personne n'a jamais dit non.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La liste fermée, avec les catégories que personne n'aime cocher :</p>
+<pre><code class="language-sql">ALTER TABLE opportunites
+  ADD CONSTRAINT motif_perte_ferme CHECK (
+    statut &lt;&gt; 'perdue' OR motif_perte IN (
+      'perdu_concurrent',        -- ils ont choisi quelqu'un d'autre
+      'perdu_prix',              -- budget insuffisant, arbitré sur le prix
+      'perdu_fonctionnalite',    -- manque réel identifié
+      'nd_pas_de_budget',        -- no decision : budget gelé
+      'nd_priorite',             -- no decision : autre projet est passé devant
+      'nd_statu_quo',            -- no decision : ils gardent leur méthode
+      'disqualifie'              -- nous avons arrêté : hors cible
+  ));
+
+-- Le rapport mensuel qui change les conversations
+SELECT CASE WHEN motif_perte LIKE 'nd_%' THEN 'no decision'
+            ELSE 'perte réelle' END                   AS famille,
+       count(*), round(100.0*count(*)/sum(count(*)) OVER (), 1) AS part
+FROM opportunites
+WHERE statut = 'perdue' AND ferme_le &gt;= now() - interval '90 days'
+GROUP BY 1;</code></pre>
+      <p>La première fois que cette requête tourne dans une entreprise, elle change l'ordre du jour du comité de direction — parce que les actions à mener pour un no-decision n'ont <strong>rien à voir</strong> avec celles d'une perte concurrentielle.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Traiter un no-decision comme une perte définitive. Souvent, ce n'est qu'un décalage : le budget était gelé, le projet est passé derrière un autre. Une opportunité fermée en <code>nd_pas_de_budget</code> ou <code>nd_priorite</code> devrait générer automatiquement une tâche de reprise à la date où la contrainte disparaît — c'est la meilleure source de pipeline qui existe, parce que la découverte est déjà faite.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur le CRM que vous outillez, listez les valeurs possibles du motif de perte. Combien distinguent une perte concurrentielle d'un abandon ? Si aucune, ajoutez-les — c'est une modification de trente minutes dont l'effet sur les décisions est supérieur à n'importe quel tableau de bord que vous construirez cette année.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Le pipeline divisé par deux</h3></div>
+
+  <p>Kairo a maintenant deux moteurs d'acquisition — l'outbound du cours 5 et l'inbound du cours 6 — et quatre commerciaux qui traitent ce qui en sort. Environ 1 200 clients, un peu moins de 8 M€ d'ARR. Ce qui ne marche plus, c'est ce qui se passe <em>après</em> : le forecast.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Trimestre 0 · le problème</span>
+      <h5>Troisième trimestre d'affilée à plus de 30 % d'écart</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Annoncé</th><th>Réalisé</th><th>Écart</th></tr></thead>
+        <tbody>
+          <tr><td>Forecast du trimestre</td><td class="num">620 k€</td><td class="num">390 k€</td><td class="num"><strong>−37 %</strong></td></tr>
+          <tr><td>Pipeline ouvert</td><td class="num">2,1 M€</td><td class="num">—</td><td class="num">180 opportunités</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Ce n'est pas un problème d'ego. Nadia a différé un recrutement au trimestre précédent à cause d'un écart de ce type, et elle ne sait pas si elle a eu raison. Un forecast faux n'est pas un chiffre raté, c'est une <strong>décision de trésorerie prise à l'aveugle</strong> — la leçon du cours 4, répétée sous une autre forme.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 1 · trois requêtes avant tout projet</span>
+      <h5>Ne pas commencer par une refonte</h5>
+      <p>Rayan ne propose pas de méthode. Il fait tourner trois requêtes qui existent déjà dans ce cours :</p>
+      <ul>
+        <li><strong>Les deals fantômes</strong> (leçon 1) : <strong>62 opportunités sur 180</strong> — soit 34 % — n'ont aucune activité <em>entrante</em> depuis plus de 21 jours. Elles pèsent <strong>710 k€</strong> du pipeline annoncé.</li>
+        <li><strong>Probabilité réelle contre probabilité affichée</strong> (leçon 7) : le stage 4 affiche 60 %, il en vaut <strong>31 %</strong>. Le stage 5 affiche 80 %, il en vaut <strong>61 %</strong>.</li>
+        <li><strong>Les motifs de perte</strong> (leçon 10) : <strong>71 % des pertes</strong> sont enregistrées en « perdu — prix ». Rayan relit quarante dossiers à la main : <strong>douze</strong> étaient réellement des arbitrages de prix.</li>
+      </ul>
+      <p>Les trois chiffres racontent la même chose, et ce n'est pas que les commerciaux mentent. C'est que <strong>le système ne leur permet pas de dire la vérité</strong> : il n'y a pas de case pour « le client a disparu », ni pour « le projet est passé derrière un autre ».</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 2 · la cause</span>
+      <h5>Trois stages sur six sont des actions de vendeur</h5>
+      <p>En écrivant les critères de sortie de chaque stage au tableau, la cause saute aux yeux. « Démo effectuée », « Proposition envoyée », « Relance effectuée » : trois étapes que le commercial franchit seul, sans qu'aucun fait client ne se produise.</p>
+      <p>Un pipeline construit sur des actions de vendeur mesure l'activité du vendeur. C'est exactement ce que faisait celui de Kairo, avec beaucoup de rigueur.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaines 3 à 8 · le chantier</span>
+      <h5>Cinq stages, quatre champs bloquants, une probabilité retirée</h5>
+      <ul>
+        <li><strong>Six stages ramenés à cinq</strong>, chacun avec un critère de sortie qui est un fait côté client.</li>
+        <li><strong>Quatre champs bloquants au stage 4</strong> : acheteur économique (clé étrangère), champion (clé étrangère), <code>champion_teste_le</code>, <code>date_contrainte</code>. Pas six, pas quatorze.</li>
+        <li><strong>La probabilité est retirée de l'interface.</strong> Elle est dérivée du stage, recalculée chaque trimestre sur l'historique réel.</li>
+        <li><strong><code>nb_reports_date</code></strong>, incrémenté par déclencheur.</li>
+        <li><strong>Les motifs de perte passent de 3 à 7 valeurs</strong>, dont trois de la famille <em>no decision</em>.</li>
+      </ul>
+      <p>Tom, responsable commercial, pose la seule bonne objection : « mes commerciaux vont détester ». Réponse : quatre champs, tous typés pour qu'on ne puisse pas y écrire n'importe quoi, et un champ <em>retiré</em> en échange. Le solde net de saisie est nul.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Le jour du basculement</span>
+      <h5>2,1 M€ → 1,15 M€ en une nuit</h5>
+      <p>À la migration, les opportunités qui ne passent pas les nouveaux critères redescendent automatiquement au stage correspondant à ce qui est réellement connu. <strong>45 % du pipeline annoncé ne passe pas le filtre.</strong></p>
+      <p>La réunion du lendemain est difficile. La phrase qui la débloque vient de Rayan :</p>
+      <p><em>« On n'a pas perdu 950 000 € de pipeline. On vient d'apprendre qu'on ne les avait jamais eus. »</em></p>
+      <p>Nadia tranche en une minute : le chiffre qui vient de disparaître est précisément celui qui lui faisait prendre de mauvaises décisions depuis trois trimestres.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Deux trimestres plus tard</span>
+      <h5>Le forecast redevient utilisable</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Trimestre 0</th><th>Trimestre +1</th><th>Trimestre +2</th></tr></thead>
+        <tbody>
+          <tr><td>Forecast annoncé</td><td class="num">620 k€</td><td class="num">410 k€</td><td class="num">480 k€</td></tr>
+          <tr><td>Réalisé</td><td class="num">390 k€</td><td class="num">388 k€</td><td class="num">452 k€</td></tr>
+          <tr><td><strong>Écart</strong></td><td class="num"><strong>−37 %</strong></td><td class="num"><strong>−5 %</strong></td><td class="num"><strong>−6 %</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Point important, et c'est celui que Nadia retient : le réalisé n'a pas explosé. Il est passé de 390 à 452 k€ — une progression normale. <strong>Ce qui a changé, c'est que le chiffre annoncé est devenu vrai</strong>, et qu'un écart stable de 5 à 6 % est un écart avec lequel on peut décider.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Les effets qu'on n'avait pas cherchés</span>
+      <h5>Ce que la discipline a libéré</h5>
+      <ul>
+        <li><strong>Délai médian avant disqualification : 94 j → 21 j.</strong> C'est le vrai gain. Les commerciaux n'ont pas appris à vendre plus vite, ils ont appris à arrêter plus tôt.</li>
+        <li><strong>Win rate sur les opportunités qualifiées : 47 % → 54 %.</strong> Le dénominateur a maigri de ses deals morts.</li>
+        <li><strong>22 % du temps commercial</strong> était consacré à des opportunités sans champion identifié — dont <strong>91 % finissaient en no-decision</strong>.</li>
+        <li><strong>Le no-decision devient visible : 34 %</strong> des opportunités fermées, contre 19 % de pertes face à un concurrent. Le concurrent principal de Kairo n'était pas un logiciel, c'était <em>rien</em>. Personne ne le savait.</li>
+      </ul>
+      <p>Et le forecast est désormais présenté en trois scénarios plutôt qu'en un chiffre — la règle écrite après la crise du cours 4, appliquée à autre chose que le CAC.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Ce qui a réellement marché</span>
+    <p>Aucune formation commerciale n'a été achetée. Aucun discours sur la rigueur n'a été tenu. Ce qui a changé le comportement, c'est que <strong>l'écran refuse d'enregistrer un stage 4 sans champion testé</strong>.</p>
+    <p>Et l'ordre compte : mesurer d'abord (trois requêtes, une semaine), corriger ensuite. Rayan n'a jamais eu à convaincre qui que ce soit — les chiffres l'avaient fait avant lui.</p>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Le deal à 80 %</h3></div>
+
+  <p>Un seul deal, sur le trimestre qui a précédé le chantier. Il explique à lui seul pourquoi Nadia a fini par céder sur les quatre champs bloquants.</p>
+
+  <p><strong>Groupe Vervain</strong> : onze crèches, 140 personnes, multi-sites, outil de paie identifié. Score d'adéquation maximal. ACV attendu <strong>34 000 €</strong> — soit cinq fois l'ACV moyen de Kairo, mais <em>dans le même segment et avec la même motion</em>. Ce n'est pas le détour du cours 1 : un gros compte à l'intérieur de son ICP est une bonne nouvelle. C'est en construire une motion entière qui est une erreur.</p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Semaine 1</span>
+      <h5>Julien arrive tout seul, et il est enthousiaste</h5>
+      <p>Julien, directeur des opérations du groupe, arrive par la page « coordination multi-sites » — celle construite au cours 6 à partir de l'angle validé en froid au cours 5. Le ciblage a parfaitement fonctionné.</p>
+      <p>Dès le premier message, il demande une démonstration. Tom en est ravi et la cale pour la semaine suivante.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 3</span>
+      <h5>Démonstration à six personnes, excellente</h5>
+      <p>Six participants côté client : Julien, deux directrices de crèche, la responsable RH, un chargé de planning, un stagiaire. Une heure quinze, beaucoup de questions, des « ah oui, ça on en a besoin » audibles.</p>
+      <p>Julien conclut la réunion par <em>« c'est exactement ce qu'il nous faut »</em>. Tom note la phrase dans le CRM. Elle y restera dix-sept semaines.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Semaine 5</span>
+      <h5>Stage 5, probabilité 80 %, inscrit au forecast</h5>
+      <p>Tom fait passer l'opportunité au stage 5, saisit <strong>80 %</strong> à la main et l'inscrit au forecast du trimestre pour 34 000 €. La justification, dans les notes : <em>« très chaud, Julien est à fond »</em>.</p>
+      <p>À cet instant précis, personne ne ment et personne n'est négligent. Tom a vécu une excellente réunion avec six personnes. Le système lui demande son ressenti, et il le donne honnêtement.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 8</span>
+      <h5>« C'est bon pour moi, je fais valider »</h5>
+      <p>Proposition envoyée. Julien répond dans la journée : <em>« c'est bon pour moi, je fais valider »</em>.</p>
+      <p>Cette phrase est le sommet du cycle et personne ne l'entend correctement. Elle dit deux choses : <strong>il n'est pas celui qui décide</strong>, et <strong>la validation va se passer sans vous</strong>. C'est le moment où il fallait demander qui valide, quand, et sur quels critères. Personne ne le demande — l'ambiance est trop bonne pour poser une question qui pourrait refroidir.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Semaines 9 à 16</span>
+      <h5>Trente et une relances, quatre réponses</h5>
+      <p><strong>31 activités sortantes. 4 activités entrantes</strong>, toutes de Julien, toutes du même registre : « ça avance », « je relance en interne », « on en reparle après les vacances ».</p>
+      <p>En semaine 14, Tom repousse la date de clôture au trimestre suivant. Le montant ne bouge pas. La probabilité non plus : toujours 80 %.</p>
+      <p>La requête des deals fantômes de la leçon 1 aurait sorti ce deal dès la semaine 11. Elle n'existait pas encore.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Semaine 17</span>
+      <h5>Ni gagné, ni perdu</h5>
+      <p>Julien annonce le report. Le groupe vient de lancer la refonte de sa paie ; le budget « outils » est gelé jusqu'à la fin du chantier, sans date.</p>
+      <p>Aucun concurrent n'a été consulté. Le prix n'a jamais été discuté. Tom coche le seul motif qui existe et qui ressemble à quelque chose : <strong>« perdu — prix »</strong>. Le dossier se referme sur une information fausse, qui alimentera ensuite une réflexion sur la tarification.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic, en trois constats</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Constat</th><th>Le fait</th><th>Ce qu'il fallait faire</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Julien n'était pas un champion</strong></td>
+        <td>Un champion a trois propriétés : un intérêt personnel, un accès au décideur, et il <strong>agit en votre absence</strong>. Julien avait la première. Il n'a jamais organisé de réunion, présenté personne, ni relancé quiconque.</td>
+        <td>Le tester en semaine 3, pas l'espérer en semaine 17. C'était un <em>supporter</em> — utile, sympathique, sans pouvoir.</td>
+      </tr>
+      <tr>
+        <td><strong>L'acheteur économique n'existait pas dans le CRM</strong></td>
+        <td>La directrice générale du groupe n'apparaît nulle part. En 17 semaines et 9 réunions, <strong>aucun interlocuteur n'est venu d'ailleurs que de Julien</strong>.</td>
+        <td>Demander à rencontrer celui qui signe dès la proposition. Un refus aurait été l'information la plus utile du cycle.</td>
+      </tr>
+      <tr>
+        <td><strong>Il n'y avait pas d'événement déclencheur</strong></td>
+        <td>La note de découverte disait : « ils ouvrent deux sites l'an prochain ». <em>L'an prochain</em> n'est pas une date contrainte.</td>
+        <td>Pas de <code>date_contrainte</code> → pas de stage 4, quelle que soit l'ambiance.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce n'était pas un cas isolé</span>
+    <p>Le même trimestre, <strong>quatre opportunités</strong> présentaient exactement le même profil : un seul interlocuteur enthousiaste, aucun champion testé, aucune date contrainte. Elles pesaient <strong>112 000 €</strong> au forecast. Les quatre ont fini en no-decision.</p>
+    <p>Ce n'est pas de la malchance, et ce n'est pas quatre erreurs. <strong>C'est le même défaut, répété quatre fois</strong> — ce qui est la définition d'un défaut de système et non d'un défaut de personne.</p>
+  </div>
+
+  <h4>La facture</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Poste</th><th>Quantité</th></tr></thead>
+    <tbody>
+      <tr><td>Durée du cycle</td><td class="num">17 semaines</td></tr>
+      <tr><td>Réunions</td><td class="num">9</td></tr>
+      <tr><td>Temps commercial</td><td class="num">41 heures</td></tr>
+      <tr><td>Temps d'ingénierie (maquette d'import)</td><td class="num">6 heures</td></tr>
+      <tr><td><strong>Coût complet du seul deal Vervain</strong></td><td class="num"><strong>≈ 4 200 €</strong></td></tr>
+      <tr><td>Manque au forecast du trimestre (les 4 deals)</td><td class="num"><strong>112 000 €</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Et le coût qui ne figure pas dans le tableau : le trimestre termine 37 % sous le forecast, Nadia diffère un recrutement, et personne ne saura jamais ce que ce recrutement aurait produit.</p>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th></th><th>Ce qui est fait</th><th>Le point douloureux</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>1. La probabilité n'est plus une opinion</strong></td>
+        <td>Le champ disparaît de l'interface. La probabilité est dérivée du stage, le stage est dérivé de faits vérifiables côté client.</td>
+        <td>On retire à un responsable commercial expérimenté le droit d'exprimer son jugement dans l'outil. Ça se discute mal, et ça se justifie par un seul chiffre : stage 5 affiché à 80 %, réel à 61 %.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Le test du champion, en trois questions</strong></td>
+        <td>A-t-il quelque chose à gagner personnellement ? · A-t-il accès à celui qui signe, et s'en est-il déjà servi ? · <strong>A-t-il agi en votre absence ?</strong> Trois oui, et la date va dans <code>champion_teste_le</code>.</td>
+        <td>La troisième question est la seule qui compte, et c'est la seule qu'on ne peut pas se répondre à soi-même. Elle exige un fait daté, pas une impression.</td>
+      </tr>
+      <tr>
+        <td><strong>3. La date contrainte et les vrais motifs</strong></td>
+        <td><code>date_contrainte</code> obligatoire au stage 4. Sept motifs de perte dont trois <em>no decision</em>. Rapport mensuel sur la famille de motifs.</td>
+        <td>Accepter d'écrire « nous avons perdu contre rien ». C'est plus humiliant que « perdu — prix », et infiniment plus utile.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Quel signal, <strong>disponible dès la semaine 5</strong>, contredisait directement le 80 % ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Le nombre d'interlocuteurs distincts ayant produit une activité entrante : un.</strong></p>
+      <p>Six personnes étaient à la démonstration, mais toutes invitées par Julien, et aucune n'a jamais écrit, appelé ou répondu ensuite. Tout le deal passait par une seule personne — un <em>point de défaillance unique</em>, au sens exact où on l'entend en ingénierie.</p>
+      <p>Et ce n'est pas une intuition, c'est un <code>count(distinct contact_id)</code> sur les activités entrantes de l'opportunité. Une colonne dans la revue de pipeline hebdomadaire aurait suffi.</p>
+      <p>La règle générale à retenir, bien au-delà de ce deal : <strong>un deal où toutes les relations passent par la même personne n'est pas un deal avancé, c'est un deal fragile</strong> — et la fragilité se compte.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler sur n'importe quelle instance CRM avant de toucher au forecast. Les sept premiers points sont des préalables : sans eux, les analyses des leçons 7 à 10 sont impossibles.</p>
+  <ul>
+    <li>Les activités portent un <strong><code>sens</code></strong> : entrante ou sortante. Sans ça, dix relances ressemblent à dix avancements.</li>
+    <li>La découverte est <strong>structurée</strong> : coût actuel chiffré, événement déclencheur en liste fermée, <code>date_contrainte</code>. Le texte libre vit à côté, jamais à la place.</li>
+    <li>Le décideur est une <strong>clé étrangère vers un contact</strong>, pas du texte libre. Aucun « le DRH », aucun « à confirmer ».</li>
+    <li>Le champion aussi — et il a un <strong><code>champion_teste_le</code></strong>. Un champion se teste, il ne se déclare pas.</li>
+    <li>Le test du champion en trois questions, dont la seule qui compte : <strong>a-t-il agi en votre absence ?</strong></li>
+    <li>Le cadre de qualification est <strong>proportionné au comité d'achat</strong>, pas au montant. Quatre champs bloquants maximum, typés pour résister au remplissage paresseux.</li>
+    <li>Chaque stage a un critère de sortie qui est un <strong>fait côté client</strong>, jamais une action du vendeur. Test : deux commerciaux classent le même deal au même stage.</li>
+    <li>Cinq ou six stages. Pas quatorze.</li>
+    <li>La <strong>probabilité est dérivée</strong> du stage et recalculée sur l'historique réel. Le champ n'est pas modifiable à la main.</li>
+    <li>Une table <strong><code>historique_stages</code></strong> existe — sinon la probabilité réelle est incalculable.</li>
+    <li><strong><code>nb_reports_date</code></strong> est incrémenté par déclencheur. C'est le meilleur prédicteur de perte, et il est gratuit.</li>
+    <li>Le forecast est calculé par <strong>trois méthodes</strong> et présenté en fourchette sous cinquante deals par trimestre.</li>
+    <li>Une requête hebdomadaire sort les <strong>deals fantômes</strong> : aucune activité entrante depuis 21 jours, toujours au forecast.</li>
+    <li>Les motifs de perte distinguent la <strong>perte réelle du no-decision</strong>, avec au moins trois valeurs <code>nd_*</code>. Rapport mensuel par famille.</li>
+    <li>Un no-decision pour budget ou priorité génère une <strong>tâche de reprise</strong> à la date où la contrainte disparaît.</li>
+    <li>Les remises portent un <strong>motif à valeurs fermées</strong>, y compris <code>aucune_contrepartie</code>. La perte de contribution est calculée, pas estimée.</li>
+    <li>Le cycle se mesure en <strong>médiane et p90</strong>, sur les gagnés <em>et</em> les perdus.</li>
+    <li>Chaque opportunité affiche le <strong>nombre d'interlocuteurs distincts ayant produit une activité entrante</strong>. À un, c'est un point de défaillance unique.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-07-vente-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

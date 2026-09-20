@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le funnel et le cycle de vie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#132639; --ink-2:#1C3450; --ink-3:#264565;
+  --paper:#F1F3F5; --card:#FFFFFF;
+  --accent:#E5446D; --second:#3FA7D6; --contour:#9AA8B8;
+  --alert:#C0392B; --text:#16202B; --muted:#5A6B7C;
+  --line:#DFE4E9;
+  --sans:'Public Sans',system-ui,sans-serif;
+  --disp:'Epilogue',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#D6DEE6;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(154,168,184,.24)}
+.brand .serie{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(154,168,184,.24)}
+.progress-bar{height:5px;background:rgba(154,168,184,.22);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#BFCBD6;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(154,168,184,.15);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:11px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:16px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#8D9CAB}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.06em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#C5D2DE;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:600}
+.concept .label{color:#2A87B0}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:13px;background:rgba(229,68,109,.16);color:#FF8FA9;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:13px;background:#EBEFF2;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12.6px;line-height:1.72;color:#C5D2DE;white-space:pre}
+
+/* ---------- CARTE ÉTAPE (signature de ce cours) ---------- */
+.etape{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--second)}
+.etape .eh{background:#EBEFF2;padding:12px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.etape .eh .nom{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink)}
+.etape .eh .prop{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.etape .row{display:flex;gap:16px;padding:11px 20px;border-top:1px solid var(--line);font-size:15.1px;align-items:baseline}
+.etape .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:118px;flex-shrink:0}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12.7px;line-height:1.65;background:#0D1D2B!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12.7px;line-height:1.65}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:600;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCF2F1;border-color:#F0DAD7}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#FDF0F3;border-color:#F7D8E0}
+.exercise .label{color:#B82D52}
+.key{border-left-color:var(--second);background:#ECF6FB;border-color:#D2E7F2}
+.key .label{color:#2A87B0}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+tbody tr:nth-child(even){background:#FAFBFC}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--second);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev .when{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#C5D2DE}
+.quiz .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:600}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(154,168,184,.25);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'▸ '}
+.quiz details[open] summary:before{content:'▾ '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B0BECB}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#C5D2DE}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#9DAFBF;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(154,168,184,.2);font-size:15.4px}
+.final li:before{content:'☐';position:absolute;left:0;top:11px;color:var(--accent);font-size:16px}
+.final li strong{color:#fff}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.24)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(19,38,57,.3)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10.6px}
+  .etape .row{flex-direction:column;gap:3px}
+  .etape .k{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 3/12</div>
+    <h1>Le funnel et le cycle de vie</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — La carte</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Une carte, pas une vérité</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>Les étapes, une par une</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>AARRR et les autres</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Qui décide des étapes</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Dans la machine</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Le lifecycle stage</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Event, état, action</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Lire un taux de conversion</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Deux définitions du MQL</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Funnel contre boucle</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Les quatre angles morts</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Kairo aligne les définitions</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Deux fois plus de MQL</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 3 sur 12</span><span>Suite des cours 1 &amp; 2</span></div>
+  <h2>Le funnel et le cycle de vie</h2>
+  <p>Lead, MQL, SQL, opportunité, client. Ces étapes ressemblent à des états de la nature ; ce sont des <strong>conventions que quelqu'un a choisies</strong>, avec une incitation derrière. Ce cours montre comment le funnel fonctionne, ce qu'il cache, et pourquoi la moitié des conflits entre marketing et vente se résolvent en écrivant une définition.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Une carte, pas une vérité</h3></div>
+
+  <p>Le funnel représente l'achat comme une suite d'étapes ordonnées, chacune plus étroite que la précédente. C'est une simplification utile. C'est aussi, littéralement, faux — et il vaut mieux savoir en quoi.</p>
+
+  <p>Elle est <strong>utile</strong> parce qu'elle permet trois choses qu'on ne peut pas faire autrement : localiser où l'on perd du monde, répartir les responsabilités entre équipes, et prévoir ce qui va se signer. Sans étapes, il n'existe aucun moyen de dire si le problème vient de l'acquisition ou de la conversion.</p>
+
+  <p>Elle est <strong>fausse</strong> parce que personne n'achète ainsi. Les gens reviennent en arrière, sautent des étapes, disparaissent six mois, reviennent parce que leur budget s'est débloqué, changent d'interlocuteur en cours de route. Un funnel dessine un couloir là où il y a un terrain vague.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le renversement qui rend le reste du cours lisible : <strong>le client n'a pas de funnel.</strong></p>
+      <p>Il a un problème, un budget, un calendrier, et trois autres priorités plus urgentes que la vôtre. Il ne se vit ni comme un lead, ni comme un MQL, ni comme une opportunité en étape 3.</p>
+      <p>Le funnel décrit <em>votre</em> travail, pas son parcours. C'est l'organisation de vos équipes projetée sur lui — un découpage de responsabilités, pas une psychologie de l'acheteur.</p>
+      <p>Ça n'invalide rien. Une carte fausse vaut infiniment mieux que pas de carte. Mais on ne navigue correctement qu'en sachant à quels endroits elle ment.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Conséquence directe, et elle surprend toujours : <strong>le funnel n'existe pas dans votre CRM.</strong></p>
+      <p>Cherchez-le, vous ne le trouverez pas. Ce qui existe :</p>
+      <ul>
+        <li>une colonne <code>lifecycle_stage</code> sur le <strong>contact</strong></li>
+        <li>une colonne <code>etape</code> sur l'<strong>opportunité</strong></li>
+        <li>une table d'<code>events</code> horodatés</li>
+      </ul>
+      <p>Le funnel est une <strong>vue construite par-dessus</strong>. C'est une requête, pas un objet. Et comme toute requête, elle encode des choix : quelle population, quelle fenêtre, quel ordre.</p>
+      <p>D'où le réflexe à prendre : devant un schéma de funnel en réunion, demander <em>quelle requête le produit</em>. La réponse révèle immédiatement si tout le monde parle de la même chose.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Prendre le funnel pour une description du client plutôt que pour une organisation du travail. On se met alors à optimiser des transitions qui n'existent que dans le CRM — par exemple améliorer le passage MQL → SQL, qui n'est pas un moment vécu par l'acheteur mais un <strong>transfert de dossier entre deux équipes</strong>. Ce n'est pas inutile, mais ça n'agit pas sur la décision d'achat : ça agit sur votre propre logistique.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez le dernier schéma de funnel présenté dans votre entreprise. Pour chaque étape, demandez-vous : est-ce un moment vécu par le client, ou un moment de votre processus interne ? Combien relèvent de la seconde catégorie ?</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>Les étapes, une par une</h3></div>
+
+  <p>Le découpage B2B le plus répandu comporte six étapes. Voici ce que chacune veut dire, qui la possède, et à quelle condition on en sort.</p>
+
+  <div class="schema">
+    <span class="t">Le funnel B2B standard</span>
+<pre>
+   ┌──────────────────────────────────────────────┐
+   │              VISITEUR                        │   anonyme
+   └──────────────────┬───────────────────────────┘
+      ┌───────────────▼──────────────────────┐
+      │            LEAD                      │  ← identifié
+      └───────────────┬──────────────────────┘     MARKETING
+         ┌────────────▼─────────────────┐
+         │          MQL                 │  ← transfert ►
+         └────────────┬─────────────────┘
+            ┌─────────▼──────────────┐
+            │        SQL             │  ← accepté      VENTE
+            └─────────┬──────────────┘
+               ┌──────▼───────────┐
+               │   OPPORTUNITÉ    │  ← montant + date
+               └──────┬───────────┘
+                  ┌───▼────────┐
+                  │   CLIENT   │                  SUCCÈS CLIENT
+                  └───┬────────┘
+                   ┌──▼──────────┐
+                   │  EXPANSION  │
+                   └─────────────┘
+
+   Note : les 3 premières portent sur un CONTACT,
+          les 3 dernières sur un COMPTE.
+</pre>
+  </div>
+
+  <div class="etape">
+    <div class="eh"><span class="nom">MQL — Marketing Qualified Lead</span><span class="prop">Possédé par : marketing</span></div>
+    <div class="row"><span class="k">Entrée</span><span>Le contact a franchi un seuil décidé par le marketing : score d'adéquation, comportement observable, ou les deux.</span></div>
+    <div class="row"><span class="k">Sortie</span><span>La vente l'accepte (→ SQL) ou le retourne avec un motif.</span></div>
+    <div class="row"><span class="k">Ce que c'est</span><span><strong>Un transfert de responsabilité</strong>, pas un degré de chaleur. Le marketing dit : « je te le passe ».</span></div>
+  </div>
+
+  <div class="etape">
+    <div class="eh"><span class="nom">SQL — Sales Qualified Lead</span><span class="prop">Possédé par : vente</span></div>
+    <div class="row"><span class="k">Entrée</span><span>Un commercial a regardé le dossier et l'accepte comme travaillable.</span></div>
+    <div class="row"><span class="k">Sortie</span><span>Création d'une opportunité, ou disqualification motivée.</span></div>
+    <div class="row"><span class="k">Ce que c'est</span><span>La vente répond : « je le prends ». C'est une <strong>acceptation</strong>, et c'est pour ça qu'elle doit pouvoir être refusée.</span></div>
+  </div>
+
+  <p>Ces deux étapes concentrent l'essentiel des conflits entre équipes, pour une raison simple : ce sont les <strong>seules où l'objet change de propriétaire</strong>. Partout ailleurs, une équipe fait avancer son propre travail. Ici, elle le transmet — et une transmission sans accusé de réception se transforme toujours en dispute.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le MQL n'est pas « un lead un peu plus chaud ». C'est <strong>une affirmation adressée à quelqu'un</strong> : je considère que celui-ci mérite ton temps.</p>
+      <p>Formulé ainsi, il devient évident qu'il faut une réponse. Un transfert dont on n'accuse jamais réception n'est pas un processus, c'est un dépôt. Et l'on retrouve alors la situation classique : une équipe qui « envoie 400 leads par mois » et une autre qui n'en a jamais vu arriver un seul de valable.</p>
+      <p>Toute la leçon 8 découle de cette seule observation.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le détail qui fausse la moitié des calculs de conversion : <strong>le funnel change d'objet en cours de route.</strong></p>
+      <p>Lead, MQL et SQL portent sur un <code>contact</code>. Opportunité, client et expansion portent sur un <code>compte</code>.</p>
+      <p>Si trois personnes d'une même entreprise créent chacune un essai, vous avez <strong>3 MQL pour 1 opportunité</strong>. Le taux de conversion MQL → opportunité affiche 33 %, et il n'y a strictement aucun problème : c'est un artefact de changement de grain.</p>
+<pre><code class="language-sql">-- Faux : on divise des contacts par des comptes
+SELECT count(DISTINCT o.id)::float / count(DISTINCT c.id)
+FROM contacts c LEFT JOIN opportunites o ON o.compte_id = c.compte_id
+WHERE c.lifecycle_stage = 'mql';
+
+-- Juste : on ramène tout au compte
+SELECT count(DISTINCT o.compte_id)::float
+       / count(DISTINCT c.compte_id)
+FROM contacts c LEFT JOIN opportunites o ON o.compte_id = c.compte_id
+WHERE c.lifecycle_stage = 'mql';</code></pre>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Calculer un taux de conversion à travers le changement de grain sans le savoir. Le symptôme est reconnaissable : un taux MQL → opportunité anormalement bas et stable, que personne n'arrive à améliorer malgré des mois d'efforts. Vérifiez d'abord le <strong>nombre moyen de contacts par compte</strong> — si vous en avez 3, votre plafond théorique est de 33 %.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Combien de contacts par compte votre base compte-t-elle en moyenne ? Recalculez votre taux MQL → opportunité en dédoublonnant par compte. De combien bouge-t-il ?</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>AARRR et les autres</h3></div>
+
+  <p>Le funnel marketing-vente n'est pas le seul découpage en circulation. Trois autres reviennent régulièrement, et chacun porte le biais du métier qui l'a inventé.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:18%">Modèle</th><th style="width:34%">Les étapes</th><th style="width:20%">Inventé par</th><th>Son biais</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Funnel classique</strong></td><td>Lead → MQL → SQL → Opportunité → Client</td><td>Le marketing et la vente B2B</td><td>S'arrête à la signature. Aveugle à tout ce qui se passe après.</td></tr>
+      <tr><td><strong>AARRR</strong><br><em>« pirate metrics »</em></td><td>Acquisition → Activation → Rétention → Revenu → Recommandation</td><td>Le monde produit, pour le PLG</td><td>Suppose que l'usage précède l'achat. Sans objet sur une vente terrain.</td></tr>
+      <tr><td><strong>Le sablier</strong></td><td>Le funnel classique, prolongé par adoption → fidélisation → expansion</td><td>Le succès client</td><td>Rééquilibre vers l'après-vente, mais garde la linéarité.</td></tr>
+      <tr><td><strong>Le nœud papillon</strong><br><em>« bowtie »</em></td><td>Acquisition et expansion symétriques autour de la signature</td><td>Le RevOps</td><td>Le plus complet, le plus lourd à instrumenter.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Ces modèles ne sont pas en concurrence : ils répondent à des questions différentes, pour des métiers différents.</p>
+      <p>Le funnel classique organise le travail entre marketing et vente. AARRR organise le travail entre produit et croissance. Le nœud papillon organise le pilotage global.</p>
+      <p>La bonne question n'est donc pas « lequel est le bon », mais <strong>« quelle est la décision que je veux éclairer »</strong>. Choisir un modèle parce qu'il est à la mode plutôt que parce qu'il correspond à sa motion produit invariablement des indicateurs que personne ne regarde.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Bonne nouvelle : ils se calculent tous <strong>sur le même journal d'events</strong>. Ce sont des vues différentes du même flux.</p>
+<pre><code class="language-sql">-- Un seul journal…
+CREATE TABLE events (
+  id          bigserial PRIMARY KEY,
+  compte_id   bigint,
+  contact_id  bigint,
+  type        text NOT NULL,   -- 'demo_demandee', 'essai_debute'…
+  survenu_le  timestamptz NOT NULL,
+  payload     jsonb
+);
+
+-- …et autant de vues qu'on veut
+CREATE VIEW funnel_classique AS ...
+CREATE VIEW aarrr           AS ...</code></pre>
+      <p>Ce qui coûte cher, c'est de maintenir <strong>trois systèmes de champs</strong> qui se contredisent. Ce qui ne coûte presque rien, c'est de dériver trois vues d'une source unique.</p>
+      <p>Le principe — <em>un journal, plusieurs vues</em> — est l'une des idées les plus rentables du métier. On la retrouve au cours 11.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Importer un modèle qui ne correspond pas à sa motion. Appliquer AARRR à une vente terrain avec un cycle de neuf mois n'a pas de sens : l'activation produit survient <em>après</em> la signature, donc l'ordre des étapes est inversé par rapport à la réalité. On se retrouve à piloter une croissance produit dans une entreprise dont la croissance se joue en rendez-vous. Le choix du modèle découle de la motion (cours 1, leçon 5), pas de la lecture du moment.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Quel modèle votre entreprise utilise-t-elle officiellement ? Et lequel décrit réellement la façon dont vos clients arrivent ? Si les deux diffèrent, lequel sert à fixer les objectifs ?</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Qui décide des étapes</h3></div>
+
+  <p>C'est ici que le fil rouge de la série se montre à découvert. Les étapes ne sont pas des états de la nature : quelqu'un a tracé les lignes. La question utile est <strong>qui</strong>, et avec quelle incitation.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:24%">Qui</th><th style="width:34%">Ce sur quoi il est jugé</th><th>L'inclinaison naturelle</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Le marketing</strong></td><td>Le nombre de leads qualifiés produits</td><td>Baisser le seuil — plus de MQL, objectif atteint</td></tr>
+      <tr><td><strong>La vente</strong></td><td>Le chiffre signé, et souvent le taux de transformation</td><td>Monter le seuil — moins de dossiers à traiter, meilleur taux affiché</td></tr>
+      <tr><td><strong>La direction</strong></td><td>La fiabilité de la prévision</td><td>Des étapes objectives et stables, quitte à ce qu'elles arrangent personne</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Ce conflit est <strong>structurel et non personnel</strong>. Il ne se règle pas en demandant aux gens d'être raisonnables, parce que chacun optimise honnêtement ce qu'on lui a demandé d'optimiser.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui désamorce presque tout : <strong>une étape se définit par un fait observable, jamais par un jugement.</strong></p>
+      <p>« Le lead est intéressé » est un jugement. « Le lead a demandé une démonstration » est un fait. La différence n'est pas de la pédanterie : une étape définie par un jugement <em>dérive toujours</em>, parce que le jugement s'ajuste insensiblement à l'incitation de celui qui le porte. Personne ne triche ; la définition glisse, voilà tout.</p>
+      <p>Une étape définie par un fait, elle, ne peut glisser que si quelqu'un change explicitement la règle — ce qui laisse une trace, et rend le débat possible.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le test tient en une question : <strong>peut-on écrire le critère d'entrée dans une clause <code>WHERE</code> ?</strong></p>
+      <p>Si oui, l'étape est solide. Si non, elle dérivera.</p>
+<pre><code class="language-sql">-- ✗ Indéfinissable : « le lead est engagé »
+-- ✓ Définissable :
+WHERE c.score_fit &gt;= 60
+  AND EXISTS (
+    SELECT 1 FROM events e
+    WHERE e.contact_id = c.id
+      AND e.type IN ('demo_demandee','essai_3_plannings',
+                     'page_tarifs_2x_7j')
+      AND e.survenu_le &gt; current_date - 30
+  );</code></pre>
+      <p>Quelques traductions utiles :</p>
+      <ul>
+        <li>« il est mûr » → <strong>a consulté la page tarifs deux fois en sept jours</strong></li>
+        <li>« il a du budget » → <strong>a renseigné un budget dans le formulaire</strong></li>
+        <li>« c'est le bon interlocuteur » → <strong>sa fonction figure dans la liste des personas</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Une définition qui n'est écrite nulle part n'existe pas : elle est réinventée par chacun, chaque semaine, dans le sens qui l'arrange. C'est la cause de l'immense majorité des désaccords marketing-vente — et c'est exactement l'histoire de la leçon 11.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>La définition orale, transmise en réunion et jamais consignée. Elle survit environ six semaines, puis chaque équipe en garde une version légèrement différente. Six mois plus tard, les deux versions ont divergé assez pour que les chiffres ne se recoupent plus, et personne ne sait dire quand ça a commencé.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une entreprise définit le SQL comme « un lead que le commercial juge digne d'être travaillé ». Le taux d'acceptation des MQL est de 94 %. Pourquoi ce chiffre est-il inquiétant plutôt que rassurant ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Parce qu'un taux d'acceptation de 94 % signifie que l'étape <strong>ne filtre rien</strong>. Si presque tout passe, le SQL n'est pas une qualification : c'est une formalité administrative qu'on accomplit avant de travailler le dossier.</p>
+    <p>Deux causes possibles, et il faut les distinguer. Soit le marketing envoie effectivement d'excellents dossiers — auquel cas c'est une très bonne nouvelle, et elle doit se voir plus loin dans le funnel, sur le taux de transformation en opportunité. Soit, plus probablement, <strong>les commerciaux acceptent tout par défaut</strong> parce que refuser demande un effort, un motif, et parfois une conversation désagréable.</p>
+    <p>Le test qui tranche : regarder ce que deviennent les SQL. Si 94 % sont acceptés et que 15 % deviennent des opportunités, l'acceptation ne veut rien dire — le filtre réel se produit plus tard, en silence, et l'étape officielle ne mesure rien.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Le lifecycle stage</h3></div>
+
+  <p>Dans tous les CRM du marché, le funnel se matérialise par un champ unique posé sur le contact : <code>lifecycle_stage</code>, ou son équivalent local. Ce champ a trois propriétés problématiques qu'il vaut mieux connaître avant de construire quoi que ce soit dessus.</p>
+
+  <h4>1. Il écrase l'histoire</h4>
+
+  <p>C'est une colonne, donc une seule valeur. Savoir qu'un contact est « client » aujourd'hui ne dit rien de la date à laquelle il est devenu MQL, ni du temps qu'il a passé à chaque étape. Or c'est précisément l'information la plus utile du funnel.</p>
+
+  <h4>2. Il peut reculer — ou pas</h4>
+
+  <p>Un client qui résilie redevient-il un lead ? Selon la configuration, le CRM l'autorise ou l'interdit. Les deux choix se défendent ; ce qui compte, c'est que la décision soit prise consciemment, car elle détermine si vos historiques sont interprétables.</p>
+
+  <h4>3. Plusieurs automatismes l'écrivent</h4>
+
+  <p>Un workflow marketing, une règle commerciale, un import ponctuel, une synchronisation avec un outil tiers. Quatre sources d'écriture sur le même champ, sans ordre garanti. C'est la recette classique du contact qui oscille entre deux états toutes les heures.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La parade est simple et peu coûteuse : <strong>séparer l'état courant de l'historique des transitions.</strong></p>
+      <p>Le champ reste — il est pratique, tout le monde le lit, les outils s'en servent. Mais chaque changement écrit aussi une ligne dans une table à part : d'où l'on vient, où l'on va, quand, et déclenché par quoi.</p>
+      <p>Ce n'est pas un raffinement de perfectionniste. C'est ce qui rend calculables toutes les questions intéressantes : combien de temps met un MQL à devenir SQL, quel automatisme fait avancer quoi, et pourquoi ce contact-là a sauté deux étapes en une nuit.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+<pre><code class="language-sql">CREATE TABLE transitions (
+  id         bigserial PRIMARY KEY,
+  contact_id bigint      NOT NULL,
+  de         text,
+  vers       text        NOT NULL,
+  survenu_le timestamptz NOT NULL DEFAULT now(),
+  declenche_par text     NOT NULL   -- 'workflow_mql_v4', 'tom'…
+);
+
+-- La question la plus utile du funnel, enfin calculable :
+SELECT date_trunc('month', t1.survenu_le) AS cohorte,
+       percentile_cont(0.5) WITHIN GROUP (
+         ORDER BY t2.survenu_le - t1.survenu_le) AS mql_vers_sql
+FROM transitions t1
+JOIN transitions t2
+  ON t2.contact_id = t1.contact_id
+ AND t2.vers = 'sql' AND t2.survenu_le &gt; t1.survenu_le
+WHERE t1.vers = 'mql'
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p>Notez <code>declenche_par</code>. C'est la colonne qui permet, le jour où les chiffres deviennent bizarres, de savoir <strong>quel automatisme est responsable</strong> — au lieu de passer trois jours à le deviner. Elle coûte un mot et elle sauve des semaines.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Le champ écrasé sans trace. Sans historique, la question « combien de temps met un MQL à devenir SQL ? » est tout simplement <strong>incalculable</strong> — et c'est la question dont dépend le dimensionnement de l'équipe commerciale. Beaucoup d'entreprises vivent des années avec un funnel dont elles ne peuvent mesurer aucune vitesse, sans s'apercevoir que c'est un choix d'architecture fait par défaut, un jour, par quelqu'un qui ne se posait pas la question.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Votre CRM conserve-t-il l'historique des changements de <code>lifecycle_stage</code> ? Sur quelle profondeur ? Beaucoup d'outils le gardent 90 jours par défaut, ce qui est inférieur à la plupart des cycles de vente.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Event, état, action</h3></div>
+
+  <p>Trois notions qu'on confond en permanence, et dont la confusion produit des systèmes impossibles à déboguer.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:16%">Notion</th><th style="width:30%">Nature</th><th>Exemple</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L'event</strong></td><td>Un fait daté, immuable. Il s'est produit, il ne se produira pas différemment.</td><td><em>« a demandé une démo le 12 mars à 14 h 03 »</em></td></tr>
+      <tr><td><strong>L'état</strong></td><td>Une conclusion <em>dérivée</em> des events selon une règle.</td><td><em>« est SQL »</em></td></tr>
+      <tr><td><strong>L'action</strong></td><td>Ce qu'on déclenche quand l'état change.</td><td><em>« assigner à Tom, envoyer une notification »</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="schema">
+    <span class="t">La bonne architecture, et la mauvaise</span>
+<pre>
+  ✓ CE QU'IL FAUT FAIRE
+
+     events  ──────►  règle  ──────►  état  ──────►  action
+    (immuables)    (versionnée)    (dérivé)      (déclenchée)
+        │                                │
+        └── on garde tout ───────────────┘
+            on peut recalculer, auditer, changer la règle
+
+
+  ✗ CE QU'ON FAIT SOUVENT
+
+     workflow A ──┐
+     workflow B ──┼──►  ÉTAT  ──►  action
+     import   C ──┘   (écrit en dur)
+
+     Aucune trace du pourquoi. La règle est perdue
+     au moment même où elle est appliquée.
+</pre>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Si l'état est <strong>dérivé</strong> des events, trois choses deviennent possibles, et elles changent tout :</p>
+      <ul>
+        <li><strong>Recalculer</strong> — on change la règle, on rejoue l'historique, on voit ce que ça aurait donné</li>
+        <li><strong>Auditer</strong> — on peut répondre à « pourquoi ce contact est-il passé SQL ? » six mois après</li>
+        <li><strong>Changer sans perdre</strong> — la nouvelle règle n'efface pas ce que l'ancienne avait produit</li>
+      </ul>
+      <p>Si l'état est <strong>écrit directement</strong>, aucune des trois n'est possible. La règle existait dans la tête de celui qui a configuré le workflow, elle a été appliquée, et elle a disparu.</p>
+      <p>C'est le même principe que le versionnage du score au cours 2 — appliqué cette fois au funnel.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le passage à l'état dérivé tient en une vue :</p>
+<pre><code class="language-sql">CREATE VIEW etat_contact AS
+SELECT c.id,
+       CASE
+         WHEN EXISTS (SELECT 1 FROM opportunites o
+                      WHERE o.contact_id = c.id)
+              THEN 'opportunite'
+         WHEN EXISTS (SELECT 1 FROM events e
+                      WHERE e.contact_id = c.id
+                        AND e.type = 'accepte_par_vente')
+              THEN 'sql'
+         WHEN c.score_fit &gt;= 60 AND EXISTS (
+                SELECT 1 FROM events e
+                WHERE e.contact_id = c.id
+                  AND e.type IN ('demo_demandee','essai_3_plannings')
+                  AND e.survenu_le &gt; now() - interval '30 days')
+              THEN 'mql'
+         ELSE 'lead'
+       END AS etat
+FROM contacts c;</code></pre>
+      <p>La règle est désormais <strong>lisible, versionnable, testable</strong>. Elle vit dans un fichier qu'on peut relire, pas dans l'interface d'un outil que trois personnes ont modifiée.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Écrire l'état sans conserver l'event qui l'a produit. On perd définitivement la capacité de répondre à « pourquoi ? ». Et cette question arrive toujours — au pire moment, généralement quand un commercial affirme qu'on lui a envoyé un dossier absurde et qu'il faut trancher en réunion sans pouvoir vérifier.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez un contact au hasard qui est passé MQL le mois dernier. Pouvez-vous reconstituer <em>pourquoi</em> ? Combien de temps ça vous prend ? La réponse à cette seule question mesure la qualité de votre instrumentation.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Lire un taux de conversion</h3></div>
+
+  <p>Un taux de conversion est une fraction. Les deux termes sont piégés, et de trois façons différentes.</p>
+
+  <h4>Le dénominateur : cohorte ou période ?</h4>
+
+  <p>Comparer les MQL de mars aux leads de mars paraît naturel. C'est faux dès que le cycle dépasse le mois, parce qu'on divise les <em>sorties</em> d'une population par les <em>entrées</em> d'une autre : les MQL de mars viennent en partie des leads de janvier.</p>
+
+  <p>La bonne méthode raisonne par <strong>cohorte</strong> : parmi les leads entrés en janvier, quelle part était MQL dans les soixante jours ?</p>
+
+  <h4>Le décalage : le chiffre n'est pas encore mûr</h4>
+
+  <p>Un lead de janvier peut devenir SQL en mars. Le taux de janvier n'est donc pas définitif avant mars. Publier le taux du mois en cours, c'est publier un chiffre dont on sait qu'il va monter.</p>
+
+  <h4>La censure : les récents n'ont pas eu le temps</h4>
+
+  <p>Inclure les leads des deux dernières semaines dans un calcul de conversion à soixante jours fait baisser le taux mécaniquement. Ce n'est pas une dégradation, c'est un artefact — mais il provoque des réunions.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui résout les trois d'un coup : <strong>cohorte plus fenêtre fixe.</strong></p>
+      <p>On ne dit jamais « notre taux de conversion lead → MQL est de 18 % ». On dit : <em>« parmi les leads entrés en janvier, 18 % étaient MQL dans les 60 jours »</em>.</p>
+      <p>C'est plus long à énoncer et infiniment plus solide. Surtout, ça rend les mois <strong>comparables</strong> — ce qui est tout l'intérêt de mesurer. Un taux qui n'est pas comparable d'un mois à l'autre ne sert à rien, même s'il est juste.</p>
+      <p>Et la fenêtre se choisit sur la donnée : prenez la durée à laquelle 80 % des conversions ont eu lieu. Au-delà, vous attendez une traîne qui ne change plus rien.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+<pre><code class="language-sql">WITH cohortes AS (
+  SELECT c.id,
+         date_trunc('month', c.creee_le) AS cohorte,
+         c.creee_le,
+         (SELECT min(t.survenu_le) FROM transitions t
+          WHERE t.contact_id = c.id AND t.vers = 'mql') AS mql_le
+  FROM contacts c
+)
+SELECT cohorte,
+       count(*)                                    AS leads,
+       count(*) FILTER (
+         WHERE mql_le &lt;= creee_le + interval '60 days') AS mql_60j,
+       round(100.0 * count(*) FILTER (
+         WHERE mql_le &lt;= creee_le + interval '60 days')
+         / count(*), 1)                            AS taux
+FROM cohortes
+WHERE cohorte &lt;= date_trunc('month', current_date - 60)  -- ← mûres
+GROUP BY cohorte ORDER BY cohorte;</code></pre>
+      <p>La dernière ligne est la plus importante du bloc : elle <strong>exclut les cohortes qui n'ont pas fini de mûrir</strong>. Sans elle, le dernier mois affiché sera toujours le plus mauvais, et quelqu'un en tirera toujours une conclusion.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Comparer deux mois dont l'un n'a pas fini de mûrir — c'est-à-dire, dans la pratique, comparer le mois en cours au précédent. Le mois en cours paraît systématiquement en baisse, chaque mois, indéfiniment. Des équipes entières passent des années à commenter cette illusion en réunion hebdomadaire.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Sur votre donnée : au bout de combien de jours 80 % des conversions lead → MQL ont-elles eu lieu ? C'est votre fenêtre. Est-elle plus longue que la période sur laquelle vous publiez vos chiffres ?</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Deux définitions du MQL</h3></div>
+
+  <p>Le conflit le plus répandu du B2B, et le plus mal diagnostiqué. Le marketing annonce 400 MQL par mois. La vente affirme qu'il y en a quarante de valables. Les deux camps ont raison, et c'est pour ça que le débat ne finit jamais.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Ils ne mesurent pas la même chose.</p>
+      <p>Le marketing mesure l'<strong>intérêt</strong> : un comportement observable, du côté du contact. Ouvrir, cliquer, télécharger, essayer.</p>
+      <p>La vente mesure la <strong>capacité à acheter</strong> : budget, autorité, besoin réel, calendrier. Rien de tout cela n'est observable depuis un outil marketing.</p>
+      <p>Un contact peut être passionnément intéressé et parfaitement incapable d'acheter — c'est même le profil le plus courant chez ceux qui répondent le plus vite.</p>
+      <p>Vous reconnaissez la structure : c'est <strong>exactement la séparation adéquation / engagement du cours 2</strong>, à un autre endroit du funnel. On a fusionné deux dimensions indépendantes dans un seuil unique, et l'on s'étonne que le résultat ne satisfasse personne.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Ce qui débloque la situation n'est pas une meilleure définition : c'est une <strong>boucle de rétroaction</strong>. Le rejet doit produire de l'information.</p>
+<pre><code class="language-sql">CREATE TABLE rejets_mql (
+  contact_id bigint      NOT NULL,
+  rejete_le  timestamptz NOT NULL DEFAULT now(),
+  par        text        NOT NULL,
+  motif      text        NOT NULL
+    CHECK (motif IN ('hors_cible','mauvais_interlocuteur',
+                     'pas_de_budget','timing','injoignable')),
+  note       text
+);
+
+-- La revue mensuelle qui fait vivre la définition
+SELECT motif, count(*) AS n,
+       round(100.0*count(*)/sum(count(*)) OVER (), 1) AS pct
+FROM rejets_mql
+WHERE rejete_le &gt; current_date - 30
+GROUP BY motif ORDER BY n DESC;</code></pre>
+      <p>Le <code>CHECK</code> est essentiel : des motifs à <strong>valeurs fermées</strong>. Un champ de texte libre produit deux cents formulations différentes et zéro statistique exploitable.</p>
+    </div>
+  </div>
+
+  <h4>La résolution en trois points</h4>
+
+  <ol>
+    <li><strong>Le MQL se définit par un fait, pas par un score seul</strong> (leçon 4). Le score dit <em>qui</em>, l'event dit <em>quand</em>. Il faut les deux.</li>
+    <li><strong>La vente s'engage sur un délai et doit retourner ce qu'elle refuse, avec un motif fermé.</strong> Un transfert sans accusé de réception n'est pas un processus.</li>
+    <li><strong>Les motifs sont revus tous les mois et servent à ajuster la définition.</strong> C'est l'étape que presque personne ne fait, et c'est la seule qui transforme une définition en processus vivant.</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="label">À retenir</span>
+    <p>Sans le point 3, on ne fait que durcir un seuil. Avec lui, la définition <strong>s'affine</strong> — et affiner peut très bien augmenter le volume, en révélant qu'on excluait la mauvaise chose. C'est exactement ce qui arrive à Kairo dans la leçon 11.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Le rejet silencieux. Un MQL qu'on ignore sans motif ne produit <strong>aucune information</strong> : on ne sait pas s'il était mauvais ou si personne n'a eu le temps. La définition ne peut alors jamais s'améliorer, et le désaccord devient permanent parce qu'il n'est adossé à aucune donnée. Le pire n'est pas le rejet : c'est le silence.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>La revue mensuelle montre que 38 % des rejets ont pour motif « mauvais interlocuteur » et seulement 9 % « hors cible ». Que faut-il en conclure, et que faut-il changer ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Que le ciblage des <strong>comptes</strong> est bon — seulement 9 % d'erreurs de cible — mais que le ciblage des <strong>contacts</strong> ne l'est pas. On atteint les bonnes entreprises et l'on y parle aux mauvaises personnes.</p>
+    <p>C'est la distinction ICP / persona du cours 2, leçon 2, qui remonte à la surface. Le score d'adéquation qualifie le compte ; il ne dit rien de la fonction de celui qui a rempli le formulaire.</p>
+    <p>Le correctif n'est donc pas de durcir le score d'adéquation — ce serait écarter de bons comptes pour un problème qui n'est pas le leur. C'est d'<strong>ajouter un critère de persona à la définition du MQL</strong> : le contact doit occuper une fonction figurant dans la liste des personas cibles.</p>
+    <p>Sans les motifs fermés, ce diagnostic est impossible à faire. On aurait simplement conclu que « les leads sont mauvais » et monté le seuil, en écartant des comptes parfaitement bons.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Funnel contre boucle</h3></div>
+
+  <p>Le funnel a une fin : le client sort par le bas. En logiciel, c'est exactement l'inverse — la sortie par le bas est le début de quelque chose.</p>
+
+  <p>Un client satisfait produit de nouveaux leads. Par recommandation directe, par bouche-à-oreille dans un secteur, et par <strong>essaimage</strong> : un utilisateur change d'entreprise et réinstalle l'outil qu'il connaît. Kairo en est l'illustration — neuf de ses onze premiers clients avaient vu le produit ailleurs avant de demander une démonstration (cours 1, leçon 11).</p>
+
+  <div class="schema">
+    <span class="t">Les deux géométries de la croissance</span>
+<pre>
+   FUNNEL — croissance proportionnelle
+
+     budget ──► entrées ──► clients
+                                    la sortie ne revient pas
+     ×2 de budget  =  ×2 de clients
+
+
+   BOUCLE — croissance composée
+
+     budget ──► entrées ──► clients ──┐
+                   ▲                  │
+                   └──────────────────┘
+                   chaque client augmente le débit d'entrée
+
+     ×2 de budget  =  plus que ×2, avec du retard
+</pre>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La différence n'est pas cosmétique : elle change la nature du calcul.</p>
+      <p>Dans un funnel, la croissance est <strong>proportionnelle</strong> à ce qu'on injecte en haut. Doubler le budget double les clients, à taux constants.</p>
+      <p>Dans une boucle, elle est <strong>composée</strong>. Chaque client augmente le débit d'entrée, donc l'effet d'un euro dépensé aujourd'hui continue de produire dans dix-huit mois.</p>
+      <p>Un avertissement, parce que le sujet attire les récits exagérés : <strong>presque aucune boucle n'est auto-suffisante.</strong> La bonne lecture n'est pas « la boucle remplace l'acquisition », c'est « la boucle réduit le coût d'acquisition ». Les entreprises qui croissent uniquement par leur boucle sont des exceptions célèbres, et c'est bien pour ça qu'elles sont célèbres.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La boucle se mesure par un <strong>coefficient d'essaimage</strong> : combien de nouveaux comptes chaque client existant génère-t-il ?</p>
+      <p>Pour le calculer, il faut tracer l'origine — un champ <code>compte_origine</code> rempli au parrainage, ou déduit quand un utilisateur connu réapparaît sous un autre domaine :</p>
+<pre><code class="language-sql">SELECT date_trunc('quarter', c.signe_le) AS cohorte,
+       count(*)                          AS clients,
+       count(f.id)                       AS comptes_generes,
+       round(count(f.id)::numeric / count(*), 2) AS coefficient
+FROM comptes c
+LEFT JOIN comptes f ON f.compte_origine = c.id
+WHERE c.statut = 'client'
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p>Un coefficient de 0,3 signifie que dix clients en amènent trois. Ce n'est pas anecdotique : c'est <strong>30 % de votre acquisition qui ne coûte rien</strong>, et qui disparaîtra le jour où la qualité du produit baissera — sans qu'aucun tableau de bord d'acquisition ne le montre.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Mesurer la recommandation par un indice de satisfaction déclarée. Demander « recommanderiez-vous ce produit ? » mesure une <strong>intention</strong>. Le coefficient d'essaimage mesure un <strong>fait</strong>. Les deux sont faiblement corrélés, et seul le second se traduit en clients. Un score de satisfaction excellent avec un essaimage nul décrit des gens contents qui n'en parlent à personne — situation très fréquente, et très différente de ce que le score laisse croire.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Votre entreprise sait-elle dire combien de ses clients sont arrivés grâce à un client existant ? Si le champ n'existe pas, comment pourriez-vous l'approcher avec la donnée dont vous disposez déjà ?</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Les quatre angles morts</h3></div>
+
+  <p>Ce que le funnel ne montre pas, rangé du plus connu au plus important.</p>
+
+  <h4>1. Les retours en arrière</h4>
+
+  <p>Un compte perdu en janvier qui revient en septembre est compté comme un nouveau lead. On perd l'information la plus précieuse du dossier — <em>il nous connaît déjà, et il sait pourquoi il avait dit non</em> — et l'on gonfle au passage les volumes d'acquisition avec des gens qu'on a déjà payés pour attirer.</p>
+
+  <h4>2. Le temps</h4>
+
+  <p>Deux funnels aux taux identiques mais aux durées doubles ne valent pas la même chose (cours 1, leçon 8). Un funnel sans axe temporel est une photographie qui prétend être un film : il montre des proportions et cache la vitesse, qui est pourtant la moitié de la sales velocity.</p>
+
+  <h4>3. Le changement de grain</h4>
+
+  <p>Contacts en haut, comptes en bas (leçon 2). Tout taux qui traverse cette frontière est faussé tant qu'on n'a pas ramené les deux côtés à la même unité.</p>
+
+  <h4>4. Ceux qui ne sont jamais entrés</h4>
+
+  <p>C'est l'angle mort le plus important, et celui dont on ne parle presque jamais. Le funnel ne mesure que les gens qui y sont entrés. Il est <strong>structurellement aveugle à la demande qu'on n'a pas captée</strong> : le marché qui ne sait pas que vous existez, ceux qui ont cherché une solution avec d'autres mots que les vôtres, ceux qui ont renoncé avant de vous trouver.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Optimiser un funnel, c'est améliorer le <strong>rendement de ce qui entre</strong>. Ça ne dit rien sur la taille de ce qui pourrait entrer.</p>
+      <p>Une équipe peut passer un an à gagner trois points de conversion à chaque étape — travail réel, gains réels — pendant que le vrai problème est que le volume d'entrée est dix fois trop faible pour l'ambition affichée. Le funnel, par construction, ne peut pas signaler ce problème : tous ses indicateurs seront en progrès.</p>
+      <p>C'est pour ça que la <strong>sales velocity</strong> du cours 1 reste l'arbitre : elle place le volume d'opportunités, le taux de transformation, le panier et la durée sur le même plan, et elle force à dire lequel des quatre on cherche à bouger.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Les revenants se détectent en matchant sur le <strong>domaine</strong>, pas sur l'adresse e-mail — la personne a souvent changé :</p>
+<pre><code class="language-sql">SELECT n.id, n.nom, n.creee_le AS revenu_le,
+       a.perdue_le, a.motif_perte,
+       (n.creee_le::date - a.perdue_le::date) AS jours_ecoules
+FROM comptes n
+JOIN LATERAL (
+  SELECT o.perdue_le, o.motif_perte
+  FROM opportunites o
+  JOIN comptes v ON v.id = o.compte_id
+  WHERE v.domaine = n.domaine
+    AND o.statut = 'perdue'
+  ORDER BY o.perdue_le DESC LIMIT 1
+) a ON true
+WHERE n.creee_le &gt; current_date - 90;</code></pre>
+      <p>La colonne <code>motif_perte</code> transforme un lead ordinaire en dossier armé : <em>« vous nous aviez dit non en janvier parce qu'il n'y avait pas de budget ; où en êtes-vous ? »</em> Cette phrase-là ne s'improvise pas, elle se calcule.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Passer un an à optimiser des taux de conversion quand le problème est le volume d'entrée — ou l'inverse, verser du budget d'acquisition dans un funnel qui laisse fuir 90 % de ce qu'on y met. Les deux erreurs sont symétriques et aussi coûteuses l'une que l'autre. <strong>Le funnel seul ne permet jamais de savoir laquelle on est en train de commettre</strong>, puisqu'il ne montre qu'un des deux côtés.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Combien de comptes entrés ce trimestre avaient déjà une histoire avec vous ? Si vous ne savez pas, la requête ci-dessus vous donnera probablement un chiffre plus élevé que prévu — et une liste d'appels à passer dès demain.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Kairo aligne les définitions</h3></div>
+
+  <div class="callout key">
+    <span class="label">Où en est Kairo</span>
+    <p>Fin du cours 2 : l'ICP s'est resserré aux PME de 20 à 200 personnes, multi-sites, avec un outil de paie identifié. Score d'adéquation, seuil d'appel à 60. Win rate à <strong>47 %</strong>, churn douze mois à <strong>18 %</strong>. Environ <strong>390 clients</strong>. Nadia (CEO), Tom (vente), Inès (growth), Rayan (growth engineer).</p>
+  </div>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Mois 0 — la réunion qui tourne en rond</span>
+      <h5>340 contre 60</h5>
+      <p>Inès annonce <strong>340 MQL par mois</strong>. Tom répond qu'il y en a « une soixantaine de sérieux ». La même conversation se répète chaque jeudi depuis quatre mois, avec les mêmes arguments et une irritation croissante des deux côtés.</p>
+      <p>Nadia arbitre en demandant à Inès d'être « plus sélective » et à Tom d'être « plus ouvert ». Rien ne change, évidemment : aucune des deux instructions n'est exécutable.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 1 — le diagnostic</span>
+      <h5>Il n'y a pas de désaccord, il y a deux définitions</h5>
+      <p>Rayan demande à chacun d'écrire sa définition du MQL. Inès écrit : <em>score d'adéquation supérieur ou égal à 60</em>. Tom écrit : <em>quelqu'un qui peut acheter maintenant</em>.</p>
+      <p>Aucune des deux n'était consignée où que ce soit. Elles ne sont pas contradictoires — elles portent sur deux dimensions différentes, l'adéquation et la capacité à acheter. C'est la leçon 8 en situation.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 1 — la découverte gênante</span>
+      <h5>61 % des MQL n'ont jamais été contactés</h5>
+      <p>En regardant les transitions, Rayan trouve pire que le désaccord : sur les 340 MQL mensuels, <strong>61 % n'ont jamais reçu le moindre appel ni le moindre message</strong>. Pas rejetés — ignorés.</p>
+      <p>Autrement dit, personne ne sait s'ils étaient bons. Le débat portait depuis quatre mois sur la qualité d'une population que personne n'avait testée.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 2 — les trois changements</span>
+      <h5>Un fait, un délai, une boucle</h5>
+      <p><strong>Un.</strong> Le MQL est redéfini par un fait vérifiable : score d'adéquation ≥ 60 <em>et</em> au moins un de trois événements dans les trente jours — création d'un troisième planning, invitation d'un collègue, ou deux consultations de la page tarifs en sept jours. Écrivable dans une clause <code>WHERE</code> (leçon 4).</p>
+      <p><strong>Deux.</strong> Tom s'engage à traiter tout MQL sous 24 heures ouvrées, et doit le <em>retourner</em> avec un motif à valeurs fermées : hors cible, mauvais interlocuteur, pas de budget, timing, injoignable après trois tentatives.</p>
+      <p><strong>Trois.</strong> Revue mensuelle des motifs, qui ajuste la définition.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 3 — la chute</span>
+      <h5>340 → 96</h5>
+      <p>La nouvelle définition divise le volume par trois et demi. Inès n'est pas ravie, et le dit : on vient de supprimer les trois quarts de ce dont elle rend compte.</p>
+      <p>Nadia tient bon sur un argument simple : les 244 MQL disparus n'étaient pas travaillés de toute façon. On ne perd pas des leads, <strong>on cesse de compter comme un résultat un travail qui n'était pas fait</strong>.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 5 — ce que la boucle révèle</span>
+      <h5>38 % de « mauvais interlocuteur »</h5>
+      <p>Deux mois de motifs accumulés donnent un résultat que personne n'attendait : <strong>38 % des rejets sont « mauvais interlocuteur »</strong>, contre seulement 9 % de « hors cible ».</p>
+      <p>Le ciblage des comptes était donc bon. C'est le ciblage des <em>contacts</em> qui manquait — on atteignait les bonnes entreprises et l'on y parlait aux mauvaises personnes. La distinction ICP / persona du cours 2, arrivée par la porte de service.</p>
+      <p>Correctif : un critère de persona entre dans la définition. Le contact doit occuper une fonction RH, opérations ou direction.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 8 — le résultat</span>
+      <h5>134 MQL, 71 % acceptés, et six heures au lieu de quatre jours</h5>
+      <p>Le volume remonte de 96 à <strong>134</strong> — affiner n'a pas seulement durci, ça a aussi révélé des comptes qu'on écartait à tort. Le taux d'acceptation par la vente atteint <strong>71 %</strong>.</p>
+      <p>Et le chiffre que personne n'avait mis dans les objectifs : le délai de première prise de contact passe de <strong>4,2 jours à 6 heures</strong>. Non pas parce que Tom travaille plus vite, mais parce qu'il a trois fois moins de dossiers et qu'il sait lesquels méritent son temps.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">Ce qu'il faut retenir</span>
+    <p>Le gain n'est pas le volume, ni même le taux d'acceptation. C'est que <strong>la réunion du jeudi porte désormais sur des motifs chiffrés au lieu d'impressions</strong>. Le troisième changement — la revue mensuelle — est celui qu'on saute toujours, et c'est le seul qui transforme une définition en processus vivant. Sans lui, Kairo aurait simplement durci un seuil et perdu 244 leads pour rien.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Demandez séparément à quelqu'un du marketing et à quelqu'un de la vente d'écrire leur définition du lead qualifié. Ne commentez pas, comparez. L'écart est le montant exact de la dette que votre entreprise paie chaque semaine en réunion.</p>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Deux fois plus de MQL</h3></div>
+
+  <p>Huit mois plus tard. Le système fonctionne, tout le monde lui fait confiance. Inès a désormais un objectif trimestriel écrit dans ses engagements : <strong>+30 % de MQL</strong>.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Septembre — la pression</span>
+      <h5>Six semaines, et +4 %</h5>
+      <p>Le trimestre se termine dans six semaines. Inès est à +4 %. Elle a tout essayé du côté de l'acquisition : deux nouveaux canaux, trois campagnes, une refonte de page. Rien ne bouge assez vite.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">18 septembre — l'ajustement</span>
+      <h5>Le seuil passe de 60 à 45</h5>
+      <p>Inès modifie le seuil d'adéquation dans le workflow. La justification est sincère et parfaitement plausible : <em>« on est trop restrictifs, on rate des comptes »</em> — et la leçon 11 avait précisément montré qu'affiner la définition pouvait <strong>augmenter</strong> le volume.</p>
+      <p>Le changement est fait un jeudi après-midi. Pas de version, pas d'annonce, pas d'entrée d'historique. La règle du cours 2 — daté, versionné, annoncé — n'existait que pour le score d'adéquation, pas pour les seuils qui l'utilisent.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Octobre — le triomphe</span>
+      <h5>134 → 291 MQL. +117 %.</h5>
+      <p>L'objectif est pulvérisé. Inès présente les chiffres, tout le monde applaudit, et la question de savoir <em>pourquoi</em> le volume a doublé en un mois n'est posée par personne — c'est le propre des bonnes nouvelles.</p>
+      <p>Ce que le tableau de bord ne montre pas : le nombre de SQL est passé de <strong>94 à 97</strong>. Le taux d'acceptation par la vente, de <strong>71 % à 33 %</strong>.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Novembre — l'effet inattendu</span>
+      <h5>Les bons MQL attendent derrière les mauvais</h5>
+      <p>Tom passe désormais <strong>40 % de son temps sur des comptes qu'il finit par rejeter</strong>. Le délai de première prise de contact remonte de 6 heures à <strong>2,5 jours</strong>.</p>
+      <p>C'est la conséquence la moins intuitive, et la plus coûteuse : son débit est fixe. Ajouter du mauvais volume n'ajoute pas du travail, <strong>ça en expulse</strong>. Les bons dossiers — ceux qui auraient signé — attendent dans une file engorgée pendant que leur intérêt retombe.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Décembre — la facture</span>
+      <h5>−12 % de signatures</h5>
+      <p>Le nombre de signatures baisse de <strong>12 %</strong> sur le trimestre. Personne ne relie cette baisse au changement de seuil : il a eu lieu trois mois plus tôt, il n'est écrit nulle part, et le seul indicateur qui aurait pu alerter — le taux d'acceptation — n'était sur le tableau de bord de personne.</p>
+      <p>Les explications proposées en réunion : la saisonnalité, un concurrent, la qualité des démonstrations, la fatigue de l'équipe.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Janvier — trois jours d'enquête</span>
+      <h5>Une falaise à 45</h5>
+      <p>Rayan trace la distribution des scores d'adéquation des MQL par mois. La forme saute aux yeux : jusqu'en septembre, une coupure nette à 60. À partir d'octobre, une coupure nette à <strong>45</strong>.</p>
+      <p>Il lui faut encore trois jours et l'historique des exports de configuration du workflow pour dater le changement au 18 septembre et l'attribuer.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic en trois points</h4>
+
+  <ol>
+    <li><strong>L'objectif portait sur un chiffre dont la définition était modifiable par la personne mesurée.</strong> C'est la faute de fond, et ce n'est pas une question d'honnêteté : Inès a sincèrement cru élargir utilement. Mais quand on est jugé sur un nombre dont on contrôle seul la définition, ajuster la définition devient une option disponible — et elle finira par être prise, de bonne foi, par quelqu'un sous pression.</li>
+    <li><strong>Le changement n'était ni versionné ni annoncé.</strong> Trois mois pour relier la cause à l'effet, et trois jours d'enquête pour une information qui aurait dû tenir dans une ligne de journal.</li>
+    <li><strong>Le vrai coût n'était pas les mauvais MQL, c'était la file d'attente.</strong> C'est le point que presque personne n'anticipe : le débit de traitement est fixe, donc le mauvais volume <em>chasse</em> le bon. Doubler le nombre de dossiers a dégradé le traitement de ceux qui étaient déjà bons.</li>
+  </ol>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="callout">
+    <span class="label">1 — Immédiat</span>
+    <p>Remettre le seuil à 60, le marquer <code>v4</code>, l'annoncer, et publier l'historique complet des seuils avec leurs dates. Puis reprendre les MQL de la période située entre 45 et 60 qui n'ont jamais été contactés — il y a là quelques dossiers récupérables, et surtout de quoi vérifier après coup si élargir était vraiment une mauvaise idée.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">2 — Sous 30 jours</span>
+    <p>Changer l'objectif d'Inès. Elle n'est plus mesurée sur le <strong>volume de MQL</strong> mais sur les <strong>MQL acceptés par la vente</strong> — un chiffre dont elle ne contrôle pas seule la définition, puisqu'il exige l'accord de Tom. Le principe est général : <em>mesurer quelqu'un sur un nombre qui requiert la validation d'un tiers.</em></p>
+    <p>Ajouter au tableau de bord hebdomadaire le taux d'acceptation et le délai de première prise de contact. Le premier aurait alerté en octobre ; le second en novembre.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">3 — Structurel</span>
+    <p>Tout seuil qui alimente une décision commerciale vit dans une configuration versionnée, et tout changement produit une entrée d'historique et une notification. Plus une alerte sur la forme de la distribution : si la médiane des scores des MQL se déplace de plus de cinq points en une semaine, quelqu'un est prévenu le jour même.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce qu'il faut vraiment retenir</span>
+    <p>Une métrique cesse d'être fiable dès qu'elle devient un objectif — c'est la loi de Goodhart, et tout le monde la cite. La version opérationnelle est plus précise et plus utile : <strong>une métrique devient fausse dès que la personne mesurée peut en modifier la définition.</strong></p>
+    <p>La parade n'est donc pas la vertu, ni la confiance, ni de meilleurs objectifs. C'est la <strong>séparation des pouvoirs</strong> : celui qui produit le chiffre ne doit pas être celui qui en fixe la règle. C'est aussi, très exactement, la raison d'être du RevOps — sujet du cours 9.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question finale</span>
+    <p>Inès a agi de bonne foi, avec un argument que la leçon 11 rendait légitime. Qu'est-ce qui, dans le système, aurait dû rendre son geste impossible ou visible — sans lui interdire de proposer un élargissement ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Rien ne devait lui interdire de <em>proposer</em> — la proposition était raisonnable, et elle avait un précédent. Ce qui manquait, c'est que la proposition soit <strong>distinguée de l'exécution</strong>.</p>
+    <p>Trois mécanismes, par ordre de coût croissant. Le moins cher : le seuil dans un fichier de configuration versionné, où toute modification laisse une trace horodatée et attribuée. Le suivant : une notification automatique à chaque changement, qui aurait mis Tom au courant le jour même — il aurait réagi en une semaine plutôt qu'en un trimestre. Le plus structurant : un seuil qui ne peut être modifié qu'avec l'accord de celui qui reçoit les dossiers.</p>
+    <p>Notez que le troisième n'est pas toujours souhaitable — il ralentit tout et peut figer un seuil qui mériterait de bouger. <strong>Les deux premiers suffisent dans l'immense majorité des cas</strong>, parce que le problème n'était pas le changement : c'était son invisibilité.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+
+<div class="final">
+  <h3>La checklist funnel</h3>
+  <p class="intro">À passer sur n'importe quel funnel. Les quatre dernières lignes sont celles qui distinguent un funnel qu'on pilote d'un funnel qu'on subit.</p>
+  <ul>
+    <li><strong>Chaque étape est définie par un fait observable.</strong> Le test : peut-on l'écrire dans une clause <code>WHERE</code> ?</li>
+    <li><strong>Chaque définition est écrite quelque part.</strong> Une définition orale survit six semaines, puis diverge.</li>
+    <li><strong>Chaque étape a un propriétaire nommé.</strong> Et les deux étapes de transfert — MQL, SQL — ont un accusé de réception.</li>
+    <li><strong>Tout rejet produit un motif à valeurs fermées.</strong> Le texte libre ne fait pas de statistiques.</li>
+    <li><strong>Les motifs sont revus tous les mois.</strong> C'est l'étape qu'on saute, et la seule qui fait vivre la définition.</li>
+    <li><strong>L'historique des transitions est conservé.</strong> Sans lui, aucune vitesse n'est calculable.</li>
+    <li><strong>L'état est dérivé des events, pas écrit en dur.</strong> Sinon la règle disparaît au moment où elle s'applique.</li>
+    <li><strong>Les taux se calculent par cohorte et sur une fenêtre fixe.</strong> Jamais « les MQL du mois sur les leads du mois ».</li>
+    <li><strong>Les cohortes non mûres sont exclues.</strong> Sinon le dernier mois est toujours le plus mauvais.</li>
+    <li><strong>Les taux qui traversent contact → compte sont ramenés à la même unité.</strong> Trois contacts par compte plafonnent la conversion à 33 %.</li>
+    <li><strong>Les revenants sont identifiés par domaine.</strong> Avec le motif de la perte précédente — c'est un argument de vente, pas une curiosité.</li>
+    <li><strong>Le coefficient d'essaimage est mesuré.</strong> Par un fait, pas par une intention déclarée.</li>
+    <li><strong>Tout seuil est versionné, daté et annoncé.</strong> Y compris les seuils qui utilisent un score, pas seulement le score.</li>
+    <li><strong>Personne n'est mesuré sur un chiffre dont il contrôle seul la définition.</strong> Séparation des pouvoirs, pas confiance.</li>
+    <li><strong>Le délai de première prise de contact est suivi.</strong> C'est l'indicateur qui révèle l'engorgement avant que les signatures ne baissent.</li>
+  </ul>
+</div>
+
+<div class="callout key" style="margin-top:40px">
+  <span class="label">La suite</span>
+  <p>Le cours 4 s'attaque aux chiffres eux-mêmes : <strong>les métriques qui comptent</strong> — CAC, LTV, payback, MRR, NRR, win rate. Comment chacune se calcule réellement, requête par requête, et les endroits précis où le calcul se casse.</p>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-03-funnel-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

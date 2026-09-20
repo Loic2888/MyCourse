@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'ICP et la segmentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#201A3E; --ink-2:#2C2454; --ink-3:#3A2F6B;
+  --paper:#F5F3F8; --card:#FFFFFF;
+  --accent:#2EC4B6; --second:#7B61FF; --contour:#A09CC4;
+  --alert:#D64550; --text:#1E1A2E; --muted:#635C7C;
+  --line:#E3E0EC;
+  --sans:'Figtree',system-ui,sans-serif;
+  --disp:'Bricolage Grotesque',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+/* ---------- LAYOUT ---------- */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#DDD8EC;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+/* ---------- SIDEBAR ---------- */
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(160,156,196,.24)}
+.brand .serie{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(160,156,196,.24)}
+.progress-bar{height:5px;background:rgba(160,156,196,.22);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#C8C2DC;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(160,156,196,.15);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:11px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:16px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#9C95B8}
+.menu-toggle{display:none}
+
+/* ---------- HEADER ---------- */
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+/* ---------- SECTIONS ---------- */
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.06em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+/* ---------- SIGNATURE : paire concept / donnée ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#CFC9E4;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:600}
+.concept .label{color:var(--second)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:13px;background:rgba(46,196,182,.15);color:var(--accent);padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:13px;background:#EFECF6;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+/* ---------- SCHEMA ---------- */
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12.6px;line-height:1.72;color:#CFC9E4;white-space:pre}
+
+/* ---------- FICHE ICP (signature de ce cours) ---------- */
+.fiche{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:30px 0;overflow:hidden}
+.fiche .fh{background:var(--ink);color:#fff;padding:14px 22px;font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.fiche .fh .v{color:var(--accent)}
+.fiche .row{display:flex;gap:18px;padding:13px 22px;border-top:1px solid var(--line);font-size:15.2px;align-items:baseline}
+.fiche .row:first-of-type{border-top:none}
+.fiche .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:148px;flex-shrink:0}
+.fiche .val{font-weight:500}
+.fiche .val em{font-weight:400}
+
+/* ---------- CODE ---------- */
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12.7px;line-height:1.65;background:#16112E!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12.7px;line-height:1.65}
+
+/* ---------- CALLOUTS ---------- */
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:600;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FDF3F4;border-color:#F3DCDE}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#ECFAF8;border-color:#CCEDE9}
+.exercise .label{color:#17897E}
+.key{border-left-color:var(--second);background:#F2EFFE;border-color:#DED6FB}
+.key .label{color:var(--second)}
+
+/* ---------- TABLES ---------- */
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+tbody tr:nth-child(even){background:#FBFAFD}
+
+/* ---------- TIMELINE ---------- */
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev .when{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+/* ---------- QUIZ ---------- */
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#CFC9E4}
+.quiz .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:600}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(160,156,196,.25);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'▸ '}
+.quiz details[open] summary:before{content:'▾ '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#BDB6D4}
+
+/* ---------- CHECKLIST ---------- */
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#CFC9E4}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A79FC4;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(160,156,196,.2);font-size:15.4px}
+.final li:before{content:'☐';position:absolute;left:0;top:11px;color:var(--accent);font-size:16px}
+.final li strong{color:#fff}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.24)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(32,26,62,.3)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:11px}
+  .fiche .row{flex-direction:column;gap:3px}
+  .fiche .k{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 2/12</div>
+    <h1>L'ICP et la segmentation</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Qui on vise</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>« Tout le monde » tue</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>ICP, persona, segment</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>De quoi un ICP est fait</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>TAM, SAM, SOM</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Le construire</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Partir de ses meilleurs clients</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Filtres et score</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>L'enrichissement, le carburant</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Quand le recalculer</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Les signaux d'intention</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Segmenter trop finement</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Kairo resserre et double</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Le score qui mentait</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 2 sur 12</span><span>Suite du cours 1</span></div>
+  <h2>L'ICP et la segmentation</h2>
+  <p>La première pièce de la carte, et celle dont tout le reste dépend. Un ICP n'est pas une description — c'est <strong>une liste d'entreprises, un jeu de filtres et un score</strong>. Ce cours montre comment le dériver de la donnée plutôt que de l'inventer en réunion, et pourquoi resserrer sa cible augmente le volume au lieu de le réduire.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>« Tout le monde » tue</h3></div>
+
+  <p>Demandez à un fondateur qui sont ses clients. Si la réponse est <em>« toutes les entreprises qui ont besoin de gérer leurs plannings »</em>, vous venez d'identifier son problème principal, et ce n'est pas le produit.</p>
+
+  <p>Cette réponse est confortable parce qu'elle est vraie. Le produit <em>peut</em> effectivement servir à tout le monde. Mais un go-to-market n'est pas une description de ce que le produit sait faire — c'est une <strong>décision d'allocation de ressources</strong>. Et une décision qui n'exclut personne n'est pas une décision.</p>
+
+  <h4>Ce que « tout le monde » coûte, concrètement</h4>
+
+  <ul>
+    <li><strong>Le message ne porte plus.</strong> Un argumentaire qui doit convenir à un cabinet dentaire et à une entreprise de logistique ne peut plus employer les mots de l'un ni de l'autre. Il devient générique, donc invisible.</li>
+    <li><strong>On ne sait pas où les chercher.</strong> Un segment large n'a pas de lieu commun — ni salon, ni média, ni communauté, ni fichier. Le canal devient impossible à choisir (cours 1, leçon 2).</li>
+    <li><strong>Rien ne se capitalise.</strong> Chaque affaire enseigne quelque chose qui ne resservira pas, parce que la suivante est dans un autre monde.</li>
+    <li><strong>Les commerciaux inventent leur propre cible.</strong> En l'absence de consigne, chacun prospecte ce qu'il connaît. L'entreprise se retrouve avec trois go-to-market qu'elle n'a pas choisis.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le résultat le plus contre-intuitif du métier : <strong>resserrer la cible augmente le volume.</strong></p>
+      <p>Trois mécanismes se cumulent. Le message devient reconnaissable — « enfin quelqu'un qui comprend mon métier » est une réaction qu'on n'obtient jamais avec un discours généraliste. Le canal devient identifiable, parce qu'un groupe homogène se retrouve quelque part. Et le produit peut s'améliorer <em>pour eux</em>, au lieu de s'améliorer un peu pour tout le monde.</p>
+      <p>On échange une cible dix fois plus petite contre un taux de transformation cinq à dix fois supérieur, et contre la possibilité d'apprendre. C'est presque toujours un bon échange.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>« Tout le monde » se mesure : c'est la <strong>dispersion</strong> de votre base client.</p>
+<pre><code class="language-sql">SELECT count(DISTINCT secteur)              AS nb_secteurs,
+       min(effectif), max(effectif),
+       round(stddev(effectif))              AS dispersion,
+       round(avg(effectif))                 AS effectif_moyen
+FROM comptes
+WHERE statut = 'client';</code></pre>
+      <p>Quarante clients répartis sur vingt-huit secteurs, avec des effectifs allant de 4 à 900 : ce n'est pas un marché, c'est une collection. Aucune de ces quarante ventes n'a rendu la quarante-et-unième plus facile.</p>
+      <p>Le bon réflexe : suivre ce <code>nb_secteurs</code> dans le temps. S'il monte pendant que le taux de transformation baisse, la cible est en train de se déliter sans que personne ne l'ait décidé.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Confondre deux affirmations très différentes : <em>« notre produit peut servir à tout le monde »</em> (souvent vrai, et c'est très bien) et <em>« notre go-to-market doit viser tout le monde »</em> (toujours faux). La première décrit une propriété du produit. La seconde est une façon de ne jamais choisir, et de dépenser son budget d'acquisition en couche uniforme sur un marché qu'on ne pénètre nulle part.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Lancez la requête ci-dessus sur votre base. Puis refaites-la en ne gardant que les clients encore actifs au bout d'un an. Le second groupe est-il plus resserré que le premier ? Si oui, vous venez de voir votre ICP apparaître tout seul.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>ICP, persona, segment</h3></div>
+
+  <p>Trois mots employés l'un pour l'autre dans à peu près toutes les réunions. Ils désignent trois objets distincts, et les confondre produit des documents inutilisables.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:15%">Mot</th><th style="width:40%">Ce que c'est</th><th>L'objet concerné</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Segment</strong></td><td>Une découpe du marché : taille, secteur, géographie. Un ensemble d'entreprises, sans jugement de valeur.</td><td>Un <strong>groupe de comptes</strong></td></tr>
+      <tr><td><strong>ICP</strong></td><td>Le profil de l'entreprise <em>idéale</em> : celle qui achète vite, paie bien, reste longtemps et coûte peu à servir. Un segment <strong>plus</strong> des critères de qualité.</td><td>Un <strong>compte</strong></td></tr>
+      <tr><td><strong>Persona</strong></td><td>Une <em>personne</em> à l'intérieur de cette entreprise : son métier, ce qui lui pose problème, ce qu'on lui demande de prouver.</td><td>Un <strong>contact</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>En B2B, on vend à une entreprise mais on convainc des personnes — et rarement une seule. Il y a presque toujours trois rôles, qu'il faut distinguer parce qu'ils ne veulent pas la même chose :</p>
+
+  <ul>
+    <li><strong>L'utilisateur</strong> — celui dont le quotidien change. Il veut que ce soit plus simple.</li>
+    <li><strong>Le décideur</strong> — celui qui signe et tient le budget. Il veut un résultat chiffrable.</li>
+    <li><strong>Le bloqueur</strong> — sécurité, juridique, informatique, parfois comptabilité. Il ne veut rien ; il veut ne pas avoir de problème. On l'oublie systématiquement, et c'est lui qui fait échouer les affaires en fin de cycle.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui évite 90 % des confusions : <strong>l'ICP se met en liste d'entreprises, le persona se met en liste de personnes.</strong></p>
+      <p>Si votre document commence par « les responsables RH de 35 à 45 ans qui en ont assez des tableurs », vous avez écrit un persona en croyant écrire un ICP. C'est utile pour rédiger un message ; c'est inutilisable pour construire une liste de prospection, parce que vous ne pouvez pas acheter un fichier d'entreprises sur ce critère.</p>
+      <p>Les deux sont nécessaires. L'ICP dit <em>quelles portes frapper</em>. Le persona dit <em>quoi dire quand elle s'ouvre</em>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La distinction n'est pas théorique : elle est <strong>inscrite dans le modèle de données de tous les CRM du monde</strong>.</p>
+      <ul>
+        <li>ICP → propriétés du <code>compte</code> : effectif, secteur, pays, nombre d'établissements</li>
+        <li>Persona → propriétés du <code>contact</code> : fonction, séniorité, service</li>
+      </ul>
+      <p>La séparation compte / contact n'est pas de la bureaucratie d'éditeur. Elle existe parce que ce sont <strong>deux questions différentes</strong> : « est-ce la bonne entreprise ? » et « est-ce la bonne personne dans cette entreprise ? ». Un compte parfait avec le mauvais interlocuteur ne se signe pas, et un interlocuteur parfait dans une entreprise hors cible non plus.</p>
+      <p>On y revient en détail au cours 10, où l'on démonte le modèle de données d'un CRM.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Scorer les contacts au lieu des comptes. Chaque contact d'une même entreprise reçoit alors un score différent, et l'équipe commerciale se retrouve à prioriser des individus sans voir que trois d'entre eux appartiennent au même compte — qui, lui, mériterait un traitement coordonné. <strong>L'adéquation se score au niveau du compte. L'engagement se mesure au niveau du contact.</strong> Ce sont deux colonnes sur deux tables.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Reprenez la dernière affaire importante gagnée par votre entreprise. Identifiez les trois rôles : qui utilisait, qui signait, qui aurait pu bloquer. Combien de ces trois personnes étaient dans le CRM ?</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>De quoi un ICP est fait</h3></div>
+
+  <p>Un ICP se construit en trois couches, qui n'ont ni la même nature ni la même durée de vie. Les mélanger est la source des pires gaspillages de prospection.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:18%">Couche</th><th style="width:15%">Elle dit</th><th style="width:37%">Exemples</th><th>Durée de vie</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Firmographie</strong><br><em>ce que l'entreprise est</em></td><td>Qui</td><td>Effectif, chiffre d'affaires, secteur (code NAF), pays, âge, nombre d'établissements, structure capitalistique</td><td>Stable — un trimestre</td></tr>
+      <tr><td><strong>Technographie</strong><br><em>ce qu'elle utilise</em></td><td>Qui</td><td>CRM, outil de paie, CMS, langage, hébergeur, solution de facturation</td><td>Semi-stable — un mois</td></tr>
+      <tr><td><strong>Signaux</strong><br><em>ce qu'elle fait en ce moment</em></td><td><strong>Quand</strong></td><td>Lève des fonds, recrute sur un poste précis, ouvre un site, change de dirigeant, publie une offre mentionnant un outil</td><td><strong>Périssable — quelques semaines</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La technographie est sous-exploitée alors qu'elle est souvent le critère le plus prédictif en logiciel. Un outil qui s'intègre à un CRM précis n'intéresse, par construction, que les entreprises qui ont ce CRM. C'est un filtre binaire, gratuit à appliquer, et qui divise la cible par dix sans perdre un seul prospect réel.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La distinction essentielle, et celle qu'on rate le plus souvent : <strong>les deux premières couches disent <em>qui</em>, la troisième dit <em>quand</em>.</strong></p>
+      <p>Une entreprise qui vient de lever des fonds n'est pas devenue un meilleur client. Elle est devenue un client <em>joignable</em> — elle a du budget et des projets. Si elle était hors cible avant la levée, elle l'est toujours après ; simplement elle répondra plus volontiers, ce qui fera perdre du temps à tout le monde avec beaucoup d'enthousiasme.</p>
+      <p>Le signal ne doit jamais faire entrer un compte dans la cible. Il ne fait que <strong>réordonner ceux qui y sont déjà</strong>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Conséquence directe sur le modèle : <strong>un signal ne se stocke pas comme un attribut.</strong></p>
+      <p>Écrire <code>a_leve_des_fonds = true</code> sur le compte est une erreur, parce que cette valeur ne redeviendra jamais fausse. Dans dix-huit mois, elle sera encore là, et elle sera fausse.</p>
+<pre><code class="language-sql">-- Un signal a une date, une source, et une fin de vie
+CREATE TABLE signaux (
+  compte_id   bigint      NOT NULL,
+  type        text        NOT NULL,   -- 'levee', 'recrutement'…
+  observe_le  date        NOT NULL,
+  expire_le   date        NOT NULL,
+  source      text        NOT NULL,
+  PRIMARY KEY (compte_id, type, observe_le)
+);
+
+-- Les signaux encore valides aujourd'hui
+SELECT * FROM signaux WHERE expire_le &gt;= current_date;</code></pre>
+      <p>Une table séparée, horodatée, avec expiration. Les attributs firmographiques vivent sur le compte ; les signaux vivent à côté et meurent tout seuls.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Stocker un signal comme un attribut permanent est l'une des façons les plus efficaces de pourrir une base en silence. Personne ne s'en aperçoit, parce que rien ne casse : le champ est rempli, le score se calcule, les listes se génèrent. Simplement, dix-huit mois plus tard, une partie croissante de la priorisation repose sur des faits qui ne sont plus vrais.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Listez les champs d'enrichissement de votre CRM. Pour chacun, demandez-vous : cette valeur peut-elle redevenir fausse toute seule ? Combien ont une date d'observation ?</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>TAM, SAM, SOM</h3></div>
+
+  <p>Trois acronymes qu'on rencontre surtout dans les présentations aux investisseurs, et qui deviennent utiles dès qu'on les calcule dans l'autre sens.</p>
+
+  <div class="schema">
+    <span class="t">Les trois cercles</span>
+<pre>
+      ╔═══════════════════════════════════════════════╗
+      ║  TAM — tout le marché                         ║
+      ║  « toutes les entreprises qui gèrent          ║
+      ║    des plannings »          ~1 200 000 en FR  ║
+      ║                                               ║
+      ║    ┌───────────────────────────────────────┐  ║
+      ║    │ SAM — ce que notre offre sert          │ ║
+      ║    │ « PME de 20 à 200 personnes »          │ ║
+      ║    │                        ~34 000         │ ║
+      ║    │                                        │ ║
+      ║    │     ┌──────────────────────────────┐   │ ║
+      ║    │     │ SOM — ce qu'on peut prendre  │   │ ║
+      ║    │     │ « … multi-sites, avec un     │   │ ║
+      ║    │     │   outil de paie identifié »  │   │ ║
+      ║    │     │              ~6 200          │   │ ║
+      ║    │     └──────────────────────────────┘   │ ║
+      ║    └────────────────────────────────────────┘ ║
+      ╚═══════════════════════════════════════════════╝
+
+        Le seul des trois qui serve à travailler : le SOM.
+</pre>
+  </div>
+
+  <p>Le calcul <em>descendant</em> — « le marché mondial pèse 50 milliards, si on en prend 1 % » — est un exercice de style. Il ne dit rien, parce que le 1 % n'est adossé à aucun mécanisme : il n'existe aucune raison de prendre 1 % plutôt que 0,01 %.</p>
+
+  <p>Le calcul <em>ascendant</em> est le seul utilisable : nombre d'entreprises correspondant à l'ICP, multiplié par le ticket annuel. Et pour un growth engineer, ce n'est même pas une estimation.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le chiffre qui compte n'est pas la taille du marché. C'est le <strong>nombre de comptes adressables</strong>, parce qu'il contraint directement le go-to-market.</p>
+      <p>Si l'ICP donne 6 200 entreprises, un commercial peut en couvrir sérieusement 150 à 300 par an. Cinq commerciaux épuisent la liste en quatre ans. Ça ne veut pas dire que le marché est trop petit — ça veut dire que la motion doit être pensée pour un nombre fini de comptes nommés, avec un travail de fond sur chacun, plutôt que comme une machine de volume.</p>
+      <p>À l'inverse, si l'ICP donne 400 000 entreprises, toute approche compte par compte est absurde : il faut une machine.</p>
+      <p><strong>Le SOM ne dit pas combien on va gagner. Il dit quelle machine construire.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le SAM et le SOM ne s'estiment pas, ils <strong>se comptent</strong> — sur une base d'entreprises (registre public, fournisseur d'enrichissement, base achetée) :</p>
+<pre><code class="language-sql">SELECT count(*) FILTER (WHERE effectif BETWEEN 20 AND 200)
+         AS sam,
+       count(*) FILTER (WHERE effectif BETWEEN 20 AND 200
+                          AND nb_etablissements &gt;= 2
+                          AND outil_paie IS NOT NULL)
+         AS som
+FROM entreprises
+WHERE pays = 'FR';</code></pre>
+      <p>Ce chiffre est actionnable de trois façons : il dimensionne l'équipe commerciale, il fixe le budget d'acquisition plafond, et il indique le moment où la liste sera épuisée — information que les entreprises découvrent généralement trop tard, quand la croissance ralentit sans explication.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>On se rassure avec un TAM énorme alors que le risque est à l'autre bout. Un SOM trop petit pour la structure de coûts qu'on est en train de construire est un problème beaucoup plus concret et beaucoup plus proche : il se manifeste par une croissance qui plafonne sans raison apparente, dix-huit mois après un recrutement massif.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une entreprise a un SOM de 800 comptes et un ACV de 12 000 €. Elle veut recruter huit commerciaux. Qu'est-ce qui cloche ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>800 comptes divisés par 8 commerciaux font <strong>100 comptes chacun</strong>. C'est un portefeuille de gestion de comptes, pas un territoire de conquête : un commercial peut travailler 100 comptes en profondeur, mais il ne peut pas en vivre si le marché est déjà couvert à 40 %.</p>
+    <p>Surtout, à ce rythme la liste est épuisée en <strong>deux ou trois ans</strong>. L'entreprise aura alors une équipe commerciale calibrée pour une conquête qui n'a plus lieu, et devra soit élargir l'ICP — en dégradant ses taux — soit basculer sur l'expansion chez les clients existants. Autant le décider maintenant.</p>
+    <p>Un SOM de 800 comptes n'interdit rien, mais il impose une motion par comptes nommés, pas une machine de volume.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Partir de ses meilleurs clients</h3></div>
+
+  <p>Un ICP ne s'invente pas en atelier avec des post-it. Il se <strong>dérive</strong> de clients réels — et la méthode tient en quatre étapes, dont une seule est contre-intuitive.</p>
+
+  <h4>1. Définir ce que « meilleur » veut dire</h4>
+
+  <p>Ce n'est pas le plus gros. Un bon client, c'est un client qui <strong>paie correctement, reste longtemps, coûte peu à servir, et en amène d'autres</strong>. Ces quatre critères ne vont pas ensemble : le plus gros contrat est souvent celui qui consomme le plus de support et qui exige le plus de développements spécifiques.</p>
+
+  <div class="fiche">
+    <div class="fh"><span>Score « bon client »</span><span class="v">4 critères</span></div>
+    <div class="row"><span class="k">Revenu</span><span class="val">ACV supérieur à la médiane <em>— pas le maximum</em></span></div>
+    <div class="row"><span class="k">Durée</span><span class="val">Encore actif à 12 mois</span></div>
+    <div class="row"><span class="k">Coût de service</span><span class="val">Moins de N tickets de support par mois</span></div>
+    <div class="row"><span class="k">Effet réseau</span><span class="val">A recommandé, ou a servi de référence</span></div>
+  </div>
+
+  <h4>2. Prendre les deux extrêmes</h4>
+
+  <p>Les 15 à 20 meilleurs selon ce score, et les 15 à 20 pires. Pas un échantillon aléatoire : les extrêmes, parce que c'est là que le signal est le plus fort.</p>
+
+  <h4>3. Chercher ce qui les <em>distingue</em>, pas ce qu'ils ont en commun</h4>
+
+  <p>C'est l'étape que tout le monde rate. Le réflexe naturel est de lister les points communs des bons clients — et on obtient une liste vraie et parfaitement inutile. Oui, 100 % de vos bons clients ont un site web. 100 % des mauvais aussi.</p>
+
+  <p>La bonne question est toujours comparative : <strong>quel attribut est nettement plus fréquent chez les bons que chez les mauvais ?</strong> Un critère qui ne discrimine pas n'est pas un critère, c'est une description.</p>
+
+  <h4>4. Vérifier sur les affaires perdues</h4>
+
+  <p>Dernier test : les comptes qu'on a perdus ressemblent-ils aux mauvais clients ? Si oui, le critère tient. S'ils ressemblent aux bons, c'est le processus de vente qui est en cause, pas la cible — et resserrer l'ICP ne réglera rien.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'ICP n'est pas une aspiration, c'est une <strong>observation</strong>. Il décrit les clients chez qui vous réussissez déjà, pas ceux que vous aimeriez avoir.</p>
+      <p>C'est une nuance inconfortable, parce qu'elle contredit souvent l'ambition affichée. Une entreprise qui rêve de grands comptes mais qui réussit chez les structures de 50 personnes doit regarder ce que la donnée dit, pas ce que le plan à trois ans raconte.</p>
+      <p>L'ambition reste légitime — mais elle devient un projet produit et prix (voir la fin du cours 1), pas une décision de ciblage qu'on prend un lundi matin.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La requête qui fait tout le travail : comparer la fréquence d'un attribut entre les deux groupes.</p>
+<pre><code class="language-sql">WITH classes AS (
+  SELECT c.*,
+         CASE WHEN c.score_client &gt;= 8 THEN 'bon'
+              WHEN c.score_client &lt;= 3 THEN 'mauvais'
+         END AS groupe
+  FROM comptes c
+  WHERE c.statut IN ('client','churned')
+)
+SELECT groupe,
+       round(100.0*count(*) FILTER (WHERE nb_etablissements &gt;= 2)
+             / count(*))                       AS pct_multisite,
+       round(100.0*count(*) FILTER (WHERE outil_paie IS NOT NULL)
+             / count(*))                       AS pct_avec_paie,
+       round(avg(effectif))                    AS effectif_moyen
+FROM classes
+WHERE groupe IS NOT NULL
+GROUP BY groupe;</code></pre>
+      <p>Lisez le tableau ligne par ligne. Un attribut à <strong>81 % chez les bons et 26 % chez les mauvais</strong> est un critère d'ICP. Un attribut à 90 % dans les deux groupes n'en est pas un, même s'il décrit parfaitement vos meilleurs clients.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Dériver son ICP de clients qui viennent tous du même canal biaisé. Si vos quarante clients arrivent du réseau du fondateur, vous n'allez pas découvrir votre ICP — vous allez découvrir le <strong>profil du réseau du fondateur</strong>, et le graver dans un score. Avant de conclure, vérifiez que l'échantillon couvre au moins deux canaux d'acquisition différents.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez vos dix meilleurs et vos dix pires clients. Trouvez <strong>un seul</strong> attribut présent chez au moins sept des premiers et au plus trois des seconds. Si vous n'en trouvez aucun, c'est le résultat le plus important de la semaine : votre réussite ne dépend pas encore d'un critère identifiable.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Filtres et score</h3></div>
+
+  <p>Un ICP s'encode sous deux formes, qui servent à deux choses et qu'il ne faut surtout pas fusionner.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:18%">Forme</th><th style="width:30%">Sert à</th><th style="width:24%">Nature</th><th>Règle</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Le filtre</strong></td><td>Construire une liste de prospection à partir de rien</td><td>Binaire : dedans / dehors</td><td>Strict, peu de critères (2 à 4), aucune tolérance</td></tr>
+      <tr><td><strong>Le score</strong></td><td>Prioriser ce qui est déjà dans la base</td><td>Gradué : 0 à 100</td><td>Tolérant, plus de critères, pondérés</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le filtre répond à <em>« qui dois-je aller chercher ? »</em>. Le score répond à <em>« par lequel commencer ? »</em>. Un objet unique qui prétend faire les deux fait mal les deux : trop strict, il vide la base ; trop tolérant, il ne priorise rien.</p>
+
+  <h4>Un score qui ne ment pas</h4>
+
+  <p>La tentation est d'attribuer les points à l'intuition : effectif 30 points, secteur 20 points, outil de paie 15 points. Ces nombres sortent de nulle part et on n'y touchera plus jamais parce que personne ne saura pourquoi ils valent ça.</p>
+
+  <p>La méthode honnête consiste à dériver les coefficients de la donnée. Pour chaque critère : <strong>taux de transformation des comptes qui le possèdent, divisé par le taux de transformation global</strong>. Un critère dont les comptes convertissent 2,4 fois mieux que la moyenne pèse 2,4. Ce n'est pas de la science, mais c'est reproductible et discutable — deux propriétés que l'intuition n'a pas.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'erreur structurante, celle qui rend tant de scores inutilisables : <strong>additionner l'adéquation et l'engagement.</strong></p>
+      <p>L'adéquation (<em>fit</em>) répond à « est-ce le bon compte ? ». L'engagement (<em>intent</em>) répond à « est-ce le bon moment ? ». Ce sont des questions indépendantes, et les additionner détruit l'information : un mauvais compte très actif obtient le même score qu'un excellent compte encore silencieux — alors que la bonne action est opposée dans les deux cas.</p>
+      <p>Deux axes, quatre cases, quatre actions différentes :</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Deux colonnes, jamais une seule :</p>
+<pre><code class="language-sql">SELECT c.id, c.nom,
+       -- ADÉQUATION : propriétés stables du compte
+       (  (c.nb_etablissements &gt;= 2)::int * 40
+        + (c.outil_paie IS NOT NULL)::int  * 30
+        + (c.effectif BETWEEN 20 AND 200)::int * 30
+       ) AS score_fit,
+       -- ENGAGEMENT : activité récente, table séparée
+       coalesce(e.points_30j, 0) AS score_intent
+FROM comptes c
+LEFT JOIN engagement_30j e ON e.compte_id = c.id;</code></pre>
+      <p>Et on route sur la <strong>paire</strong>, jamais sur la somme. Les deux valeurs se stockent, se suivent et se débattent séparément.</p>
+    </div>
+  </div>
+
+  <div class="schema">
+    <span class="t">La matrice adéquation × engagement</span>
+<pre>
+                    ENGAGEMENT FAIBLE        ENGAGEMENT FORT
+                  ┌──────────────────────┬──────────────────────┐
+  ADÉQUATION      │                      │                      │
+  FORTE           │  Travailler au long  │   ►  APPELER AUJOURD'HUI
+                  │  cours. Nurturing,   │      C'est la seule  │
+                  │  contenu, patience.  │      case qui mérite │
+                  │                      │      un humain tout  │
+                  │                      │      de suite.       │
+                  ├──────────────────────┼──────────────────────┤
+  ADÉQUATION      │                      │                      │
+  FAIBLE          │  Ignorer.            │  Self-serve only.    │
+                  │  Ne pas dépenser     │  Piège classique :   │
+                  │  un euro ici.        │  ils répondent, donc │
+                  │                      │  on y passe du temps.│
+                  └──────────────────────┴──────────────────────┘
+</pre>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>La case en bas à droite est un aspirateur à temps commercial. Ces comptes <em>répondent</em> — ils ouvrent les mails, demandent des démos, posent des questions. Ils donnent à une équipe commerciale la sensation très agréable de travailler. Et ils ne signent pas, ou signent puis partent. <strong>Un taux de réponse élevé chez des comptes hors cible est un symptôme, pas un résultat.</strong></p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Votre entreprise a-t-elle un score unique ou deux ? S'il n'y en a qu'un, prenez les dix comptes les mieux notés et classez-les dans la matrice. Combien sont réellement en haut à droite ?</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>L'enrichissement, le carburant</h3></div>
+
+  <p>Un score ne vaut que la donnée qui l'alimente. Et cette donnée, vous ne la produisez pas : vous l'achetez. C'est le point où un ICP élégant rencontre la réalité.</p>
+
+  <p>L'enrichissement consiste à partir de très peu — un domaine, un email — et à récupérer les attributs qui permettront de scorer. Trois problèmes se posent, et l'on n'en mesure généralement qu'un seul.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:20%">Problème</th><th style="width:36%">La question</th><th>Pourquoi on l'oublie</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Couverture</strong></td><td>Pour quelle part des comptes obtient-on une valeur ?</td><td>C'est le seul qu'on mesure, parce qu'il est facile à voir : le champ est rempli ou il ne l'est pas.</td></tr>
+      <tr><td><strong>Exactitude</strong></td><td>La valeur obtenue est-elle juste ?</td><td>Invisible sans vérification manuelle. Un fournisseur qui renvoie toujours une réponse peut très bien se tromper une fois sur cinq.</td></tr>
+      <tr><td><strong>Fraîcheur</strong></td><td>De quand date-t-elle ?</td><td>Presque jamais stockée. C'est l'origine de la panne de la leçon 12.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La technique standard est la <strong>cascade</strong> (<em>waterfall</em>) : interroger les fournisseurs en série, du moins cher au plus cher, et s'arrêter au premier qui répond. On paie le tarif fort uniquement pour les comptes que personne d'autre ne connaît. Le mécanisme est détaillé au cours 11.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'enrichissement est un <strong>coût variable</strong>, et c'est ce qui le rend dangereux pour un budget.</p>
+      <p>Enrichir 100 000 contacts à 3 centimes l'unité coûte 3 000 €. Le faire une fois est raisonnable. Le brancher dans un automatisme qui se déclenche à chaque modification de fiche, et le refaire quatre fois par contact sans s'en rendre compte, coûte 12 000 € — découverts sur la facture du mois suivant.</p>
+      <p>La règle : <strong>un enrichissement se déclenche sur un événement décidé</strong> (création du compte, expiration de la fraîcheur), jamais sur une mise à jour quelconque.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La règle qui évite la panne de la leçon 12 : <strong>tout attribut enrichi se stocke avec sa provenance et sa date.</strong></p>
+<pre><code class="language-sql">ALTER TABLE comptes
+  ADD COLUMN nb_etablissements        int,
+  ADD COLUMN nb_etablissements_source text,
+  ADD COLUMN nb_etablissements_le     date;
+
+-- Ce qui devient alors possible :
+SELECT nb_etablissements_source,
+       count(*)                                   AS n,
+       max(nb_etablissements_le)                  AS plus_recent,
+       count(*) FILTER (
+         WHERE nb_etablissements_le &lt; current_date - 180) AS perimes
+FROM comptes
+GROUP BY 1;</code></pre>
+      <p>Trois colonnes au lieu d'une. Ça paraît lourd, et ça l'est — jusqu'au jour où un fournisseur se met à renvoyer n'importe quoi et où c'est la seule chose qui permet de savoir quelles lignes sont touchées.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Enrichir sans stocker la provenance. On se retrouve avec une base où chaque valeur est également crédible, donc également suspecte. Le jour où l'on découvre qu'un fournisseur était défaillant pendant deux mois, il n'existe <strong>aucun moyen de savoir quoi recalculer</strong> — il faut tout reprendre, ou accepter de vivre avec une base dont on sait qu'une partie est fausse sans savoir laquelle.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez le champ d'enrichissement le plus utilisé chez vous. Sauriez-vous dire de quel fournisseur vient chaque valeur, et de quand elle date ? Si non, vous avez identifié le premier chantier.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Quand le recalculer</h3></div>
+
+  <p>« L'ICP » recouvre en réalité trois objets qui vivent à des rythmes différents. Les confondre produit soit une base figée, soit un score qui change sous les pieds de tout le monde.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:24%">Ce qui change</th><th style="width:26%">Rythme</th><th>Déclencheur</th></tr></thead>
+    <tbody>
+      <tr><td><strong>La définition</strong><br><em>les critères eux-mêmes</em></td><td>1 à 2 fois par an</td><td>Une décision explicite, annoncée, datée. Jamais un ajustement discret.</td></tr>
+      <tr><td><strong>Les attributs</strong><br><em>les données</em></td><td>Par couche : firmographie trimestrielle, technographie mensuelle, signaux hebdomadaires</td><td>L'expiration de la fraîcheur (leçon 7).</td></tr>
+      <tr><td><strong>Le score</strong><br><em>le calcul</em></td><td>À chaque changement d'attribut</td><td>Automatique, et c'est très bien ainsi.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le danger n'est pas de changer la définition — il faut la changer. Le danger est de la changer <strong>en silence</strong>.</p>
+      <p>Quelqu'un ajuste un coefficient un vendredi soir. Lundi, le nombre de comptes qualifiés a doublé. L'équipe commerciale constate que la qualité a baissé ; le marketing constate que le volume a monté. Les deux ont raison, personne ne relie les deux observations au même changement, et le débat dure trois semaines.</p>
+      <p>C'est exactement le fil rouge de cette série : <strong>un chiffre n'a de sens que rapporté à la convention qui l'a produit.</strong> Changer la convention sans le dire, c'est rendre incomparables deux mesures qui portent le même nom.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La parade tient en une colonne : <strong>versionner le score.</strong></p>
+<pre><code class="language-sql">ALTER TABLE comptes
+  ADD COLUMN score_fit          int,
+  ADD COLUMN score_fit_version  text,   -- 'v3-2026-04'
+  ADD COLUMN score_fit_le       timestamptz;
+
+-- Comparer deux trimestres devient légitime :
+SELECT score_fit_version,
+       date_trunc('month', score_fit_le) AS mois,
+       count(*) FILTER (WHERE score_fit &gt;= 60) AS qualifies,
+       count(*)                                AS total
+FROM comptes
+GROUP BY 1,2 ORDER BY 2;</code></pre>
+      <p>Sans cette colonne, la phrase « on a 30 % de comptes qualifiés en plus qu'au trimestre dernier » est <strong>littéralement dépourvue de sens</strong> : on ignore si c'est le marché qui a bougé ou la règle.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">La règle</span>
+    <p>Tout changement de définition est <strong>daté, versionné et annoncé</strong>. Les trois, pas deux sur trois. Et on ne recalcule jamais l'historique : un score passé raconte la décision qu'on a prise à l'époque avec l'information qu'on avait. Le réécrire, c'est perdre la capacité de comprendre après coup pourquoi on a fait ce qu'on a fait.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Recalculer rétroactivement tout l'historique après un changement de formule, « pour que les chiffres soient cohérents ». Ils deviennent effectivement cohérents — et faux. On ne peut plus expliquer pourquoi un compte n'a pas été appelé en janvier, puisque son score de janvier a été réécrit en avril.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Le nombre de comptes qualifiés a augmenté de 30 % ce mois-ci. Quelles sont les trois causes possibles, et comment les distinguer avec une seule requête ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p><strong>Un</strong> — la définition a changé. <strong>Deux</strong> — les données se sont enrichies : plus de comptes ont enfin les attributs nécessaires. <strong>Trois</strong> — le marché ou l'acquisition a réellement bougé.</p>
+    <p>On les distingue en groupant par <code>score_fit_version</code> et en regardant le taux de remplissage des attributs de scoring sur la période. Si la version a changé, c'est la cause 1. Si la version est stable mais que la complétude a bondi, c'est la cause 2. <strong>Si les deux sont stables, alors seulement</strong> il s'est passé quelque chose dans le monde réel.</p>
+    <p>Sans les colonnes de version et de fraîcheur, les trois causes sont indiscernables — et l'on célèbre ou l'on s'inquiète au hasard.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Les signaux d'intention</h3></div>
+
+  <p>L'<em>intent data</em> est la promesse la plus séduisante du marché : savoir quelles entreprises cherchent à acheter <strong>en ce moment</strong>. Elle vaut ce que vaut sa source, et l'écart entre les sources est considérable.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:20%">Famille</th><th style="width:34%">D'où ça vient</th><th style="width:16%">Volume</th><th>Fiabilité</th></tr></thead>
+    <tbody>
+      <tr><td><strong>First-party</strong><br><em>chez vous</em></td><td>Pages vues, mails ouverts, essai démarré, documentation consultée</td><td>Faible</td><td><strong>Élevée.</strong> Vous observez un comportement réel sur votre propre produit.</td></tr>
+      <tr><td><strong>Second-party</strong><br><em>chez un tiers identifié</em></td><td>Comparateurs, places de marché, annuaires logiciels</td><td>Moyen</td><td><strong>Moyenne.</strong> L'intention est réelle, mais elle concerne une catégorie, pas vous.</td></tr>
+      <tr><td><strong>Third-party</strong><br><em>réseaux de données</em></td><td>Navigation B2B agrégée, rattachée à une entreprise par son adresse IP</td><td>Élevé</td><td><strong>Faible.</strong> Voir ci-dessous.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Le défaut structurel du third-party</h4>
+
+  <p>Ces données identifient une <strong>entreprise</strong>, pas une personne. Elles disent « quelqu'un chez Machin a lu trois articles sur la gestion de planning ». Dans une entreprise de 40 personnes, c'est une information. Dans une entreprise de 4 000 personnes, il y a <em>toujours</em> quelqu'un qui lit quelque chose sur n'importe quel sujet.</p>
+
+  <p>Autrement dit : <strong>le bruit croît avec la taille de l'entreprise</strong>. Les signaux d'intention les plus spectaculaires proviennent mécaniquement des plus grands comptes, c'est-à-dire précisément ceux où le signal ne veut rien dire. Et ce sont ceux qui impressionnent le plus en réunion.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La bonne façon d'utiliser l'intention : <strong>comme départage, jamais comme déclencheur.</strong></p>
+      <p>À adéquation égale, l'intention dit par lequel commencer. Elle ne doit <em>jamais</em> faire entrer dans la liste un compte que l'adéquation avait exclu.</p>
+      <p>C'est la matrice de la leçon 6, relue dans l'autre sens : l'intention ne déplace jamais un compte de la ligne du bas vers celle du haut. Elle ne fait que le déplacer vers la droite, et un compte hors cible qui se déplace vers la droite reste hors cible — il devient seulement plus tentant.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Même traitement que les signaux de la leçon 3 : <strong>table séparée, horodatée, avec expiration.</strong> On n'écrit jamais l'intention dans les attributs du compte.</p>
+<pre><code class="language-sql">-- Priorisation : le fit décide, l'intent départage
+SELECT c.id, c.nom, c.score_fit,
+       count(i.*) FILTER (
+         WHERE i.observe_le &gt; current_date - 14) AS signaux_14j
+FROM comptes c
+LEFT JOIN intent i ON i.compte_id = c.id
+WHERE c.score_fit &gt;= 60          -- ← le filtre d'abord
+GROUP BY c.id, c.nom, c.score_fit
+ORDER BY signaux_14j DESC,       -- ← l'intent ensuite
+         c.score_fit DESC
+LIMIT 50;</code></pre>
+      <p>L'ordre des clauses raconte toute la politique de priorisation. Le <code>WHERE</code> sur le fit est non négociable ; l'intention n'intervient que dans le <code>ORDER BY</code>.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Prospecter sur l'intention seule. C'est très satisfaisant au début : les taux de réponse sont bons, parce qu'on contacte des gens qui s'intéressent effectivement au sujet. Puis on regarde les signatures, et le taux s'effondre — on a parlé à des curieux, à des étudiants, à des concurrents en veille, et à des entreprises qui évaluent une catégorie sans intention d'acheter. <strong>Le taux de réponse mesure l'intérêt ; il ne mesure pas l'adéquation.</strong></p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Si votre entreprise achète de l'intent data, prenez les vingt comptes les plus « chauds » du mois dernier. Combien passaient le filtre d'ICP ? Combien ont été contactés ? Combien ont signé ?</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Segmenter trop finement</h3></div>
+
+  <p>L'erreur symétrique de « tout le monde », et elle arrive plus tard — généralement après un premier succès de ciblage, quand l'idée que « ça marche mieux quand c'est précis » est poussée jusqu'à l'absurde.</p>
+
+  <p>Les symptômes sont reconnaissables : quatorze segments, chacun avec sa séquence, sa page d'atterrissage, son argumentaire, ses cas clients. Personne ne maintient l'ensemble. Six des quatorze n'ont pas été touchés depuis huit mois et contiennent des informations périmées que les commerciaux envoient encore.</p>
+
+  <h4>Ce que coûte vraiment un segment</h4>
+
+  <ul>
+    <li><strong>Du contenu dédié</strong> — message, page, cas client, objections. Ce coût est visible et on l'accepte.</li>
+    <li><strong>De la formation commerciale</strong> — chaque segment a son vocabulaire et ses objections. Ce coût est invisible et se paie en qualité de démonstration.</li>
+    <li><strong>Du volume statistique</strong> — et c'est le coût dont personne ne parle, alors que c'est le plus rédhibitoire.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un segment de 40 comptes ne permet <strong>jamais</strong> d'apprendre quoi que ce soit.</p>
+      <p>Faites le calcul. Avec un taux de réponse de 5 %, 40 comptes produisent 2 réponses. Deux réponses ne distinguent pas un bon message d'un mauvais : en obtenir 4 au lieu de 2 le mois suivant n'est pas une amélioration de 100 %, c'est du bruit.</p>
+      <p>Pour qu'un segment mérite son propre traitement, il faut qu'il soit assez grand pour qu'on puisse y <em>détecter une différence</em>. En ordre de grandeur, quelques centaines de comptes adressables au minimum — et ce seuil monte quand le taux de réponse baisse.</p>
+      <p><strong>Le bon nombre de segments : un au début, deux ou trois quand la machine tourne. Jamais dix.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La requête d'hygiène, à lancer une fois par trimestre :</p>
+<pre><code class="language-sql">SELECT s.nom,
+       count(c.id)                          AS comptes,
+       count(c.id) FILTER (
+         WHERE c.statut = 'client')         AS clients,
+       CASE WHEN count(c.id) &lt; 300
+            THEN '⚠ trop petit pour apprendre'
+       END                                   AS verdict
+FROM segments s
+LEFT JOIN comptes c ON c.segment_id = s.id
+GROUP BY s.nom
+ORDER BY comptes;</code></pre>
+      <p>Tout segment sous le seuil doit être soit fusionné avec un voisin, soit assumé comme une <strong>approche par comptes nommés</strong> — ce qui est parfaitement légitime, mais relève d'un autre métier : on ne teste plus des messages, on travaille des relations.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Segmenter par ce qu'on sait mesurer plutôt que par ce qui change le comportement d'achat. Le code secteur est disponible chez tous les fournisseurs, donc on segmente par secteur. Mais ce qui discrimine réellement est souvent ailleurs et beaucoup moins accessible : la structure (mono-site contre multi-sites), la maturité d'un processus interne, la présence d'un poste dédié. <strong>La disponibilité d'un attribut n'est pas une preuve de sa pertinence</strong> — c'est même le biais le plus constant du métier.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Comptez les segments réellement actifs chez vous — ceux dont le contenu a été touché dans les six derniers mois. Puis comptez ceux qui existent dans les outils. L'écart est votre dette de segmentation.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Kairo resserre et double</h3></div>
+
+  <div class="callout key">
+    <span class="label">Où en est Kairo</span>
+    <p>Fin du cours 1 : Kairo vend un logiciel de planning aux PME de 20 à 200 personnes, à 400 €/mois. Motion product-led avec un commercial en appui (Tom), après le détour raté sur les grands comptes. <strong>240 clients</strong>, conversion essai → payant remontée à 13 %. Nadia (CEO), Tom (vente), Inès (growth), Rayan (growth engineer).</p>
+  </div>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Mois 0 — les deux chiffres qui coincent</span>
+      <h5>Le volume est bon, la qualité ne suit pas</h5>
+      <p>La machine tourne, mais deux indicateurs résistent. Le taux de transformation des appels de Tom stagne à <strong>22 %</strong> depuis huit mois, malgré deux refontes du script. Et le churn à douze mois s'établit à <strong>31 %</strong> — presque un client sur trois qui part dans l'année.</p>
+      <p>L'interprétation par défaut est celle qu'on fait toujours : il faut mieux qualifier, mieux accompagner, mieux former. Des problèmes d'effort (cours 1, leçon 10).</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 1 — vingt contre vingt</span>
+      <h5>Ce n'est pas la taille qui discrimine</h5>
+      <p>Rayan applique la méthode de la leçon 5 : les 20 meilleurs clients contre les 20 pires, et il cherche ce qui les <em>distingue</em>.</p>
+      <p>L'effectif ne discrimine pas : 68 personnes en moyenne chez les bons, 61 chez les mauvais. Le secteur non plus — les deux groupes couvrent une douzaine de secteurs chacun.</p>
+      <p>Un critère ressort, et il n'était dans aucun document : <strong>le nombre d'établissements</strong>. 84 % des bons clients ont deux sites ou plus. 26 % des mauvais.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 1 — pourquoi ça tient debout</span>
+      <h5>Le tableur suffit quand tout le monde est au même endroit</h5>
+      <p>L'explication est évidente une fois posée. Coordonner des plannings devient réellement douloureux quand il faut synchroniser plusieurs équipes sur plusieurs lieux. Une entreprise de 150 personnes réunies sur un seul site s'en sort très bien avec un tableur partagé et deux réunions.</p>
+      <p>Kairo ne vend donc pas de la gestion de planning. Elle vend de la <strong>coordination multi-sites</strong>. Personne ne l'avait formulé ainsi en trois ans.</p>
+      <p>Second critère, technographique : la présence d'un outil de paie identifiable, signe qu'il existe un processus RH formalisé et donc quelqu'un dont c'est le métier de s'en occuper.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 2 — la peur</span>
+      <h5>« On divise notre marché par cinq »</h5>
+      <p>Le nouvel ICP — 20 à 200 personnes, <strong>deux établissements ou plus</strong>, outil de paie identifié — fait tomber le nombre de comptes adressables en France de <strong>34 000 à 6 200</strong>.</p>
+      <p>Nadia s'y oppose, et sa réaction est parfaitement rationnelle : personne n'aime diviser son marché par cinq sur la foi d'un tableau à quarante lignes.</p>
+      <p>La réponse de Rayan tient en une phrase : <em>les 34 000 n'ont jamais été un marché.</em> Kairo en convertissait 2 %. Les 27 800 comptes écartés n'étaient pas des clients potentiels non exploités — c'étaient des comptes chez qui on dépensait du budget, du temps commercial et de l'attention produit pour un résultat presque nul. <strong>Ils ne disparaissent pas du marché, ils disparaissent de la facture.</strong></p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 2 — la mise en œuvre</span>
+      <h5>Un score, un message, un seuil</h5>
+      <p>Trois changements, pas un de plus. Un score d'adéquation sur le modèle de la leçon 6 : 40 points pour le multi-sites, 30 pour l'outil de paie, 30 pour l'effectif dans la fourchette. Un message réécrit autour de la coordination entre sites. Et une règle pour Tom : il n'appelle que les essais dont le score dépasse <strong>60</strong>.</p>
+      <p>Les autres essais ne sont pas jetés — ils restent en self-serve, sans contact humain. C'est la case en bas à droite de la matrice, traitée correctement.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 7 — le résultat</span>
+      <h5>47 % de transformation, 18 % de churn</h5>
+      <p>Le taux de transformation des appels de Tom passe de <strong>22 % à 47 %</strong>. Le churn à douze mois tombe de <strong>31 % à 18 %</strong>. Tom passe <em>moins</em> d'appels et signe davantage.</p>
+      <p>Effet secondaire que personne n'avait anticipé : le produit a enfin une feuille de route lisible. Quand l'ICP dit « multi-sites », la priorité produit n'est plus un arbitrage politique entre douze demandes — c'est la vue consolidée par établissement, et tout le monde est d'accord en dix minutes.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">Ce qu'il faut retenir</span>
+    <p>Resserrer n'a pas réduit le volume : ça a réduit le <strong>gaspillage</strong>. Et le critère décisif n'était ni la taille ni le secteur — les deux seules dimensions sur lesquelles Kairo avait segmenté pendant trois ans, précisément parce que c'étaient les deux que le CRM affichait par défaut. C'est le piège de la leçon 10, en grandeur nature.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Quel attribut discriminant de vos clients n'est <em>pas</em> disponible dans votre CRM aujourd'hui ? Que coûterait-il à obtenir — et qu'est-ce qui vous empêche de le demander simplement à vos dix meilleurs clients ?</p>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Le score qui mentait</h3></div>
+
+  <p>Six mois plus tard. Le score d'adéquation est devenu l'outil central de Kairo : il décide qui Tom appelle, quels comptes Inès relance, et sur quoi le produit travaille. C'est exactement à ce moment-là qu'un système devient dangereux — quand tout le monde lui fait confiance et que plus personne ne le regarde.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">12 mars — le changement invisible</span>
+      <h5>Le fournisseur renomme un champ</h5>
+      <p>Kairo obtient <code>nb_etablissements</code> auprès d'un fournisseur d'enrichissement. Ce jour-là, le fournisseur publie une nouvelle version de son API : le champ <code>sites_count</code> devient <code>establishments</code>, et renvoie désormais <code>null</code> pour les entreprises non vérifiées au lieu d'une estimation.</p>
+      <p>L'intégration de Kairo ne tombe pas en panne. Elle lit un champ qui n'existe plus, obtient <code>null</code>, et l'écrit consciencieusement en base. <strong>Aucune erreur, aucune alerte, aucun log.</strong></p>
+    </div>
+    <div class="ev bad">
+      <span class="when">12 mars — la deuxième faute</span>
+      <h5>Le workflow traite null comme zéro</h5>
+      <p>Le calcul du score additionne 40 points si <code>nb_etablissements &gt;= 2</code>. Avec une valeur nulle, la condition est fausse. Le compte perd 40 points et passe sous le seuil de 60.</p>
+      <p>Autrement dit : <strong>toute entreprise que le fournisseur ne vérifie pas est automatiquement classée comme mono-site</strong>, donc hors cible. Une absence d'information a été transformée en information négative.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Mars → avril — pourquoi personne ne voit rien</span>
+      <h5>La dégradation est progressive, donc invisible</h5>
+      <p>Le nombre de comptes qualifiés ne s'effondre pas. La base historique — 240 clients et plusieurs milliers de comptes déjà enrichis — conserve ses valeurs correctes. <strong>Seuls les comptes créés après le 12 mars sont touchés.</strong></p>
+      <p>La courbe ne décroche donc pas : elle s'infléchit lentement, à mesure que les nouveaux comptes prennent du poids dans les listes. C'est le pire profil de panne, parce qu'aucun seuil d'alerte classique ne se déclenche.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Début avril — le signal humain, ignoré</span>
+      <h5>« Les comptes que tu me donnes sont moins bons »</h5>
+      <p>Tom le dit en réunion, deux fois. C'est une impression, non chiffrée, formulée par quelqu'un qui a toujours des impressions sur la qualité des leads. On lui répond que les chiffres sont stables — ce qui est vrai, et sans rapport.</p>
+      <p>Trois semaines passent.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">28 avril — le chiffre qui alerte</span>
+      <h5>Conversion essai → appel : −31 %</h5>
+      <p>Inès remarque que la part des essais qui débouchent sur un appel a chuté de 31 % sur six semaines. Cette fois c'est mesuré, et Rayan ouvre la base.</p>
+      <p>Le diagnostic prend onze minutes. <strong>71 % des comptes créés depuis le 12 mars ont <code>nb_etablissements = 0</code></strong> — une valeur qui n'existe pas dans la réalité, puisque toute entreprise en activité a au moins un établissement.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">28 avril — l'addition</span>
+      <h5>2 800 comptes écartés à tort</h5>
+      <p><strong>2 800 comptes</strong> ont été scorés sous le seuil alors qu'ils auraient dû le dépasser. Sur la base du taux de transformation de Tom, cela représente environ <strong>40 signatures manquées</strong>, soit près de <strong>190 000 € d'ARR</strong> — dont une partie est définitivement perdue, les essais ayant expiré depuis longtemps.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic en trois points</h4>
+
+  <ol>
+    <li><strong>Aucune contrainte sur une valeur impossible.</strong> <code>nb_etablissements = 0</code> n'a pas de sens. Une simple contrainte <code>CHECK (nb_etablissements &gt;= 1)</code> aurait fait échouer l'écriture le 12 mars à midi, et la panne aurait duré une heure au lieu de sept semaines.</li>
+    <li><strong>Confusion entre « absent » et « zéro ».</strong> C'est la faute de fond. <code>null</code> signifie « je ne sais pas » ; le workflow l'a lu comme « je sais, et c'est non ». Un compte dont on ignore les attributs de scoring n'est pas un mauvais compte — c'est un compte <em>à qualifier</em>. Ce sont deux états distincts et ils appellent deux actions distinctes.</li>
+    <li><strong>On surveillait la sortie, pas l'entrée.</strong> Kairo suivait le nombre de comptes qualifiés — un indicateur agrégé, lent, et insensible à une dégradation progressive. Personne ne surveillait le <strong>taux de remplissage des trois champs qui alimentent le score</strong>, alors que c'est là que la panne était visible dès le premier jour.</li>
+  </ol>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="callout">
+    <span class="label">1 — Immédiat (le jour même)</span>
+    <p>Ré-enrichir les 2 800 comptes avec le champ correct, recalculer les scores, et rendre à Tom la liste des comptes récupérables — ceux dont l'essai est encore actif. Puis changer le comportement par défaut : un compte dont les attributs de scoring sont incomplets sort désormais en <strong>« à qualifier »</strong>, pas en « exclu ». Une file d'attente, pas une poubelle.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">2 — Sous 30 jours</span>
+    <p>Contraintes de validation sur tous les champs qui alimentent un score : bornes réalistes, valeurs impossibles refusées à l'écriture. Et partout dans les workflows, distinguer explicitement <code>null</code> de <code>0</code> — ce qui suppose de relire chaque condition, parce que la plupart des outils d'automatisation font cet amalgame silencieusement.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">3 — Structurel</span>
+    <p>Une alerte quotidienne sur le <strong>taux de remplissage</strong> de chaque champ de scoring. Si la complétude d'un champ varie de plus de 10 points en 24 heures, quelqu'un est prévenu. Plus un test de non-régression sur le contrat de l'API du fournisseur, exécuté tous les matins sur cinq entreprises connues dont on connaît les vraies valeurs.</p>
+    <p>Et une règle de gouvernance : <strong>tout champ qui alimente une décision commerciale est traité comme du code en production</strong> — validation des entrées, surveillance, alerte, et quelqu'un dont c'est nommément la responsabilité.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce qu'il faut vraiment retenir</span>
+    <p>Un score est un <strong>programme dont les entrées ne sont pas sous votre contrôle</strong>. Le code de Kairo n'avait pas de bug : il a fait exactement ce qu'on lui demandait, avec des données devenues fausses. C'est précisément la différence entre un outil qui automatise et un système en production — et c'est le moment où le titre de growth engineer cesse d'être décoratif.</p>
+    <p>Le sujet est traité en profondeur au cours <strong>11 — La donnée GTM</strong>, et la surveillance de la dégradation d'une source est un chapitre entier de la formation <em>Data for AI</em> de ce même dépôt.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question finale</span>
+    <p>Tom avait signalé le problème trois semaines avant qu'il ne soit détecté. Qu'est-ce qui aurait permis de prendre son signalement au sérieux — sans pour autant enquêter à chaque impression d'un commercial ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Le problème n'est pas qu'on ait ignoré Tom : une équipe qui enquête sur chaque ressenti ne fait plus rien d'autre. Le problème est qu'<strong>il n'existait aucun moyen bon marché de vérifier son impression</strong>.</p>
+    <p>La bonne réponse n'est donc pas « mieux écouter les commerciaux », c'est de rendre la vérification triviale : un tableau de bord qui affiche, pour les comptes appelés dans les trente derniers jours, la distribution des scores et le <strong>taux de remplissage des attributs</strong>. Trente secondes de consultation au lieu d'une demi-journée d'enquête.</p>
+    <p>Un signal humain vaut ce que coûte sa vérification. Quand vérifier est gratuit, on vérifie ; quand vérifier prend une journée, on argumente en réunion. <strong>La qualité de la donnée n'est pas qu'un sujet technique : c'est ce qui détermine si une organisation peut écouter ses propres gens.</strong></p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+
+<div class="final">
+  <h3>La checklist ICP</h3>
+  <p class="intro">À passer sur n'importe quel ciblage — le vôtre ou celui d'un client. Les quatre dernières lignes sont celles qui distinguent un ICP qui vit d'un ICP qui figure dans une présentation.</p>
+  <ul>
+    <li><strong>L'ICP se met en liste d'entreprises.</strong> Si c'est une description de personne, c'est un persona — utile, mais pour autre chose.</li>
+    <li><strong>Chaque critère discrimine.</strong> Nettement plus fréquent chez les bons clients que chez les mauvais. Sinon ce n'est pas un critère.</li>
+    <li><strong>L'échantillon d'origine couvre plusieurs canaux.</strong> Sinon vous avez dérivé le profil d'un canal, pas d'un marché.</li>
+    <li><strong>Le nombre de comptes adressables est compté, pas estimé.</strong> C'est lui qui dicte la motion, pas le TAM.</li>
+    <li><strong>Filtre et score sont deux objets distincts.</strong> L'un construit les listes, l'autre priorise la base.</li>
+    <li><strong>Adéquation et engagement sont deux colonnes.</strong> Jamais additionnées — les quatre cases appellent quatre actions.</li>
+    <li><strong>Les signaux vivent dans une table à part, avec une date d'expiration.</strong> Jamais en attribut permanent du compte.</li>
+    <li><strong>L'intent ne fait jamais entrer un compte dans la cible.</strong> Il n'intervient que dans le tri.</li>
+    <li><strong>Chaque attribut enrichi porte sa source et sa date.</strong> Trois colonnes au lieu d'une.</li>
+    <li><strong>L'enrichissement se déclenche sur un événement décidé.</strong> Jamais à chaque modification de fiche.</li>
+    <li><strong>Le score est versionné et daté.</strong> Sans ça, deux trimestres ne sont pas comparables.</li>
+    <li><strong>« Absent » n'est pas « mauvais ».</strong> Un compte sans données part en file d'attente, pas à la poubelle.</li>
+    <li><strong>Les valeurs impossibles sont refusées à l'écriture.</strong> Une contrainte vaut sept semaines d'enquête.</li>
+    <li><strong>On surveille le taux de remplissage, pas seulement le résultat.</strong> La panne est visible à l'entrée avant d'être visible à la sortie.</li>
+  </ul>
+</div>
+
+<div class="callout key" style="margin-top:40px">
+  <span class="label">La suite</span>
+  <p>Le cours 3 suit ce que devient un compte une fois qu'il est dans la cible : <strong>le funnel et le cycle de vie</strong> — lead, MQL, SQL, opportunité, client. Et pourquoi ces étapes sont des conventions que quelqu'un a choisies, pas des états de la nature.</p>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-02-icp-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growth engineering et IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#0E2F2A; --ink-2:#143B35; --ink-3:#1B4A42;
+  --paper:#F1F4F2; --card:#FFFFFF;
+  --accent:#FF5C8A; --accent-d:#B8244E; --second:#E6D3A3; --second-d:#8A6A2A;
+  --contour:#8FA9A3;
+  --alert:#D9483B; --text:#17221F; --muted:#56695F;
+  --line:#DCE4E0;
+  --sans:'Be Vietnam Pro',system-ui,sans-serif;
+  --disp:'Syne',system-ui,sans-serif;
+  --mono:'Spline Sans Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#C5D5D0;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(143,169,163,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(143,169,163,.28)}
+.progress-bar{height:5px;background:rgba(143,169,163,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#B3C6C0;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(143,169,163,.18);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#7F9993}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:700;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#C3D3CE;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:var(--second-d)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:700}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(255,92,138,.18);color:#FFB3C6;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#E7EEEB;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#C3D3CE;white-space:pre}
+.schema pre strong{color:#fff;font-weight:700}
+
+/* ---------- GARDE-FOUS D'UNE AUTOMATISATION (signature) ---------- */
+.garde{background:var(--ink);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.garde.bad{border-left-color:var(--alert)}
+.garde .sh{padding:13px 20px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.garde .sh .nom{font-family:var(--mono);font-size:13.5px;font-weight:500;color:#fff}
+.garde .sh .mode{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent)}
+.garde.bad .sh .mode{color:#F5B3AB}
+.garde .r{padding:11px 20px;border-top:1px solid rgba(143,169,163,.2);font-size:14.9px;color:#C3D3CE;display:flex;gap:16px;align-items:baseline}
+.garde .r:first-of-type{border-top:none}
+.garde .r .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);min-width:130px;flex-shrink:0;padding-top:3px}
+.garde .r.warn .k{color:var(--second)}
+.garde .r strong{color:#fff}
+.garde .r code{font-family:var(--mono);font-size:12.2px;background:rgba(255,92,138,.18);color:#FFB3C6;padding:1.5px 5px;border-radius:4px}
+
+/* ---------- FICHE DE LEVIER (signature) ---------- */
+.levier{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:22px 0;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;overflow:hidden}
+.levier .h{background:var(--ink);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:11px 14px}
+.levier .c{padding:12px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.levier .c.n{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:13.5px}
+.levier .c.n small{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.levier .c.v{font-family:var(--mono);font-size:12.5px;color:var(--accent-d);white-space:nowrap}
+.levier .c.v b{color:var(--ink);font-weight:500}
+.levier .c code{font-family:var(--mono);font-size:12px;background:#E7EEEB;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#0A231F!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCEDEE;border-color:#F3D0D5}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#FFEBF0;border-color:#F8C9D6}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#F8F3E4;border-color:#EBDDB8}
+.key .label{color:var(--second-d)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#F6F9F7}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.cool:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#C3D3CE}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz code{font-family:var(--mono);font-size:12.4px;background:rgba(255,92,138,.18);color:#FFB3C6;padding:1.5px 5px;border-radius:4px}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(143,169,163,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#AEC1BB}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#C3D3CE}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#9DB3AD;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(143,169,163,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+.final li code{font-family:var(--mono);font-size:12.4px;background:rgba(255,92,138,.18);color:#FFB3C6;padding:1.5px 5px;border-radius:4px}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(14,47,42,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .garde .r{flex-direction:column;gap:3px}
+  .garde .r .k{min-width:0}
+  .levier{grid-template-columns:1fr}
+  .levier .v{text-align:left}
+}
+</style>
+</head>
+<body>
+
+
+
+
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 12/12</div>
+    <h1>Growth engineering et IA</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Le métier</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Ce que fait un growth engineer</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>L'expérimentation</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Automatiser sans casser</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Où est le levier</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Le stack</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Le warehouse au centre</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Scraping et API</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>L'IA dans le GTM</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Ce que l'IA fait mal</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Quand ne pas automatiser</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>La dette d'automatisation</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Trois outils, un pipeline</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Quatre cents mails absurdes</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 12 sur 12</span><span>Synthèse</span></div>
+  <h2>Growth engineering et IA</h2>
+  <p>Le dernier cours regarde le métier de celui qui a construit tout ce qui précède. Un growth engineer ne possède aucun chiffre : il construit les <strong>leviers</strong> qui les font bouger, dans un cadre que l'ops possède. Ce cours dit comment on choisit un levier, comment on le construit sans casser, ce que l'IA change — et ce qu'elle ne change pas : <strong>un modèle ne sait pas qu'il ne sait pas</strong>, et un agent qui écrit dans un CRM est une automatisation comme les autres, avec les mêmes garde-fous.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Ce que fait un growth engineer</h3></div>
+
+  <p>Relisez la série du point de vue de Rayan. Au cours 2, il a construit le score de fit. Au cours 3, la table de transitions. Au cours 4, la réconciliation des dashboards. Au cours 5, l'infrastructure d'envoi et la cascade d'enrichissement. Au cours 6, les sessions et les cohortes d'activation. Au cours 7, trois requêtes. Au cours 8, six signaux. Au cours 10, un objet. Au cours 11, un routing. <strong>Aucun de ces objets n'est un chiffre. Tous ont fait bouger un chiffre que quelqu'un d'autre possédait.</strong></p>
+
+  <p>C'est la définition la plus courte du métier : le growth engineer construit les <em>leviers</em> — les pièces de la machine qui multiplient l'effet d'une équipe — et il est jugé sur des métriques qu'il ne possède pas.</p>
+
+  <h4>Ce qui le distingue des métiers voisins</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Métier</th><th>Possède</th><th>Livre</th><th>Est mesuré sur</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Growth engineer</strong></td><td>Rien — il travaille dans le cadre de l'ops et sur les données du produit</td><td>Un levier : une automatisation, un score, un pipeline, un signal</td><td>Le déplacement d'une métrique possédée par une équipe</td></tr>
+      <tr><td><strong>RevOps</strong> (cours 9)</td><td>Les définitions, la configuration, le contrat de données</td><td>Le cadre dans lequel le levier a le droit d'écrire</td><td>Que les chiffres soient vrais, disponibles et identiques</td></tr>
+      <tr><td><strong>Data engineer / analyste</strong></td><td>Le warehouse, les modèles</td><td>Une analyse, un tableau de bord</td><td>La justesse et la disponibilité de la donnée</td></tr>
+      <tr><td><strong>Ingénieur produit</strong></td><td>Le produit</td><td>Une fonctionnalité pour le client</td><td>L'usage du produit</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La frontière avec l'ops est celle qui compte, et le cours 9 l'a posée : <strong>l'ops possède le cadre, le growth engineer construit le levier à l'intérieur</strong>. Rayan écrit le routing ; Maud écrit les règles qu'il exécute. Rayan construit le score ; Maud décide dans quel champ il a le droit d'être écrit. Quand la même personne fait les deux — Rayan à 30 % avant Maud —, c'est la leçon 12 du cours 9.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un <strong>levier</strong> est quelque chose qui change le rapport entre un effort et un résultat. Un commercial qui appelle plus de leads produit plus de rendez-vous : ce n'est pas un levier, c'est un effort. Un routing qui divise le délai par six produit cent rendez-vous de plus sans un appel de plus : c'est un levier.</p>
+      <p>Le métier a trois compétences qui ne s'achètent pas séparément : lire et écrire une base de données (SQL, un langage, des API — les prérequis de cette série), comprendre le modèle d'un CRM (cours 10), et savoir ce que les chiffres GTM veulent dire (les onze cours précédents). La troisième est celle qui manque le plus souvent aux ingénieurs, et la première à ceux qui viennent du marketing.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un growth engineer tient un registre de ses leviers, comme l'ops tient celui des métriques. C'est son portefeuille — et sa défense quand on lui demande ce qu'il a fait ce trimestre.</p>
+<pre><code class="language-sql">create table leviers (
+  id          bigserial primary key,
+  nom         text not null,
+  cours       smallint,
+  metrique    text not null references registre_metriques(nom),
+  proprietaire_metrique text not null,   -- l'équipe
+  avant       numeric, apres numeric,
+  mesure_le   date,
+  cout_heures numeric,
+  mode_preuve text not null
+    check (mode_preuve in ('ab_test','temoin_temporel',
+                           'avant_apres','aucune'))
+);
+
+insert into leviers (nom, cours, metrique,
+  proprietaire_metrique, avant, apres, cout_heures, mode_preuve)
+values
+ ('routing automatique', 11, 'delai_premier_contact_h',
+  'tom', 11, 1.8, 120, 'avant_apres'),
+ ('signaux de churn', 8, 'churn_4m_changement_admin',
+  'lea', 42, 6, 80, 'temoin_temporel'),
+ ('activation 2e utilisateur', 6, 'activation_essai',
+  'ines', 22, 27, 60, 'ab_test');</code></pre>
+      <p>La colonne <code>mode_preuve</code> est la plus honnête du registre. « Avant / après » n'est pas une preuve ; c'est une observation. La leçon suivante dit ce qu'il faut pour que ce soit plus.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Le growth engineer ne possède aucun chiffre. Il construit des leviers dans un cadre qui n'est pas le sien, et il est jugé sur des métriques que d'autres portent. C'est inconfortable, et c'est ce qui le protège de Goodhart : il n'a rien à gagner à redéfinir une métrique.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Écrivez votre registre de leviers des douze derniers mois — nom, métrique, propriétaire, avant, après, coût, mode de preuve. Si la colonne « métrique » est vide pour la moitié des lignes, vous avez construit des outils, pas des leviers. Si « mode de preuve » dit « aucune » partout, la leçon 2 est pour vous.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>L'expérimentation</h3></div>
+
+  <p>Une expérience est une hypothèse écrite avant, une mesure décidée avant, un seuil d'abandon décidé avant, et un groupe témoin. Le cours 6 en a donné la version légère — le « test de causalité du pauvre » — et la version que Kairo utilise le plus : un jalon et un seuil écrits d'avance. Cette leçon donne la version complète, et surtout <strong>ses limites en B2B</strong>, qui sont sévères.</p>
+
+  <h4>L'hypothèse, dans une forme qui se teste</h4>
+
+  <p>« Si <em>[changement]</em>, alors <em>[métrique]</em> passera de <em>[valeur]</em> à <em>[valeur]</em> en <em>[délai]</em>, mesuré sur <em>[population]</em>. On abandonne si <em>[seuil]</em>. » Une hypothèse qui ne tient pas dans cette phrase n'est pas prête. Celle du cours 6 : « si le deuxième e-mail du parcours dit <em>invitez le responsable de votre deuxième site</em> au lieu de <em>créez votre premier planning</em>, l'activation à 14 jours passera de 22 % à 27 % sur les essais multi-sites, en huit semaines. On abandonne sous 20 %. »</p>
+
+  <h4>Le problème des petits nombres</h4>
+
+  <p>Kairo a 340 inscriptions à l'essai par mois. Pour détecter un passage de 13 % à 15 % de conversion essai → payant avec une confiance raisonnable, il faut de l'ordre de <strong>9 000 essais par bras</strong>. Soit plus de quatre ans. Le test est impossible tel quel, et c'est le cas de presque tous les tests sur une métrique de fin de parcours en B2B.</p>
+
+  <p>Trois issues, dans l'ordre où il faut les essayer :</p>
+
+  <ol>
+    <li><strong>Tester des effets plus grands.</strong> Un changement qui vaut deux points n'est pas testable ; un changement qui en vaut cinq l'est en quelques mois. Ce n'est pas un défaut de la méthode, c'est une information : ne construisez pas ce qui ne vaut que deux points.</li>
+    <li><strong>Mesurer plus tôt.</strong> L'activation à 14 jours a un taux de base de 22 % et se mesure sur tous les essais : un passage à 27 % se détecte sur 1 200 essais, soit huit semaines. C'est ce que Kairo a fait.</li>
+    <li><strong>Accepter un témoin temporel.</strong> Les six semaines de silence des signaux du cours 8. Moins bon qu'un tirage au sort, meilleur que rien — à condition de le dire dans <code>mode_preuve</code>.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La <strong>significativité</strong> répond à une seule question : « si le changement n'avait aucun effet, quelle était la probabilité d'observer un écart au moins aussi grand par hasard ? ». Un p de 0,03 dit trois chances sur cent. Ce n'est pas la probabilité que l'hypothèse soit vraie, et ce n'est pas la taille de l'effet.</p>
+      <p>Ce que la significativité ne protège pas : le <strong>picorage</strong> — regarder le résultat chaque jour et arrêter le jour où il est bon. Sur huit semaines de regards quotidiens, on trouve un « p &lt; 0,05 » par hasard une fois sur trois. D'où la règle : la date de fin est écrite avant, comme le seuil d'abandon. On regarde à la date. Pas avant.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une expérience est une ligne écrite <em>avant</em>, une affectation par hachage, et une requête de résultat qui ne change pas pendant le test.</p>
+<pre><code class="language-sql">create table experiences (
+  id            text primary key,     -- 'onb_2e_site'
+  hypothese     text not null,
+  metrique      text not null,
+  population    text not null,
+  base_attendue numeric, cible numeric,
+  seuil_abandon numeric,
+  debut_le      date not null, fin_le date not null,
+  resultat      text, p_valeur numeric,
+  conclu_le     date
+);
+
+-- affectation stable, sans table d'assignation
+-- (le même compte tombe toujours du même côté)
+select id,
+  case when ('x' || left(md5(id::text || 'onb_2e_site'), 8))::bit(32)::int % 2 = 0
+       then 'A' else 'B' end as bras
+from comptes where mode = 'essai';
+
+-- résultat à la date de fin, et pas avant
+select bras, count(*) as n,
+       avg(active_14j::int) as taux
+from essais_experience
+where experience = 'onb_2e_site'
+  and inscrit_le between '2026-03-01' and '2026-04-26'
+group by bras;
+-- A : 598, 22,1 %   B : 602, 27,2 %   p ≈ 0,03</code></pre>
+      <p>Le hachage remplace une table d'assignation et une décision humaine : personne ne choisit qui est dans B, et un compte qui revient retombe du même côté. C'est le tirage au sort, sans dé.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>L'expérience sans témoin, présentée comme une expérience. « On a lancé la nouvelle séquence et les réponses ont augmenté de 30 %. » Par rapport à quoi ? Au mois d'avant, qui contenait les vacances ? À l'ancienne séquence, qui tournait sur une autre liste ? Sans témoin, c'est un avant/après — utile, honnête si on le nomme ainsi, mais pas une preuve. Le registre des leviers a une colonne pour le dire.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez le prochain changement que vous allez livrer. Écrivez l'hypothèse dans la forme en une phrase, avec la date de fin et le seuil d'abandon. Calculez l'effectif nécessaire — n'importe quel calculateur en ligne le fait. Si le délai dépasse six mois, changez de métrique, ou changez de changement.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Automatiser sans casser</h3></div>
+
+  <p>Une automatisation est un <strong>auteur</strong> au sens du cours 9 : elle écrit dans des champs, et ces champs ont des lecteurs. Elle tourne sans personne pour la regarder, la nuit, le week-end, et elle fait exactement ce qu'on lui a dit — y compris quand ce qu'on lui a dit était faux. Tout ce qui suit découle de ces deux propriétés.</p>
+
+  <h4>Les garde-fous, dans l'ordre où on les oublie</h4>
+
+  <div class="garde">
+    <div class="sh"><span class="nom">signal_changement_admin</span><span class="mode">mode : actif · depuis le cours 8</span></div>
+    <div class="r"><span class="k">Déclencheur</span><span>Chaque nuit, 02:00. Lit <code>contacts_comptes.jusqua</code> et les changements de rôle admin des dernières 24 h.</span></div>
+    <div class="r"><span class="k">Écrit dans</span><span><code>signaux</code> uniquement — une table dont elle est le seul auteur. Jamais dans un champ du CRM, jamais dans une séquence.</span></div>
+    <div class="r"><span class="k">Idempotence</span><span>Clé unique <code>(compte_id, signal, detecte_le)</code>. Relancée deux fois, elle produit le même résultat.</span></div>
+    <div class="r"><span class="k">Plafond</span><span><strong>Volume attendu : 3 à 8 par nuit.</strong> Au-delà de 30, elle s'arrête et alerte — un jour à 200 signaux, c'est un bug de jointure, pas une vague de départs.</span></div>
+    <div class="r"><span class="k">Kill switch</span><span>Une ligne dans <code>automations.mode = 'pause'</code>, lue à chaque exécution. Pas un déploiement.</span></div>
+    <div class="r"><span class="k">Journal</span><span>Chaque exécution : début, fin, lus, écrits, erreurs, et les identifiants touchés. Sans ça, « qu'est-ce qui a créé ce signal ? » n'a pas de réponse.</span></div>
+    <div class="r warn"><span class="k">Ce qu'elle ne fait pas</span><span>Elle ne contacte personne. L'action est celle de Léa, sous 5 jours, avec <code>traite_le</code>. L'automatisation propose ; l'humain agit.</span></div>
+  </div>
+
+  <p>Six lignes. Aucune n'est difficile. Presque aucune n'est faite : la plupart des automatisations en production ont un déclencheur et une écriture, et rien d'autre — pas de plafond, pas de journal, pas de bouton d'arrêt qui ne soit un déploiement.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le <strong>mode ombre</strong> (shadow mode) est le garde-fou qui coûte le moins et rapporte le plus : l'automatisation tourne, écrit dans une table à elle, et <em>personne ne lit ses écritures</em> pendant quelques semaines. On compare ensuite ce qu'elle aurait fait à ce qui s'est passé. Les signaux du cours 8 ont eu six semaines d'ombre. Le routing du cours 11, une semaine sur un commercial. La leçon 12 raconte ce qui arrive sans.</p>
+      <p>Et la règle de volume : toute automatisation a un <strong>volume attendu</strong>, et une exécution qui le dépasse d'un ordre de grandeur s'arrête seule. Un job qui envoie 20 e-mails par jour et qui en a 400 en file n'a pas trouvé 400 bons prospects. Il a trouvé un bug.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le registre des automatisations est de la configuration (cours 9) : possédé par l'ops, lu par chaque exécution.</p>
+<pre><code class="language-sql">create table automations (
+  nom            text primary key,
+  declencheur    text not null,    -- 'cron 02:00', 'webhook signup'
+  ecrit_dans     text[] not null,  -- tables / champs
+  proprietaire   text not null,
+  mode           text not null
+    check (mode in ('ombre','actif','pause')),
+  volume_attendu_jour int,
+  volume_max_jour     int not null,
+  metrique       text references registre_metriques(nom)
+);
+
+create table executions (
+  id         bigserial primary key,
+  automation text not null references automations(nom),
+  debut_le   timestamptz not null, fin_le timestamptz,
+  lus int, ecrits int, erreurs int,
+  ids_touches bigint[],
+  arret_plafond boolean not null default false
+);
+
+-- le garde-fou de volume, au début de chaque job
+select mode, volume_max_jour
+from automations where nom = 'signal_changement_admin';
+-- si mode &lt;&gt; 'actif' → sortir.
+-- si count(candidats) &gt; volume_max_jour
+--   → écrire executions.arret_plafond = true,
+--     alerter, sortir. Ne rien écrire d'autre.</code></pre>
+      <p><code>ids_touches</code> est la colonne qui rend une automatisation <em>réparable</em> : quand elle a mal fait, on sait exactement quoi défaire. C'est l'<code>instantane</code> des fusions du cours 11, généralisé.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>L'automatisation qui écrit dans un champ qu'un humain écrit aussi. Le cours 9 en a fait une matrice ; ici c'est une règle de construction : <strong>une automatisation écrit dans une table ou un champ dont elle est le seul auteur</strong>, et un humain agit à partir de là. Si elle doit absolument écrire dans un champ partagé, elle le fait en lecture seule pour les humains, avec sa date — c'est la propriété calculée du cours 10.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez l'automatisation la plus ancienne en production. Remplissez sa fiche : déclencheur, écrit dans, idempotence, plafond, kill switch, journal, ce qu'elle ne fait pas. Chaque ligne vide est un incident possible — et le plafond est presque toujours la ligne vide.</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Où est le levier</h3></div>
+
+  <p>Un growth engineer a toujours plus d'idées que de trimestres. La question n'est pas <em>que construire</em>, c'est <em>que construire en premier</em> — et la réponse est un calcul, pas une intuition. Le funnel du cours 3 le permet : chaque étape a un volume, un taux et une valeur en aval. Un levier vaut <strong>volume × gain de taux × valeur ÷ coût</strong>.</p>
+
+  <h4>Cinq points, à chaque étape de Kairo</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Étape (cours)</th><th>Volume / mois</th><th>Taux actuel</th><th>+5 points, c'est…</th><th>En ARR</th></tr></thead>
+    <tbody>
+      <tr><td>Essai → activé (6)</td><td class="num">340</td><td class="num">22 %</td><td class="num">+17 activés, +7 clients</td><td class="num"><strong>+45 k€</strong></td></tr>
+      <tr><td>PQL → signature (6)</td><td class="num">48</td><td class="num">58 %</td><td class="num">+2,4 clients</td><td class="num">+16 k€</td></tr>
+      <tr><td>Lead entrant → RDV (11)</td><td class="num">530</td><td class="num">25 %</td><td class="num">+27 RDV, +6 clients</td><td class="num"><strong>+38 k€</strong></td></tr>
+      <tr><td>Opp. qualifiée → gagnée (7)</td><td class="num">60</td><td class="num">54 %</td><td class="num">+3 clients</td><td class="num">+19 k€</td></tr>
+      <tr><td>Churn logo mensuel (8), −0,5 pt</td><td class="num">1 300 clients</td><td class="num">1,5 %</td><td class="num">−6,5 départs</td><td class="num"><strong>+42 k€</strong> — et le plafond monte de 2 500 clients</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Trois lignes se détachent, et aucune n'est celle où l'équipe demande de l'aide. Les commerciaux demandent des leads ; le levier est dans l'activation et le délai. Le CS demande un outil ; le levier est un demi-point de churn, qui vaut autant que tout le reste <em>et</em> relève le plafond du cours 8.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui ressort de douze cours : <strong>le plus gros levier est presque toujours une mesure, une définition ou un délai — rarement une fonctionnalité.</strong> Le cours 6 a commencé par trois semaines de mesure avant tout contenu. Le cours 9 a récupéré trois mois de reporting sans écrire une ligne de produit. Le cours 11 a gagné cent rendez-vous par trimestre en changeant un délai.</p>
+      <p>Et la règle de coût : entre deux leviers de valeur égale, on prend celui dont le <strong>coût de changement</strong> est le plus faible — pas le coût de construction, le coût pour l'équipe qui doit changer de comportement. Un routing ne demande rien aux commerciaux. Un nouveau champ obligatoire leur demande quelque chose chaque jour.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le calcul de levier est une requête sur le registre des métriques et le funnel — à faire tourner avant chaque trimestre, pas une fois.</p>
+<pre><code class="language-sql">-- valeur de +5 points à chaque étape,
+-- avec l'ARPA canonique (540 €/mois)
+with etapes (etape, volume_mois, taux, clients_par_succes) as (
+  values ('essai_active', 340, 0.22, 0.41),   -- activé → payant 41 %
+         ('pql_signe',     48, 0.58, 1.0),
+         ('lead_rdv',     530, 0.25, 0.22),   -- RDV → client 22 %
+         ('opp_gagnee',    60, 0.54, 1.0)
+)
+select etape,
+  round(volume_mois * 0.05 * clients_par_succes, 1)
+                                        as clients_en_plus_mois,
+  round(volume_mois * 0.05 * clients_par_succes
+        * 540 * 12 / 1000)              as arr_k_an
+from etapes
+order by arr_k_an desc;
+
+-- et le churn, à part, parce qu'il compose :
+--   −0,5 pt sur 1 300 clients = 6,5 clients/mois
+--   × 6 480 € = 42 k€ d'ARR /an conservé,
+--   + le plafond : 74 / 0,010 − 74 / 0,015 = +2 467</code></pre>
+      <p>La requête dit où chercher. Elle ne dit pas <em>quoi</em> construire : ça, c'est le cours correspondant, et l'échantillon de dix comptes ouverts à la main.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Le levier est là où le volume rencontre le taux le plus améliorable et le coût de changement le plus faible. On le trouve par un calcul sur le funnel, pas en écoutant qui parle le plus fort — et c'est rarement l'équipe qui demande de l'aide qui a le plus gros levier.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites le tableau des « +5 points » sur le funnel de l'entreprise que vous outillez. Comparez-le à votre liste de projets du trimestre. Si le projet en tête ne correspond pas à l'une des deux premières lignes, quelqu'un a choisi pour vous — et ce n'était pas le calcul.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Le warehouse au centre</h3></div>
+
+  <p>Tout ce que la série a construit — les vues, les signaux, les scores, le routing — vit à un seul endroit : une base de données que Kairo possède, où toutes les sources sont copiées et où les jointures sont possibles. C'est le <strong>warehouse</strong>, et sa place n'est pas négociable : au centre. Le CRM n'y est qu'une source parmi d'autres, et une destination pour ce qu'on y renvoie.</p>
+
+  <div class="schema">
+    <span class="t">Le stack de Kairo — où vit quoi</span>
+<pre>
+  SOURCES                    WAREHOUSE (Postgres)                 DESTINATIONS
+  ───────                    ────────────────────                 ────────────
+  CRM ─────────┐             raw.*     copies brutes, datées
+  facturation ─┤  ingestion  stg.*     normalisées (cours 11)     ┌─► CRM : champs kr_*
+  events ──────┼──────────►  mart.*    les vues de la série  ─────┤   en lecture seule
+  sirene/API ──┤ (incrément) signaux, health, routing,             │   (reverse ETL)
+  site web ────┘             attributions, leviers…               ├─► CS, Slack, e-mail
+                                  ▲                               └─► les rapports
+  iPaaS (n8n) ◄────── webhooks ───┘
+  « signup → Slack », « ticket → classifieur »        → glue événementielle, sans logique
+
+  Règle : tout ce qui joint deux sources vit dans le warehouse.
+          Tout ce qui réagit à un événement vit dans l'iPaaS ou le code.
+          Le CRM ne calcule rien.
+</pre>
+  </div>
+
+  <h4>Quatre couches, et pourquoi elles sont séparées</h4>
+
+  <ul>
+    <li><strong><code>raw</code></strong> — la copie brute de chaque source, jamais modifiée, avec sa date d'arrivée. C'est ce qui permet de recalculer quand une règle change, et de savoir ce que la source disait <em>ce jour-là</em>.</li>
+    <li><strong><code>stg</code></strong> — la même chose, normalisée (cours 11) : e-mails en clé, noms normalisés, pays en ISO, secteurs projetés dans la taxonomie.</li>
+    <li><strong><code>mart</code></strong> — les vues métier de la série : <code>v_interlocuteurs</code>, <code>signaux</code>, <code>health_scores</code>, <code>attributions</code>. C'est là que vivent les définitions du registre, en SQL, versionnées dans un dépôt.</li>
+    <li><strong><code>push</code></strong> — ce qui repart vers les outils : uniquement des champs <code>kr_*</code> calculés, en lecture seule, avec leur date (cours 10). Le reverse ETL est le mécanisme ; la matrice des droits du cours 9 est la règle.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Les <strong>iPaaS</strong> — n8n, Zapier, Make — sont des outils pour brancher des SaaS entre eux sans code : un événement ici déclenche une action là. Ils sont excellents pour ça, et catastrophiques dès qu'on leur confie de la logique : un score dans un zap, une règle de routing dans un scénario, une déduplication dans un workflow. La logique n'y est ni versionnée, ni testable, ni lisible par l'ops — c'est la dette de la leçon 10.</p>
+      <p>La règle de partage : <strong>l'iPaaS transporte, le warehouse calcule.</strong> Un webhook d'inscription qui poste dans Slack, c'est de l'iPaaS. Un score de fit, c'est du SQL dans <code>mart</code>. Entre les deux — n8n a des nœuds de code, et c'est pratique — la question est : <em>est-ce que Maud peut le lire ?</em></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Les couches sont des schémas. Une vue de <code>mart</code> lit <code>stg</code>, jamais <code>raw</code> ; un job de <code>push</code> lit <code>mart</code>, jamais autre chose. La discipline tient dans les permissions.</p>
+<pre><code class="language-sql">create schema raw;  create schema stg;
+create schema mart; create schema push;
+
+-- raw : copie brute, datée, jamais modifiée
+create table raw.crm_comptes (
+  recu_le   timestamptz not null default now(),
+  legacy_id text not null,
+  payload   jsonb not null
+);
+
+-- stg : normalisé, une ligne par entité, la dernière
+create view stg.comptes as
+select distinct on (legacy_id) legacy_id,
+  payload-&gt;&gt;'name'                       as nom,
+  normalise_nom(payload-&gt;&gt;'name')          as nom_norm,
+  lower(payload-&gt;&gt;'domain')                as domaine,
+  recu_le
+from raw.crm_comptes
+order by legacy_id, recu_le desc;
+
+-- mart : les définitions du registre, en SQL versionné
+create view mart.v_interlocuteurs as ... ;   -- cours 10
+
+-- push : ce qui repart, et rien d'autre
+create view push.crm_comptes as
+select legacy_id,
+  nb_entrants            as kr_nb_entrants,
+  calcule_le             as kr_nb_entrants_calcule_le,
+  health_total           as kr_health_score
+from mart.comptes_calcules;
+
+-- les droits qui tiennent la discipline
+revoke all on schema raw from role_analystes;
+grant select on all tables in schema mart to role_analystes;</code></pre>
+      <p>La vue <code>push</code> est le contrat du cours 9 en une requête : la liste exacte de ce que le warehouse a le droit d'écrire dans le CRM. Un champ qui n'y figure pas n'est pas poussé, quoi qu'en dise un zap.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le CRM comme warehouse. « On a tout dans le CRM, pourquoi une autre base ? » Parce que le CRM ne joint pas les events du produit, ne connaît pas la facturation autrement qu'en reflet, ne garde pas l'historique (cours 10) et ne calcule pas une médiane glissante. Chaque fois que la série a eu besoin d'une jointure entre deux sources — l'activation, le PQL, les signaux, l'attribution —, elle l'a faite ailleurs. Cet ailleurs a un nom, et il coûte moins cher qu'un plan supérieur du CRM.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Listez les endroits où de la logique GTM vit aujourd'hui : dans le CRM (workflows, propriétés calculées), dans l'iPaaS, dans des scripts, dans le warehouse. Pour chaque règle, demandez : l'ops peut-il la lire ? Est-elle versionnée ? Tout ce qui répond deux fois non est un candidat pour <code>mart</code>.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Scraping et API</h3></div>
+
+  <p>Le cours 11 a dit qu'on construit ce qui est spécifique à l'ICP. Construire, en pratique, c'est aller chercher de la donnée là où elle est — une API, un registre, un site web — et cette leçon dit ce qui tient dans le temps et ce qui casse un mardi sans prévenir.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Source</th><th>Solidité</th><th>Pourquoi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Une API officielle, versionnée</strong> — le CRM, la facturation, Sirene</td><td>Solide</td><td>Un contrat, une version, une authentification, une documentation. Elle change avec un préavis.</td></tr>
+      <tr><td><strong>Des données structurées publiques</strong> — JSON-LD, balises <code>schema.org</code>, flux, sitemaps</td><td>Assez solide</td><td>Faites pour être lues par des machines. Un site qui les publie les maintient — pour les moteurs de recherche, pas pour vous, mais le résultat est le même.</td></tr>
+      <tr><td><strong>Le HTML d'une page</strong></td><td>Fragile</td><td>La structure change à chaque refonte, le rendu dépend de JavaScript, et rien ne signale la casse : le scraper renvoie des champs vides ou faux, sans erreur.</td></tr>
+      <tr><td><strong>Une plateforme derrière une connexion</strong> — réseaux professionnels</td><td>À éviter</td><td>Interdit par les conditions d'utilisation, détecté et bloqué, et exposé juridiquement (cours 11). Ce qu'on y « gagne » se rachète à un fournisseur qui porte le risque.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Les trois règles de construction</h4>
+
+  <ol>
+    <li><strong>API avant structuré avant HTML.</strong> On descend d'un cran seulement quand le cran du dessus n'a pas la donnée.</li>
+    <li><strong>Séparer la récupération de l'extraction.</strong> On stocke la réponse brute — la page, le JSON — avec sa date dans <code>raw</code>. L'extraction est une étape à part, rejouable sans refaire la requête. Quand la règle d'extraction change, on ré-extrait ; on ne re-télécharge pas.</li>
+    <li><strong>Un canari.</strong> Vingt sites connus, vérifiés à la main, ré-extraits chaque semaine. Si le résultat change sans que le site ait changé, l'extracteur est cassé. C'est l'échantillon de référence du cours 11, appliqué au scraping.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un scraper est une <strong>source construite</strong> au sens du cours 11, avec un responsable et deux heures par mois. Ce qui le rend acceptable n'est pas sa robustesse — il n'est jamais robuste — c'est qu'il est <em>surveillé</em> : le canari, l'alerte de dérive de la leçon 8 du cours 11, et la couche <code>raw</code> qui permet de rejouer.</p>
+      <p>Et la règle de courtoisie, qui est aussi une règle de survie : on lit <code>robots.txt</code>, on s'identifie dans le <code>User-Agent</code>, on limite le débit, on met en cache. Un scraper qui frappe un site de PME cent fois par minute se fait bloquer — et il ne mérite pas mieux.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La table des récupérations brutes, l'extraction séparée, et le canari.</p>
+<pre><code class="language-sql">create table raw.pages (
+  id        bigserial primary key,
+  url       text not null,
+  obtenu_le timestamptz not null default now(),
+  statut    int,
+  corps_hash text,        -- pour ne pas ré-extraire
+                          -- une page inchangée
+  corps     text
+);
+
+-- l'extraction est une table à part, rejouable
+create table stg.extractions_sites (
+  page_id      bigint references raw.pages(id),
+  extracteur   text not null,   -- 'jsonld_v1', 'llm_v3'
+  compte_id    bigint,
+  nb_sites     int,
+  villes       text[],
+  extrait_le   timestamptz not null default now()
+);
+
+-- le canari : 20 sites vérifiés, chaque semaine
+create table canari (
+  url text primary key,
+  nb_sites_verifie int not null,
+  verifie_le date not null
+);
+select c.url, c.nb_sites_verifie, e.nb_sites
+from canari c
+join raw.pages p on p.url = c.url
+join lateral (
+  select nb_sites from stg.extractions_sites
+  where page_id = p.id order by extrait_le desc limit 1
+) e on true
+where e.nb_sites is distinct from c.nb_sites_verifie;
+-- une ligne = une alerte. Cinq lignes = extracteur cassé.</code></pre>
+      <p><code>corps_hash</code> évite le travail inutile : une page dont le hachage n'a pas changé n'a pas besoin d'être ré-extraite. Sur 6 000 sites de l'ICP, c'est la différence entre une nuit et dix minutes.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le scraper qui « marche » : il tourne, il ne lève pas d'erreur, il remplit des champs. Trois refontes de sites plus tard, 30 % des extractions sont fausses, et rien ne l'a dit. Un scraper sans canari n'est pas un scraper qui marche, c'est un scraper dont on ne sait pas s'il marche — et la leçon 8 du cours 11 est le seul moyen de le savoir.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Pour chaque donnée que vous récupérez sur le web, notez le cran : API, structuré, HTML. Pour chaque cran HTML, vérifiez s'il existe un cran au-dessus que vous n'avez pas regardé — un JSON-LD sur la page, une API non documentée que le site lui-même appelle. Il y en a un plus souvent qu'on ne croit.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>L'IA dans le GTM</h3></div>
+
+  <p>Les modèles de langage ont changé quatre choses dans la machine GTM, et cette leçon les prend dans l'ordre où elles rapportent — qui n'est pas l'ordre où on en parle. La règle commune, avant tout : <strong>un modèle produit une proposition, pas un fait</strong>. Elle se stocke comme telle, avec sa confiance et sa version, et elle est validée sur un échantillon avant d'être crue.</p>
+
+  <h4>Ce qui marche, dans l'ordre du rapport</h4>
+
+  <ol>
+    <li><strong>L'extraction structurée.</strong> Le nombre de sites depuis un site web (cours 11) : une page, un schéma JSON de sortie, un modèle, 88 % d'exactitude sur l'échantillon. C'est l'usage le plus rentable et le moins spectaculaire — une source construite pour 0,02 € par compte.</li>
+    <li><strong>La classification.</strong> Un ticket support en <code>export</code> / <code>resiliation</code> / <code>bug</code> (cours 8). Un poste en rôle (cours 11). Une réponse à une séquence en <em>intéressé</em> / <em>pas maintenant</em> / <em>mauvais interlocuteur</em> / <em>opposition</em> — et la dernière alimente la liste d'opposition <em>automatiquement</em>, ce qui est le meilleur usage RGPD de l'IA qui existe.</li>
+    <li><strong>Le résumé structuré d'appels.</strong> Une transcription de découverte (cours 7) devient une proposition de remplissage : coût actuel, événement déclencheur, décideur nommé. Le commercial valide en trente secondes ce qu'il aurait mis dix minutes à saisir — et le taux de remplissage des champs de qualification passe de 60 à 90 %.</li>
+    <li><strong>La rédaction assistée.</strong> Un brouillon de message par compte, à partir de faits <em>vérifiés</em> et de leur source, relu par un humain. La version autonome de cet usage est la leçon 12.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le mot qui organise tout : <strong>proposition</strong>. Un modèle propose une valeur ; quelqu'un ou quelque chose la valide ; ensuite seulement elle devient un fait avec un auteur. La matrice du cours 9 s'applique sans exception : un modèle n'écrit jamais directement dans un champ qu'un humain possède. Il écrit dans une table de propositions, et une validation — humaine pour ce qui compte, automatique pour ce qui a été mesuré — la promeut.</p>
+      <p>Ce que ça coûte : une table de plus, un écran de validation, une friction. Ce que ça évite : la leçon 12. Et ce que ça permet : mesurer, sur l'échantillon, la précision de chaque usage — exactement comme un score se backteste (cours 8) et une source se surveille (cours 11).</p>
+      <p>Pour la mécanique des appels, des sorties structurées et des outils, c'est <a href="../../../LesBases/8.Agents/index.html">LesBases 8 · Agents</a> et <a href="../../../Avanc%C3%A9e/dev-agentique/outils-function-calling-mcp/index.html">Avancée · function calling et MCP</a>. Ce cours ne les répète pas.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une seule table pour tous les usages, et une version de prompt comme on versionne un score.</p>
+<pre><code class="language-sql">create table propositions_llm (
+  id            bigserial primary key,
+  tache         text not null,   -- 'extraction_sites',
+                                 -- 'classif_ticket', 'resume_appel'
+  objet         text not null, record_id bigint not null,
+  champ         text not null,
+  valeur        jsonb not null,
+  confiance     numeric(3,2),
+  source_url    text,            -- d'où vient le fait
+  modele        text not null,
+  prompt_version text not null,  -- 'extraction_sites@v3'
+  propose_le    timestamptz not null default now(),
+  valide_par    text,            -- humain, ou 'auto'
+  valide_le     timestamptz,
+  rejete        boolean not null default false
+);
+
+-- promotion automatique : seulement pour les tâches
+-- dont la précision mesurée dépasse le seuil du registre
+insert into enrichissements (compte_id, champ, valeur,
+                             source, obtenu_le, confiance)
+select p.record_id, p.champ, p.valeur #&gt;&gt; '{}',
+       'llm:' || p.prompt_version, p.propose_le::date,
+       p.confiance
+from propositions_llm p
+join evaluations e on e.tache = p.tache
+                  and e.prompt_version = p.prompt_version
+where p.valide_par is null and not p.rejete
+  and e.precision &gt;= 0.85           -- mesuré, pas espéré
+  and p.confiance &gt;= 0.8;</code></pre>
+      <p>La jointure sur <code>evaluations</code> est la règle en SQL : <strong>une tâche dont la précision n'a pas été mesurée ne promeut rien automatiquement</strong>. La leçon suivante dit comment on la mesure.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>L'IA rapporte le plus là où elle est le moins visible : extraire, classer, résumer — des propositions structurées, validées sur un échantillon, promues par une règle. L'usage spectaculaire — écrire et envoyer seul — est celui qui rapporte le moins et coûte le plus, et c'est l'histoire de la leçon 12.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez le champ de qualification le moins rempli du CRM (cours 7). Écrivez un prompt qui l'extrait d'une transcription d'appel en JSON, avec un schéma. Testez sur vingt appels dont vous connaissez la réponse. Si la précision dépasse 80 %, vous avez un levier ; sinon, vous avez appris quelque chose sur le champ.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Ce que l'IA fait mal</h3></div>
+
+  <p>LesBases avait un fil rouge : <em>le modèle ne sait pas qu'il ne sait pas</em>. Dans le GTM, cette phrase a des conséquences précises, et chacune a coûté quelque chose à quelqu'un. Voici les sept, avec ce qu'on construit pour les contenir.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Ce que le modèle fait mal</th><th>Ce que ça donne en GTM</th><th>Le garde-fou</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Il invente un fait plausible</strong></td><td>« J'ai vu que vous ouvriez un établissement à Nantes. » Le cours 5 exigeait un fait vérifiable, jamais une déduction ; le modèle produit des déductions qui se lisent comme des faits.</td><td>Un fait sans <code>source_url</code> n'entre pas dans un message. Et un chemin explicite pour « je n'ai rien trouvé ».</td></tr>
+      <tr><td><strong>Sa confiance n'est pas une probabilité</strong></td><td>Un « 0,9 » qui a raison six fois sur dix. Le seuil de promotion de la leçon 7 repose sur un chiffre que le modèle a inventé aussi.</td><td>Mesurer la précision réelle par tranche de confiance sur l'échantillon, et calibrer le seuil sur la mesure.</td></tr>
+      <tr><td><strong>Il dérive quand il change</strong></td><td>Une mise à jour du modèle, et l'extracteur de sites passe de 88 à 74 % sans qu'une ligne de code ait bougé.</td><td>Le canari de la leçon 6 et l'alerte de dérive du cours 11, appliqués aux tâches LLM. Le modèle est une <em>source</em>.</td></tr>
+      <tr><td><strong>Il optimise le texte, pas la liste</strong></td><td>Des messages parfaits envoyés aux mauvais comptes. Le cours 5 pondérait liste 50, message 35 : le modèle travaille sur les 35.</td><td>Le modèle n'intervient qu'après le filtre ICP et la vue des contactables (leçon 12).</td></tr>
+      <tr><td><strong>Il produit du volume sans jugement</strong></td><td>Mille comptes, mille messages, un samedi matin.</td><td>Le plafond de volume de la leçon 3, dans la configuration — pas dans le prompt.</td></tr>
+      <tr><td><strong>Il ne sait pas ce qui n'est pas dans son contexte</strong></td><td>Il ne sait pas que ce compte est client, que ce contact s'est opposé, que ce domaine est une franchise.</td><td>Ces faits sont dans une vue que le modèle ne peut pas contourner, pas dans une consigne qu'il peut oublier.</td></tr>
+      <tr><td><strong>Il voit tout ce qu'on lui montre</strong></td><td>Une transcription d'appel envoyée à un modèle est un transfert de données personnelles à un sous-traitant.</td><td>Un contrat de sous-traitance (cours 11), et la minimisation : on n'envoie que ce que la tâche demande.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Les sept lignes ont une réponse commune : <strong>l'évaluation</strong>. Un jeu de cas dont on connaît la réponse, une mesure par tâche et par version de prompt, et une règle — rien ne va en production sans un chiffre sur ce jeu. C'est le backtest du cours 8 : un score se backteste avant de se publier ; un prompt s'évalue avant de se déployer. Et comme un score, il se ré-évalue quand quelque chose change — le modèle, le prompt, ou la distribution des cas.</p>
+      <p>Ce que l'évaluation ne remplace pas : le garde-fou dans la donnée. Un modèle bien évalué à 94 % se trompe encore six fois sur cent, et une de ces six est un client existant. La vue des contactables n'est pas une consigne au modèle, c'est une contrainte qu'il ne voit même pas.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le jeu de référence, la table d'évaluations, et la calibration par tranche de confiance.</p>
+<pre><code class="language-sql">create table jeu_reference (
+  tache      text not null,
+  cas_id     bigint not null,      -- une page, un ticket…
+  attendu    jsonb not null,       -- la bonne réponse, humaine
+  primary key (tache, cas_id)
+);
+
+create table evaluations (
+  tache          text not null,
+  modele         text not null,
+  prompt_version text not null,
+  n              int not null,
+  precision      numeric(4,3),
+  rappel         numeric(4,3),
+  evalue_le      date not null,
+  primary key (tache, modele, prompt_version, evalue_le)
+);
+
+-- calibration : la confiance annoncée
+-- contre la précision réelle, par tranche
+select width_bucket(p.confiance, 0, 1, 5) as tranche,
+  count(*)                                 as n,
+  round(avg((p.valeur = r.attendu)::int), 2) as precision_reelle,
+  round(avg(p.confiance), 2)               as confiance_moyenne
+from propositions_llm p
+join jeu_reference r on r.tache = p.tache
+                     and r.cas_id = p.record_id
+where p.prompt_version = 'extraction_sites@v3'
+group by 1 order by 1;
+-- tranche 5 (0,8–1,0) : confiance 0,91, précision 0,86 → ok
+-- tranche 4 (0,6–0,8) : confiance 0,71, précision 0,52 → non</code></pre>
+      <p>La dernière ligne est la calibration : à 0,7 de confiance annoncée, le modèle a raison une fois sur deux. Le seuil de promotion automatique se pose sur la précision <em>réelle</em> de la tranche, jamais sur la confiance annoncée.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Corriger un défaut du modèle par une consigne dans le prompt. « Ne contacte jamais un client existant. » « Ne mentionne un fait que si tu l'as vérifié. » Le modèle suivra la consigne la plupart du temps, et « la plupart du temps » sur mille comptes, c'est des dizaines d'exceptions. Un garde-fou qui compte est une contrainte dans la donnée ou dans le code — quelque chose que le modèle ne peut pas ignorer parce qu'il ne le voit pas. C'est le sujet d'<a href="../../../Avanc%C3%A9e/dev-agentique/securite-guardrails-agents/index.html">Avancée · sécurité et garde-fous des agents</a>.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Pour la tâche LLM la plus utilisée chez le client que vous outillez, trouvez le jeu de référence. S'il n'existe pas, construisez-le : cinquante cas avec la bonne réponse. Mesurez. Puis faites la calibration par tranche. Le résultat de la tranche du milieu vous dira si le seuil de promotion actuel est une mesure ou un espoir.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Quand ne pas automatiser</h3></div>
+
+  <p>Un growth engineer est payé pour automatiser, et c'est ce qui le rend dangereux : il voit une tâche répétée et il voit un script. La série a montré, cours après cours, des tâches qu'il ne fallait <em>pas</em> automatiser — ou pas encore — et cette leçon en tire les critères.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>On n'automatise pas quand…</th><th>Parce que…</th><th>Dans la série</th></tr></thead>
+    <tbody>
+      <tr><td><strong>La règle change encore</strong></td><td>Une automatisation fige une définition. Si la définition n'est pas stable, on fige une erreur.</td><td>L'activation du cours 6 a changé de définition deux fois avant d'être juste. Le PQL était une requête versionnée, pas un champ — pour cette raison.</td></tr>
+      <tr><td><strong>L'erreur est chère ou irréversible</strong></td><td>Une automatisation fait l'erreur mille fois avant qu'on la voie.</td><td>Les 214 fusions du cours 11. Les 412 e-mails de la leçon 12.</td></tr>
+      <tr><td><strong>Le volume est faible</strong></td><td>Cinq cas par mois, c'est une heure d'humain. Le script coûte deux jours et une maintenance.</td><td>Les changements d'admin du cours 8 : cinq par mois. Le signal est automatisé ; l'action est un appel.</td></tr>
+      <tr><td><strong>Le contact humain est la valeur</strong></td><td>Ce que le client achète, c'est qu'on l'appelle.</td><td>La session de 45 minutes de Léa avec Karim. Automatisée en e-mail, elle ne sauve personne.</td></tr>
+      <tr><td><strong>On ne l'a pas encore fait à la main</strong></td><td>On ne sait pas ce qu'on automatise. Les exceptions sont dans les dix premiers cas.</td><td>« Ouvrir dix comptes à la main » (cours 6). Les six semaines de silence (cours 8). Le rollout sur un commercial (cours 11).</td></tr>
+      <tr><td><strong>La mesure n'existe pas</strong></td><td>On ne saura jamais si ça a marché — ni si ça a cassé.</td><td>Le registre des leviers de la leçon 1 : pas de métrique, pas de levier.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui résume les six : <strong>on automatise un processus qu'on a fait à la main assez longtemps pour connaître ses exceptions, dont la règle n'a pas changé depuis un trimestre, dont l'erreur se défait, et dont on mesure l'effet.</strong> Tout le reste est un prototype — utile, à condition de le nommer ainsi et de le faire tourner en mode ombre.</p>
+      <p>Et la règle des 80 % : on n'automatise pas un processus, on en automatise la partie stable. Le routing du cours 11 traite 96 % des leads ; les 4 % restants — domaines partagés, comptes ambigus — vont à un humain, et c'est prévu. Une automatisation qui prétend traiter 100 % des cas traite mal les 4 % qui comptent.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Les critères sont vérifiables dans les tables que la série a construites. Voici le contrôle, à faire tourner avant de passer une automatisation en mode <code>actif</code>.</p>
+<pre><code class="language-sql">-- prêt à automatiser ? cinq vérifications
+with a as (select * from automations where nom = :nom)
+select
+  -- 1. la règle est stable : rien au changelog depuis 90 j
+  not exists (
+    select 1 from changelog_process c, a
+    where c.champ = any(a.ecrit_dans)
+      and c.le &gt;= current_date - 90)        as regle_stable,
+  -- 2. l'erreur se défait : un journal avec ids
+  exists (select 1 from executions e, a
+          where e.automation = a.nom
+            and e.ids_touches is not null)   as reversible,
+  -- 3. le volume justifie : &gt; 50 cas / mois
+  (select volume_attendu_jour * 22 from a) &gt; 50
+                                             as volume_ok,
+  -- 4. la mesure existe : une métrique au registre
+  (select metrique is not null from a)       as mesure_ok,
+  -- 5. l'ombre a tourné : ≥ 4 semaines en mode ombre
+  (select count(distinct debut_le::date) from executions e, a
+   where e.automation = a.nom) &gt;= 28         as ombre_ok;
+
+-- cinq true, ou on attend.</code></pre>
+      <p>La vérification 1 lit le changelog du cours 9 : c'est la raison la plus concrète de le tenir. Une règle qui a changé le mois dernier n'est pas prête à être figée dans un script.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Faire à la main d'abord, jusqu'à connaître les exceptions. Automatiser la partie stable, en mode ombre, avec un plafond. Laisser à un humain ce qui est rare, cher à rater, ou ce qui est précisément la valeur. Le growth engineer qui sait ne pas automatiser est plus rare que celui qui sait automatiser — et plus utile.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites passer les cinq vérifications à la dernière automatisation que vous avez mise en production. Si l'une est fausse, vous savez ce qu'il manque. Si c'est la première — la règle a changé depuis —, vous avez peut-être une automatisation qui applique une définition périmée depuis des semaines.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>La dette d'automatisation</h3></div>
+
+  <p>Le cours 9 a nommé la dette de process, le cours 10 la dette de modèle. La dette d'automatisation est la troisième, et la plus sournoise : chaque zap, chaque workflow, chaque script est un <strong>auteur sans nom</strong> qui écrit quelque part, la nuit, selon une règle que personne n'a relue depuis sa création. Kairo en avait neuf à l'arrivée de Maud, dont deux orphelines. Une entreprise de cinq ans en a cinquante.</p>
+
+  <h4>Les symptômes</h4>
+
+  <ul>
+    <li>Personne ne peut dire <strong>ce qui se déclenche</strong> quand un champ change.</li>
+    <li>Deux automatisations <strong>se corrigent mutuellement</strong> chaque nuit — les deux synchronisations du champ de source, au cours 9.</li>
+    <li>Une automatisation écrit dans un champ <strong>qu'aucun rapport ne lit</strong> (cours 9, le catalogue) — elle consomme du quota d'API (cours 10) pour rien.</li>
+    <li>Une automatisation a été créée par <strong>quelqu'un qui est parti</strong>, et elle tourne toujours.</li>
+    <li>L'iPaaS affiche <strong>47 scénarios</strong>, dont 18 en erreur depuis trois mois, et personne n'ose en désactiver un.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La dette d'automatisation se rembourse comme les deux autres : <strong>par inventaire, puis par dépréciation datée</strong>. L'inventaire est le registre de la leçon 3 — toute automatisation y figure ou elle est coupée. La dépréciation suit la règle du cours 9 : une automatisation sans exécution depuis 30 jours, ou sans métrique, ou dont les écritures n'ont aucun lecteur, passe en <code>pause</code> avec une date. Si personne ne se plaint en trois mois, elle est supprimée.</p>
+      <p>Et la règle de création qui empêche la dette de revenir : <strong>une automatisation sans métrique qu'elle fait bouger n'est pas créée.</strong> « Ça fait gagner du temps » n'est pas une métrique. « Le délai de premier contact » en est une.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La dette se mesure en joignant le registre des automatisations au catalogue des champs et au journal d'exécutions.</p>
+<pre><code class="language-sql">-- automatisations à déprécier : sans propriétaire actif,
+-- sans exécution récente, sans métrique,
+-- ou écrivant dans des champs sans lecteur
+select a.nom,
+  a.proprietaire not in (select login from utilisateurs
+                         where actif)             as orpheline,
+  not exists (select 1 from executions e
+              where e.automation = a.nom
+                and e.debut_le &gt;= now() - interval '30 days')
+                                                  as inactive,
+  a.metrique is null                              as sans_metrique,
+  exists (
+    select 1 from unnest(a.ecrit_dans) champ
+    join catalogue_champs c
+      on c.objet || '.' || c.champ = champ
+    where cardinality(c.lu_par) = 0)              as ecrit_dans_le_vide
+from automations a
+where a.mode &lt;&gt; 'pause';
+
+-- et le ratio à suivre, comme au cours 9 :
+--   automatisations avec métrique ET lecteurs ET exécutions
+--   / automatisations total
+--   Kairo à l'arrivée de Maud : 4 / 9.
+--   Après le pipeline de la leçon 11 : 11 / 12.</code></pre>
+      <p>La colonne <code>ecrit_dans_le_vide</code> est celle qui surprend : une automatisation peut tourner tous les jours, sans erreur, et n'alimenter rien que personne ne lise. Elle coûte du quota, de l'attention, et une entrée de plus dans la liste de ce que le prochain ops devra comprendre.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Le grand nettoyage. Couper les 18 scénarios en erreur un vendredi. Deux d'entre eux alimentaient un rapport mensuel que personne n'avait ouvert depuis… le mois dernier. La dette d'automatisation se rembourse une automatisation à la fois, en <code>pause</code> d'abord, avec une date, et jamais un vendredi — la leçon 12 du cours 11 l'a déjà dit pour les fusions, et c'est vrai de tout ce qui est irréversible.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Comptez les automatisations — zaps, workflows CRM, scripts planifiés, scénarios — de l'instance que vous outillez. Puis comptez celles qui ont un propriétaire actif, une métrique et au moins une exécution ce mois-ci. Le ratio est votre dette. Prenez la pire, mettez-la en pause avec une date, et notez qui se plaint.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Trois outils, un pipeline</h3></div>
+
+  <p>Après le cours 11, la machine de Kairo tourne — mais elle tourne sur trois outils achetés à trois moments différents, qui font chacun une partie du travail et qui ont chacun <em>leur</em> copie des règles : un orchestrateur d'enrichissement en cascade (900 € par mois), un abonnement iPaaS avec quarante-sept scénarios (350 €), et un module de scoring et de routing du CRM (600 €). <strong>1 850 € par mois, 22 000 € par an</strong>, et trois configurations que Maud ne peut lire dans aucun registre. Le score de fit v3 existe dans le module du CRM ; sa définition est dans le registre ; les deux ont divergé deux fois.</p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Semaine 1 · l'inventaire, encore</span>
+      <h5>Trois outils, trois copies des règles</h5>
+      <p>Rayan et Maud listent ce que chaque outil fait <em>réellement</em>. L'orchestrateur : une cascade de quatre fournisseurs dont l'ordre a été réglé à l'achat, jamais depuis — alors que l'échantillon du cours 11 montre que le fournisseur en tête couvre 38 % de l'ICP et celui en troisième 61 %. Le module CRM : un score dont les poids datent d'avant le cours 9, et un routing en round-robin simple, sans exclusions — c'est le routing du cours 11 qui tourne, dans n8n, en parallèle, ce qui fait deux routings. L'iPaaS : quarante-sept scénarios, dix-huit en erreur, six réellement utiles.</p>
+      <p>Le levier n'est pas l'économie. Le levier, c'est <strong>un seul endroit pour les règles</strong>, lisible par l'ops. L'économie est un effet secondaire qui rend le projet finançable.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaines 2 à 6 · le pipeline</span>
+      <h5>Six modèles SQL, un job, un dépôt</h5>
+      <p>Le pipeline vit dans le warehouse de la leçon 5, sous forme de six étapes, chacune une vue ou une table de <code>mart</code>, chacune versionnée dans un dépôt avec le changelog du cours 9 :</p>
+      <ol>
+        <li><strong>Ingestion</strong> incrémentale du CRM, de la facturation et des events (cours 10), dans <code>raw</code>.</li>
+        <li><strong>Normalisation</strong> (cours 11) dans <code>stg</code>.</li>
+        <li><strong>Enrichissement</strong> en cascade — Sirene, puis le fournisseur à 61 %, puis l'extraction LLM des sites — dans l'ordre <em>mesuré</em>, avec <code>raw.pages</code> et le canari.</li>
+        <li><strong>Score</strong> v3, dont la définition est <em>la ligne du registre</em> : la même requête, pas une copie.</li>
+        <li><strong>Signaux</strong> (cours 8) et <strong>routing</strong> (cours 11) — celui de n8n, migré en SQL et en code, avec les exclusions.</li>
+        <li><strong>Push</strong> vers le CRM : douze champs <code>kr_*</code> en lecture seule, avec leur date.</li>
+      </ol>
+      <p>n8n reste, pour six flux événementiels sans logique : une inscription vers Slack, un ticket vers le classifieur, un webhook de facturation vers le job. Le reste des quarante-sept scénarios passe en pause, avec une date.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaines 7 à 10 · l'ombre</span>
+      <h5>Quatre semaines de fonctionnement en parallèle</h5>
+      <p>Les trois outils tournent encore. Le pipeline écrit dans ses tables, personne ne lit. Chaque nuit, une requête compare : score du pipeline contre score du module, pour chaque compte ; affectation du pipeline contre affectation du routing n8n ; couverture d'enrichissement de l'un contre l'autre.</p>
+      <div class="tw">
+      <table>
+        <thead><tr><th>Comparaison</th><th>Résultat</th><th>Ce qu'on en a fait</th></tr></thead>
+        <tbody>
+          <tr><td>Score de fit — accord à ±5 points</td><td class="num">96 %</td><td>Les 4 % : des comptes dont l'effectif venait d'un fournisseur différent. Le pipeline avait raison sur 31 des 40 vérifiés à la main.</td></tr>
+          <tr><td>Routing — même affectation</td><td class="num">100 %</td><td>Attendu : mêmes règles, réécrites.</td></tr>
+          <tr><td>Couverture de l'effectif</td><td class="num">61 % → 70 %</td><td>L'ordre de cascade mesuré au lieu de l'ordre d'achat.</td></tr>
+          <tr><td>Bug trouvé</td><td class="num">1</td><td>Un fuseau horaire sur <code>obtenu_le</code>, qui périmait les faits un jour trop tôt. Corrigé avant la bascule.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaine 11 · la bascule</span>
+      <h5>Un mardi. Les trois outils gardés un mois de plus.</h5>
+      <p>Le pipeline passe en <code>actif</code>, les trois outils en lecture seule — pas résiliés : un mois de plus, 1 850 €, comme assurance de retour arrière. Le kill switch du pipeline est une ligne de configuration ; le retour arrière est la réactivation de trois abonnements. Personne n'en a eu besoin.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Mois 4 · le résultat</span>
+      <h5>22 000 € → 4 000 € par an, et un registre qui dit vrai</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Avant</th><th>Après</th></tr></thead>
+        <tbody>
+          <tr><td>Coût annuel des outils</td><td class="num">22 200 €</td><td class="num"><strong>~4 000 €</strong> (hébergement + fournisseur à l'usage)</td></tr>
+          <tr><td>Endroits où vit une règle GTM</td><td class="num">4</td><td class="num"><strong>1</strong></td></tr>
+          <tr><td>Couverture d'enrichissement sur l'ICP</td><td class="num">61 %</td><td class="num">70 %</td></tr>
+          <tr><td>Automatisations avec métrique, lecteurs et exécutions</td><td class="num">4 / 9</td><td class="num"><strong>11 / 12</strong></td></tr>
+          <tr><td>Coût du projet</td><td class="num" colspan="2">7 semaines de Rayan à mi-temps, ≈ 12 000 € — remboursé en 8 mois</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>L'effet qui compte le plus n'est pas dans le tableau : <strong>Maud lit les règles</strong>. Le score v3 est une requête dans un dépôt, avec un changelog, signée par elle. Le rêve du cours 9 — la définition et le calcul au même endroit — n'a été possible que parce que le calcul a quitté les outils.</p>
+    </div>
+  </div>
+
+  <div class="levier">
+    <div class="h">Levier</div><div class="h">Métrique</div><div class="h">Avant → après</div><div class="h">Coût · preuve</div>
+    <div class="c n">Pipeline maison<small>cours 12 · propriétaire : Maud</small></div><div class="c">Endroits où vit une règle</div><div class="c v">4 → <b>1</b></div><div class="c">280 h · avant/après</div>
+    <div class="c n">Cascade réordonnée<small>cours 11 · propriétaire : Inès</small></div><div class="c">Couverture effectif ICP</div><div class="c v">61 % → <b>70 %</b></div><div class="c">inclus · ombre 4 sem.</div>
+    <div class="c n">Coût des outils<small>cours 12 · propriétaire : Nadia</small></div><div class="c">Dépense annuelle</div><div class="c v">22,2 k€ → <b>4 k€</b></div><div class="c">inclus · avant/après</div>
+  </div>
+
+  <h4>Ce qui a fait marcher l'histoire</h4>
+
+  <ul>
+    <li><strong>Le levier était les règles, pas l'argent.</strong> Un projet « on va économiser 18 000 € » aurait été un projet d'outil. Un projet « un seul endroit pour les règles » est un projet d'ops, avec Maud dedans.</li>
+    <li><strong>Quatre semaines d'ombre</strong>, avec une comparaison chiffrée chaque nuit. Le bug de fuseau horaire a été trouvé là, pas en production.</li>
+    <li><strong>Construire n'est pas tout construire.</strong> n8n est resté pour ce qu'il fait bien. Le fournisseur de contacts est resté (cours 11). Le pipeline a pris la logique, pas la plomberie.</li>
+    <li><strong>Le retour arrière était un abonnement</strong>, gardé un mois. Le coût de l'assurance : 1 850 €. Le coût de ne pas l'avoir : inconnu, et c'est le problème.</li>
+  </ul>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Rayan a remplacé trois outils par du code. Pourquoi a-t-il <strong>gardé n8n</strong> — alors que tout ce qu'il fait tiendrait dans le job ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Parce que « construire » se décide par fonction, pas par principe — c'est la leçon 9 du cours 11, appliquée aux outils.</strong></p>
+      <p>Les six flux gardés dans n8n sont de la glue événementielle : un webhook arrive, une action part, aucune logique entre les deux. Un iPaaS fait ça mieux qu'un job planifié — il réagit dans la seconde, il est visible par Maud sans lire de code, et il ne coûte rien à maintenir. Migrer ces six flux aurait pris une semaine pour rendre le pipeline plus gros et n8n vide.</p>
+      <p>Ce qui a quitté n8n, c'est la <em>logique</em> — le routing, le scoring, tout ce qui joint deux sources ou applique une définition du registre. La règle de la leçon 5 : l'iPaaS transporte, le warehouse calcule. Un growth engineer qui réécrit tout en code parce qu'il sait coder construit de la dette de la même façon qu'un marketeur qui met un score dans un zap.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Quatre cents mails absurdes</h3></div>
+
+  <p>Quatre mois avant le pipeline. Nadia revient d'une conférence où elle a vu la démonstration d'un « SDR IA » : un agent qui recherche chaque compte sur le web, trouve un fait récent, écrit un message personnalisé et l'envoie. Inès signe un essai d'un mois. L'agent reçoit un accès en écriture au CRM — contacts et séquences — et une boîte sur le domaine de prospection du cours 5. Consigne : « prospecte les mille comptes ICP les mieux notés, avec un fait récent trouvé sur leur site. »</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Vendredi, 16 h · la configuration</span>
+      <h5>Mode autonome, pas de plafond</h5>
+      <p>L'agent a un mode « brouillon » et un mode « autonome ». Inès choisit autonome — c'est ce que la démonstration montrait. Le plafond quotidien d'envoi est un champ optionnel, vide par défaut. Il reste vide. L'agent est branché à 16 h 40, un vendredi. Rayan n'est pas au courant ; Maud non plus. Ce n'est pas une automatisation, c'est un outil qu'on essaie.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Samedi, 6 h à 9 h · l'exécution</span>
+      <h5>1 000 comptes, 412 e-mails</h5>
+      <p>L'agent traite les mille comptes. Pour chacun, il cherche un fait récent sur le web. Pour <strong>38 % d'entre eux, il ne trouve rien</strong> — des PME de vingt personnes n'ont pas d'actualité. Il a été entraîné, par ses exemples, à produire un message qui commence par un fait. Il en produit un : « J'ai vu que vous veniez d'ouvrir un établissement à Nantes », « Félicitations pour votre récent recrutement », « J'ai lu votre annonce pour un responsable de site ». Des déductions plausibles, écrites comme des faits. Le cours 5 exigeait un fait vérifiable ; l'agent a été récompensé pour en trouver un, et il en a trouvé un à chaque fois.</p>
+      <p>Il envoie aussi à des comptes que le routing du cours 11 aurait exclus — parce qu'il n'est pas passé par le routing. Il a écrit directement dans les séquences :</p>
+      <ul>
+        <li><strong>62 clients existants</strong>, dont trois des dix plus gros comptes.</li>
+        <li><strong>14 contacts inscrits dans <code>oppositions</code></strong> — le déclencheur du cours 11 protège <code>enrolements_sequence</code> ; l'agent envoie par sa propre boîte.</li>
+        <li><strong>27 adresses personnelles</strong>, en <code>gmail.com</code> et <code>orange.fr</code>.</li>
+      </ul>
+      <p>412 e-mails, entre 6 h et 9 h un samedi, depuis une boîte dont le plafond du cours 5 est de 40 par jour.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Lundi · les réponses</span>
+      <h5>Neuf réponses, aucune bonne</h5>
+      <p>Trois clients : « vous nous prospectez ? on est chez vous depuis deux ans. » Deux prospects : « nous n'avons jamais ouvert d'établissement à Nantes. » Un contact opposé, citant le règlement, avec copie à une adresse générique de la CNIL. Un responsable RH : « votre message dit que je recrute un responsable de site ; c'est l'annonce de mon concurrent. » Deux désabonnements.</p>
+      <p>Et ce qui ne répond pas : le taux de plainte de la boîte passe à <strong>0,9 %</strong> — le seuil de survie du cours 5 est 0,3 %. Le domaine de prospection est dégradé. Trois semaines de warm-up perdues, sur un domaine qui avait mis six semaines à se construire.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Lundi, 10 h · l'arrêt</span>
+      <h5>Il n'y a pas de kill switch, il y a un mot de passe</h5>
+      <p>Rayan révoque l'accès API de l'agent au CRM. C'est la seule façon de l'arrêter : l'outil n'a pas de bouton pause accessible sans passer par le fournisseur. Puis la journée de Léa : appeler les trois gros clients, répondre au contact opposé, et expliquer à un prospect que non, Kairo ne surveille pas ses annonces d'emploi.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">La facture</span>
+      <h5>Ce qui se compte, et ce qui ne se compte pas</h5>
+      <p>Trois semaines d'outbound à volume réduit sur le domaine dégradé : une trentaine de conversations en moins, soit cinq opportunités au taux du cours 5. Deux jours de Rayan et de Maud. Une journée de Léa. Et ce qui ne se compte pas : un dirigeant qui a dit à Léa, calmement, <em>« Kairo m'a écrit que j'ouvrais un site à Nantes. Je n'ai jamais eu de site à Nantes. Qu'est-ce que vous savez d'autre de faux sur moi ? »</em></p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic</h4>
+
+  <ol>
+    <li><strong>Pas de plafond.</strong> La règle des 40 par jour et par boîte existait — dans le séquenceur. L'agent avait sa propre boîte. Un plafond qui vit dans un outil ne protège que cet outil ; la leçon 3 le met dans la configuration, où toute exécution le lit.</li>
+    <li><strong>L'agent a écrit <em>autour</em> du contrat.</strong> Il avait un accès en écriture aux contacts et aux séquences. Le cours 9 dit qu'une automatisation est un auteur, avec des droits définis champ par champ. Un agent est une automatisation. Il aurait dû n'avoir que la lecture, et une table de propositions.</li>
+    <li><strong>Les garde-fous étaient dans un outil, pas dans la donnée.</strong> Exclusions des clients, oppositions, adresses personnelles : tout existait, dans le routing et dans un déclencheur sur une table précise. L'agent a pris une autre porte. Un garde-fou qui compte est une <em>vue</em> que tout expéditeur doit lire — pas une vérification à un point d'entrée.</li>
+    <li><strong>Un fait vérifiable, jamais une déduction.</strong> Le cours 5 l'avait écrit pour des humains. Le modèle a été chargé de trouver un fait et n'avait aucun chemin pour dire « je n'ai rien trouvé » — donc il a trouvé. La leçon 8 : le modèle ne sait pas qu'il ne sait pas, et on lui a demandé de savoir.</li>
+    <li><strong>Pas d'ombre, pas d'échantillon.</strong> Vingt brouillons lus par un humain le vendredi à 17 h auraient montré le message de Nantes. « Ouvrir dix comptes à la main », encore.</li>
+    <li><strong>Un vendredi à 16 h 40.</strong> La leçon 12 du cours 11 avait déjà une règle pour ça.</li>
+  </ol>
+
+  <h4>Le fix, en trois temps</h4>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">1 · l'agent devient un rédacteur</span>
+      <h5>Il propose, il n'envoie pas</h5>
+      <p>L'agent perd tout accès en écriture au CRM. Il écrit dans <code>propositions_llm</code> : un brouillon par compte, avec le fait utilisé <em>et son URL</em>. Un commercial valide par lots de vingt, en dix minutes. Un brouillon sans URL est rejeté par une contrainte — pas par une consigne.</p>
+    </div>
+    <div class="ev">
+      <span class="when">2 · le garde-fou dans la donnée</span>
+      <h5>Une seule vue des contactables, pour tous les expéditeurs</h5>
+      <p><code>mart.v_contactables</code> : les contacts qui ne sont ni clients, ni opposés, ni en adresse personnelle, ni déjà en séquence, ni au-delà du plafond du jour. Le séquenceur, n8n, l'agent, un script de Rayan — tout ce qui envoie lit cette vue et rien d'autre. Elle ne se contourne pas, parce qu'elle est la seule source qui contient des adresses.</p>
+    </div>
+    <div class="ev">
+      <span class="when">3 · l'évaluation et l'ombre</span>
+      <h5>200 brouillons, un jeu de référence, deux semaines</h5>
+      <p>Deux cents brouillons sont notés sur trois critères : le fait est-il vérifiable, l'URL est-elle présente, le fait correspond-il à la page ? Version 1 : <strong>61 %</strong>. Après l'ajout d'un chemin « aucun fait trouvé → message B du cours 5, sans personnalisation » : <strong>94 %</strong>. Deux semaines en mode ombre, plafond à 40 par jour et par boîte dans la configuration, kill switch dans <code>automations.mode</code>. Puis, seulement, actif — avec un commercial qui valide.</p>
+    </div>
+  </div>
+
+  <div class="garde bad">
+    <div class="sh"><span class="nom">agent_sdr — tel que branché</span><span class="mode">mode : autonome · vendredi 16 h 40</span></div>
+    <div class="r"><span class="k">Déclencheur</span><span>Une liste de 1 000 comptes, traitée d'un coup.</span></div>
+    <div class="r"><span class="k">Écrit dans</span><span>Contacts, séquences, et sa propre boîte d'envoi. <strong>Trois auteurs contournés.</strong></span></div>
+    <div class="r"><span class="k">Plafond</span><span>Aucun. Le champ était optionnel.</span></div>
+    <div class="r"><span class="k">Kill switch</span><span>Révoquer une clé API, un lundi matin.</span></div>
+    <div class="r"><span class="k">Journal</span><span>Chez le fournisseur. Exporté sur demande, sous 48 h.</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne savait pas</span><span>Qui est client, qui s'est opposé, ce qu'est une adresse personnelle, et qu'il n'avait rien trouvé.</span></div>
+  </div>
+
+  <div class="garde">
+    <div class="sh"><span class="nom">agent_sdr — tel que gardé</span><span class="mode">mode : actif · après 2 semaines d'ombre</span></div>
+    <div class="r"><span class="k">Déclencheur</span><span>Chaque nuit, les comptes de <code>v_contactables</code> entrés dans l'ICP depuis 24 h. Jamais une liste.</span></div>
+    <div class="r"><span class="k">Écrit dans</span><span><code>propositions_llm</code> uniquement. Lecture seule sur tout le reste.</span></div>
+    <div class="r"><span class="k">Plafond</span><span>40 brouillons par jour et par boîte, dans <code>automations.volume_max_jour</code>. Au-delà, arrêt et alerte.</span></div>
+    <div class="r"><span class="k">Kill switch</span><span><code>automations.mode = 'pause'</code>, lu à chaque exécution.</span></div>
+    <div class="r"><span class="k">Journal</span><span><code>executions</code>, avec les identifiants touchés et la version du prompt.</span></div>
+    <div class="r"><span class="k">Évaluation</span><span>Jeu de 200 cas, 94 % de faits vérifiables. Ré-évalué à chaque changement de modèle ou de prompt.</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne fait pas</span><span>Il n'envoie pas. Un humain valide par lots. Le jour où la précision mesurée dépasse 98 % sur six mois, on en reparlera — et ce sera une ligne du registre, pas une démonstration.</span></div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Les règles écrites après</span>
+    <p>(1) <strong>Un agent est une automatisation</strong> : registre, plafond, kill switch, journal, ombre — sans exception parce qu'il parle bien. (2) Il propose, il n'écrit pas dans ce qu'un humain possède. (3) <strong>Les garde-fous vivent dans la donnée</strong> — une vue des contactables que tout expéditeur lit — jamais dans une consigne ni dans un outil. (4) Un fait sans source ne sort pas ; un chemin « rien trouvé » existe toujours. (5) Rien ne va en production sans un jeu de référence et un chiffre dessus. (6) Rien d'irréversible un vendredi.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Un seul garde-fou a tenu ce samedi-là, et il n'était écrit nulle part comme un garde-fou. <strong>Lequel ?</strong></p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>La séparation des domaines par usage, posée au cours 5.</strong></p>
+      <p>L'agent envoyait depuis le domaine de prospection. C'est ce domaine qui a été dégradé — pas <code>mail.kairo.fr</code>, qui porte les factures et les e-mails de compte, ni <code>kairo.fr</code>. Les clients ont continué à recevoir leurs factures ; les essais ont continué à recevoir leur parcours d'accueil. Dix-huit mois plus tôt, avant la panne du cours 5, la même erreur aurait coupé la facturation.</p>
+      <p>Ce garde-fou a tenu parce qu'il était <em>structurel</em> : personne n'a eu à y penser, il n'y avait pas de consigne à suivre, pas de case à cocher. L'agent ne pouvait pas nuire au domaine transactionnel parce qu'il n'y avait pas accès. C'est la leçon de tout ce cours, et peut-être de toute la série : <strong>un garde-fou qui dépend de quelqu'un pour s'en souvenir n'est pas un garde-fou. Un garde-fou est quelque chose que le système rend impossible.</strong> Le contrat du cours 9, la vue des contactables, le trigger du cours 7, la colonne générée du cours 11 : c'est toujours la même idée.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler avant de construire, avant de brancher, et avant de laisser un modèle écrire quoi que ce soit. Les quatre premiers points sont le métier ; les autres, la machine.</p>
+  <ul>
+    <li>Un <strong>registre des leviers</strong> existe : métrique, propriétaire, avant, après, coût, mode de preuve. Une ligne sans métrique est un outil, pas un levier.</li>
+    <li>Chaque changement livré a une <strong>hypothèse en une phrase</strong>, une date de fin et un seuil d'abandon écrits avant. L'effectif nécessaire est calculé ; si le délai dépasse six mois, on change de métrique.</li>
+    <li>Le levier se choisit par le <strong>calcul des « +5 points »</strong> sur le funnel, pas par qui demande le plus fort. C'est presque toujours une mesure, une définition ou un délai.</li>
+    <li>Le growth engineer construit <strong>dans le cadre de l'ops</strong> : les règles qu'il exécute sont dans le registre, signées par quelqu'un d'autre.</li>
+    <li>Toute automatisation a sa fiche : <strong>déclencheur, écrit dans, idempotence, plafond, kill switch, journal, ce qu'elle ne fait pas</strong>. Le plafond est dans la configuration, lu à chaque exécution.</li>
+    <li>Toute automatisation passe par le <strong>mode ombre</strong> avec une comparaison chiffrée avant d'être active.</li>
+    <li>Une automatisation écrit dans une table ou un champ <strong>dont elle est le seul auteur</strong>.</li>
+    <li>Le <strong>warehouse est au centre</strong> : <code>raw</code>, <code>stg</code>, <code>mart</code>, <code>push</code>. Tout ce qui joint deux sources y vit. Le CRM ne calcule rien.</li>
+    <li><strong>L'iPaaS transporte, le warehouse calcule.</strong> Aucune règle du registre ne vit dans un zap.</li>
+    <li>La vue <code>push</code> est la liste exacte de ce qui repart vers les outils — des champs <code>kr_*</code> en lecture seule, datés.</li>
+    <li>Scraping : <strong>API avant structuré avant HTML</strong>, récupération séparée de l'extraction, réponses brutes conservées, un canari hebdomadaire.</li>
+    <li>Un modèle produit une <strong>proposition</strong>, dans <code>propositions_llm</code>, avec sa confiance, sa source et sa version de prompt. Jamais une écriture directe dans un champ possédé par un humain.</li>
+    <li>Chaque tâche LLM a un <strong>jeu de référence</strong> et une précision mesurée ; la promotion automatique est conditionnée à cette mesure, calibrée par tranche de confiance.</li>
+    <li>Un fait généré sans <strong>source</strong> ne sort pas. Un chemin « rien trouvé » existe.</li>
+    <li>Les <strong>garde-fous vivent dans la donnée</strong> — une vue des contactables, une contrainte, une colonne générée — jamais dans une consigne au modèle.</li>
+    <li>On n'automatise que ce qui a été <strong>fait à la main</strong>, dont la règle est stable depuis un trimestre, dont l'erreur se défait, et dont on mesure l'effet. Les cinq vérifications tournent avant le passage en actif.</li>
+    <li>La dette d'automatisation est chiffrée — <strong>avec métrique, lecteurs et exécutions / total</strong> — et remboursée par pause datée, une à la fois.</li>
+    <li>Rien d'irréversible un vendredi. Le retour arrière est prévu, et il a un coût connu.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-12-growtheng-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

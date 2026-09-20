@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La rétention et l'expansion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#12383F; --ink-2:#1A4650; --ink-3:#225560;
+  --paper:#F0F4F4; --card:#FFFFFF;
+  --accent:#FF6B57; --accent-d:#B9402F; --second:#B49CE8; --second-d:#6A4DB3;
+  --contour:#8CA9AD;
+  --alert:#D6453D; --text:#1C2628; --muted:#5D6F72;
+  --line:#DDE5E5;
+  --sans:'Nunito Sans',system-ui,sans-serif;
+  --disp:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'Fira Code',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#C9D8DA;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(140,169,173,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(140,169,173,.28)}
+.progress-bar{height:5px;background:rgba(140,169,173,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#B6C9CC;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(140,169,173,.18);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#7E9599}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:700;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#C4D3D5;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:var(--second-d)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:700}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(255,107,87,.16);color:#FFB3A6;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#E9EFEF;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#C4D3D5;white-space:pre}
+.schema pre strong{color:#fff;font-weight:700}
+
+/* ---------- FICHE DE SIGNAL (signature) ---------- */
+.signal{background:var(--ink);border-radius:12px;margin:22px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.signal.bad{border-left-color:var(--alert)}
+.signal .sh{padding:13px 20px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.signal .sh .nom{font-family:var(--mono);font-size:13.5px;font-weight:500;color:#fff}
+.signal .sh .avance{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent)}
+.signal.bad .sh .avance{color:#F4A59E}
+.signal .r{padding:11px 20px;border-top:1px solid rgba(140,169,173,.2);font-size:14.9px;color:#C4D3D5;display:flex;gap:16px;align-items:baseline}
+.signal .r:first-of-type{border-top:none}
+.signal .r .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--contour);min-width:136px;flex-shrink:0;padding-top:3px}
+.signal .r.warn .k{color:var(--second)}
+.signal .r strong{color:#fff}
+.signal .r code{font-family:var(--mono);font-size:12.2px;background:rgba(255,107,87,.16);color:#FFB3A6;padding:1.5px 5px;border-radius:4px}
+
+/* ---------- COMPOSITION D'UN SCORE (signature) ---------- */
+.grade{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:26px 0;overflow:hidden}
+.grade .gh{background:var(--ink);color:#fff;padding:12px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grade .gh .tot{color:var(--accent)}
+.grade .c{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;padding:13px 20px;border-top:1px solid var(--line);align-items:center;font-size:15px}
+.grade .c .nom{font-family:var(--disp);font-weight:700;color:var(--ink);font-size:14.5px}
+.grade .c .bar{height:9px;background:#E9EFEF;border-radius:5px;overflow:hidden}
+.grade .c .bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.grade .c.off .bar i{background:#B9C6C8}
+.grade .c.off .nom{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.grade .c .note{grid-column:1 / -1;font-size:14px;color:var(--muted);line-height:1.55}
+.grade .c .note code{font-family:var(--mono);font-size:12px;background:#E9EFEF;padding:1.5px 5px;border-radius:4px;color:var(--ink)}
+.grade .c .note strong{color:var(--ink)}
+.grade .c .w{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#0D2A30!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCEFED;border-color:#F3D5D0}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#FFF0EC;border-color:#F8D3C9}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#F1ECFB;border-color:#DDD2F3}
+.key .label{color:var(--second-d)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#F7FAFA}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.cool:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#C4D3D5}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz code{font-family:var(--mono);font-size:12.4px;background:rgba(255,107,87,.16);color:#FFB3A6;padding:1.5px 5px;border-radius:4px}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(140,169,173,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#AFC0C3}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#C4D3D5}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#9AAFB3;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(140,169,173,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+.final li code{font-family:var(--mono);font-size:12.4px;background:rgba(255,107,87,.16);color:#FFB3A6;padding:1.5px 5px;border-radius:4px}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(18,56,63,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .signal .r{flex-direction:column;gap:3px}
+  .signal .r .k{min-width:0}
+  .grade .c{grid-template-columns:1fr}
+  .grade .c .w{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 8/12</div>
+    <h1>La rétention et l'expansion</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Ce qu'on garde</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Garder coûte moins cher que gagner</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>Onboarding et activation</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Le churn et ses définitions</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>L'expansion</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Prédire</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Le health score</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Pourquoi il prédit mal</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Les signaux avant le churn</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>La NRR, juge de paix</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Churn logo, churn revenu</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Un problème produit d'abord</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>Le compte rattrapé</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Le churn à 40 k€ en vert</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 8 sur 12</span><span>Bloc motions</span></div>
+  <h2>La rétention et l'expansion</h2>
+  <p>Ce qui se passe <strong>après</strong> la signature, et pourquoi c'est là que se décide la taille finale de l'entreprise. Le churn n'est pas une fuite dans un seau : c'est un <strong>plafond</strong>. Et le health score, l'outil censé le prévenir, est le plus souvent un pari jamais vérifié — un score construit sur les données qu'on avait sous la main, pas sur celles qui prédisent.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Garder coûte moins cher que gagner</h3></div>
+
+  <p>Kairo a maintenant deux moteurs d'acquisition et un forecast qui tient. Environ 1 250 clients, un peu plus de 8 M€ d'ARR, et chaque mois <strong>74 nouveaux clients</strong> : une cinquantaine en libre-service (cours 6), le reste par les commerciaux (cours 7). Sur le tableau de bord, la courbe des clients monte. Tout va bien.</p>
+
+  <p>Le même mois, <strong>22 clients partent</strong>. Personne ne les compte au même endroit que les nouveaux, parce que personne n'est payé pour ça. Et pourtant ces 22 clients-là décident de quelque chose que les 74 ne décident pas : <strong>la taille que Kairo ne dépassera jamais</strong>.</p>
+
+  <h4>Le churn n'est pas une fuite, c'est un plafond</h4>
+
+  <p>L'image habituelle est celle du seau percé : on verse des clients par le haut, il en fuit par le bas. Elle est juste, mais elle cache la conséquence arithmétique qui compte. Si vous ajoutez chaque mois un nombre fixe de clients <em>A</em>, et que vous en perdez chaque mois une proportion fixe <em>c</em> de ceux que vous avez, le nombre de clients ne monte pas indéfiniment. Il converge vers une valeur où les entrées égalent les sorties :</p>
+
+  <div class="schema">
+    <span class="t">Le plafond de clients</span>
+<pre>
+  Chaque mois :   clients(n+1) = clients(n) + A − c × clients(n)
+
+  À l'équilibre : A = c × clients      →      clients* = A / c
+
+  Kairo :  A = 74 nouveaux / mois,  c = 1,8 % / mois
+
+           clients* = 74 / 0,018 = <strong>4 111 clients</strong>
+
+  ─────────────────────────────────────────────────────────────
+  Aujourd'hui : 1 250     Dans 2 ans : ~2 700     Jamais : 4 200
+</pre>
+  </div>
+
+  <p>Kairo peut acquérir 74 clients par mois pendant dix ans : elle ne dépassera pas 4 100 clients. Pas parce que le marché est saturé — le cours 2 a compté 6 200 comptes dans l'ICP — mais parce qu'à ce niveau, 1,8 % de 4 100 fait 74, et les sorties absorbent les entrées.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Churn mensuel</th><th>Plafond à 74 nouveaux/mois</th><th>Écart avec 1,8 %</th></tr></thead>
+    <tbody>
+      <tr><td class="num">2,5 %</td><td class="num">2 960 clients</td><td class="num">−1 150</td></tr>
+      <tr><td class="num"><strong>1,8 %</strong></td><td class="num"><strong>4 111 clients</strong></td><td class="num">—</td></tr>
+      <tr><td class="num">1,5 %</td><td class="num">4 933 clients</td><td class="num">+820</td></tr>
+      <tr><td class="num">1,2 %</td><td class="num">6 167 clients</td><td class="num">+2 050</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Lisez la dernière ligne : passer de 1,8 % à 1,2 % de churn mensuel, sans ajouter un seul client de plus par mois, relève le plafond de <strong>2 000 clients</strong> — soit 13 M€ d'ARR au tarif moyen. Aucun projet d'acquisition de l'histoire de Kairo n'a jamais valu ça.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La rétention, c'est <strong>la part des clients d'une période donnée qui sont encore là plus tard</strong>. Le churn est son complément : la part qui est partie.</p>
+      <p>Le mot est employé par tout le monde avec des définitions différentes — le board pense en revenu annuel, le CS pense en comptes, le produit pense en utilisateurs actifs. Les trois ont raison et ne parlent pas de la même chose. C'est le sujet de la leçon 3.</p>
+      <p>Ce que dit l'arithmétique et que personne ne dit dans les réunions : <strong>l'acquisition décide de la vitesse, la rétention décide de la destination.</strong></p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Tout part d'une table que le cours 4 a déjà posée : un abonnement a un début, une fin, et un montant.</p>
+<pre><code class="language-sql">create table abonnements (
+  id         bigserial primary key,
+  compte_id  bigint not null references comptes(id),
+  debut_le   date not null,
+  fin_le     date,               -- null = toujours actif
+  mrr        numeric(10,2) not null
+);
+
+-- churn logo mensuel : perdus dans le mois
+-- sur présents au 1er du mois
+with mois as (
+  select date_trunc('month', d)::date as m
+  from generate_series('2026-01-01','2026-12-01',
+                       interval '1 month') d
+)
+select m,
+  count(*) filter (where debut_le &lt; m
+     and (fin_le is null or fin_le &gt;= m))  as presents,
+  count(*) filter (where fin_le &gt;= m
+     and fin_le &lt; m + interval '1 month')   as perdus
+from mois cross join abonnements
+group by m order by m;</code></pre>
+      <p>Notez le dénominateur : <strong>présents au 1er du mois</strong>, ce qui inclut ceux qui partiront dans le mois. C'est une convention. Le cours 4 en a montré quatre autres, toutes défendables, qui donnent quatre chiffres différents.</p>
+    </div>
+  </div>
+
+  <h4>Ce que coûte un client perdu</h4>
+
+  <p>On dit « garder coûte moins cher que gagner » comme un proverbe. Voici les deux chiffres qui en font un fait, avec l'économie de Kairo posée au cours 4 : ARPA 540 €/mois, marge brute 72 %, soit <strong>389 €/mois de contribution</strong>.</p>
+
+  <ul>
+    <li><strong>Remplacer</strong> un client perdu coûte un CAC : quelques centaines d'euros en libre-service, près de 2 900 € par l'outbound (cours 5). Ce coût est payé <em>avant</em> le premier euro.</li>
+    <li><strong>Perdre</strong> un client au 14<sup>e</sup> mois au lieu du 40<sup>e</sup>, c'est 26 mois × 389 € = <strong>10 100 € de contribution</strong> qui ne viendront jamais — et qui étaient déjà dans la LTV avec laquelle on a justifié le CAC.</li>
+  </ul>
+
+  <p>En face, un appel de 40 minutes d'une personne du customer success coûte une trentaine d'euros. La question n'est pas de savoir si la rétention est rentable. C'est de savoir <strong>quels clients appeler</strong>, et c'est tout le module 2.</p>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Comparer un churn mensuel à un churn annuel en multipliant par douze. 1,8 % par mois ne fait pas 21,6 % par an, mais 1 − (0,982)<sup>12</sup> = <strong>19,6 %</strong> — et l'écart grandit avec le taux. Plus grave : comparer son churn à un « benchmark SaaS » sans savoir s'il est mensuel, annuel, logo ou revenu. Les quatre existent, et les écarts entre eux sont plus grands que l'écart entre une bonne et une mauvaise entreprise.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur l'instance que vous outillez, calculez le plafond : nouveaux clients mensuels moyens des six derniers mois, divisé par le churn logo mensuel moyen. Comparez-le à l'objectif de clients à trois ans qui figure dans le plan. Si le plafond est en dessous, le plan est faux — et il n'y a aucun budget d'acquisition qui le rende vrai.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>Onboarding et activation</h3></div>
+
+  <p>Le cours 6 a posé l'activation d'un <em>essai</em> : trois plannings dont un créé par un deuxième utilisateur. Cette leçon parle de ce qui vient après la signature, et qui décide de la première année : <strong>les quatre-vingt-dix premiers jours d'un client payant</strong>.</p>
+
+  <p>Un client qui vient de signer a acheté une promesse. Tant que la promesse n'est pas tenue dans son quotidien, il est un client <em>administrativement</em>, pas un client qui reviendra. Et la plupart des churns de la première année ne sont pas des clients déçus : ce sont des clients <strong>qui n'ont jamais vraiment commencé</strong>.</p>
+
+  <h4>Deux mots, deux choses</h4>
+
+  <ul>
+    <li><strong>L'onboarding</strong> est un <em>processus</em> : la suite d'actions par lesquelles on amène un client à tirer la valeur qu'il a achetée. Il appartient au customer success ou au produit, selon le mode de vente.</li>
+    <li><strong>L'activation post-vente</strong> est un <em>fait</em> : l'événement mesurable qui dit que la valeur est tirée. Elle appartient à la donnée.</li>
+  </ul>
+
+  <p>L'erreur classique est de mesurer l'onboarding par ses propres actions : « kick-off fait », « formation dispensée », « documentation envoyée ». On obtient 100 % de clients onboardés et 30 % de churn à un an. C'est exactement l'erreur du cours 7 sous une autre forme — <strong>un jalon qui est une action du vendeur ne prouve rien</strong>. Le jalon d'onboarding doit être un fait côté client.</p>
+
+  <h4>Chez Kairo</h4>
+
+  <p>Rayan reprend la méthode des cohortes du cours 6, cette fois sur les clients payants signés il y a plus de douze mois. Une variable ressort, sans surprise pour qui a suivi le cours 6 : <strong>le responsable d'un deuxième site a-t-il été invité dans les 30 jours ?</strong></p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Clients multi-sites signés il y a 12 mois et plus</th><th>Part de la cohorte</th><th>Toujours clients à 12 mois</th></tr></thead>
+    <tbody>
+      <tr><td>2<sup>e</sup> site invité dans les 30 jours</td><td class="num">58 %</td><td class="num"><strong>91 %</strong></td></tr>
+      <tr><td>2<sup>e</sup> site invité plus tard, ou jamais</td><td class="num">42 %</td><td class="num"><strong>68 %</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Vingt-trois points de rétention à un an, sur une variable observable au trentième jour. Ce n'est pas une preuve de causalité — le test de causalité du pauvre du cours 6 s'applique — mais c'est plus que suffisant pour en faire <em>le</em> jalon d'onboarding, avec un propriétaire et un délai.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le <strong>time to value</strong> est le délai entre la signature et le moment où le client tire de la valeur pour la première fois. C'est le mot que le customer success emploie ; le produit dit « activation » ; les deux désignent la même date.</p>
+      <p>Ce qui change tout, c'est que cette date est une <strong>convention</strong>. Chez Kairo, « la valeur » aurait pu être le premier planning publié — c'est ce que disait le parcours d'accueil avant le cours 6. Les cohortes ont montré que c'était la mauvaise valeur. Celui qui choisit le fait choisit ce que l'entreprise va optimiser pendant deux ans.</p>
+      <p>Chez Kairo : médiane <strong>9 jours</strong> pour les clients accompagnés par le CS, <strong>16 jours</strong> en libre-service. Le second chiffre est le prix du libre-service, et il se paie en churn.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Il faut trois choses : la date de signature, une table des sites avec la date d'invitation de leur responsable, et une date de fin d'abonnement.</p>
+<pre><code class="language-sql">-- rétention à 12 mois selon l'invitation
+-- d'un 2e site dans les 30 jours
+with base as (
+  select c.id, c.signe_le,
+    exists (
+      select 1 from sites s
+      where s.compte_id = c.id
+        and s.invite_le &lt;= c.signe_le + 30
+        and s.rang &gt;= 2
+    ) as second_site_30j,
+    exists (
+      select 1 from abonnements a
+      where a.compte_id = c.id
+        and (a.fin_le is null
+             or a.fin_le &gt; c.signe_le + 365)
+    ) as encore_la_12m
+  from comptes c
+  where c.signe_le &lt;= current_date - 365
+    and c.nb_sites_declares &gt;= 2
+)
+select second_site_30j,
+       count(*)                          as n,
+       round(100.0 * avg(encore_la_12m::int), 1)
+                                         as retention_12m
+from base group by 1;</code></pre>
+      <p>La clause <code>signe_le &lt;= current_date − 365</code> est celle qu'on oublie : on n'inclut que des cohortes <strong>mûres</strong>. Sans elle, les clients récents comptent comme retenus par défaut, et le chiffre est faux dans le bon sens.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>Un jalon d'onboarding est <strong>un fait côté client, daté, avec un propriétaire et un délai</strong>. « Le responsable du 2<sup>e</sup> site est invité avant J+30, propriétaire : le CSM en mode assisté, le parcours d'accueil en libre-service. » Tout ce qui n'a pas cette forme est une liste de tâches internes.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les clients signés il y a plus d'un an. Pour chacun, sortez trois faits observables à J+30 (un événement produit, une invitation, un import). Croisez chacun avec la rétention à 12 mois. Le fait qui sépare le plus les deux groupes <em>et</em> qui concerne au moins 30 % de la cohorte est votre jalon. S'il concerne 4 % de la cohorte, il est vrai et inutile — c'est l'import d'équipes du cours 6.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Le churn et ses définitions</h3></div>
+
+  <p>Le cours 4 a montré que le churn a quatre dénominateurs défendables. Cette leçon regarde le <strong>numérateur</strong>, qui est pire : à quel moment un client est-il « parti » ? La réponse paraît évidente. Elle ne l'est pas, et chaque réponse donne un chiffre différent, pour le même mois, sur les mêmes clients.</p>
+
+  <h4>Cinq moments où un client peut être « parti »</h4>
+
+  <ol>
+    <li><strong>Le jour où il demande la résiliation</strong> — il est encore facturé, encore connecté, mais la décision est prise.</li>
+    <li><strong>La fin de la période payée</strong> — l'accès se coupe. C'est en général ce que la comptabilité appelle la date de fin.</li>
+    <li><strong>Le non-renouvellement à l'échéance</strong> — pour un contrat annuel, un client peut être parti dans les faits depuis six mois quand la date arrive.</li>
+    <li><strong>L'impayé</strong> — après combien de relances est-on parti ? Trois ? Cinq ? Trente jours ? C'est un choix.</li>
+    <li><strong>La pause ou le passage au gratuit</strong> — le compte existe, l'usage aussi parfois, le revenu non.</li>
+  </ol>
+
+  <p>Chez Kairo, Rayan calcule le churn logo d'un même mois de trois façons : par la date de fin d'accès, <strong>1,4 %</strong> ; par la date de la demande de résiliation, <strong>1,8 %</strong> ; en comptant les impayés en cours et les pauses, <strong>2,3 %</strong>. Aucun des trois n'est faux. Le board en a vu un seul, sans savoir lequel.</p>
+
+  <div class="schema">
+    <span class="t">Les états d'un abonnement — et là où le churn se décide</span>
+<pre>
+  essai ──► actif ──┬──► resiliation_demandee ──► termine   (1) ou (2) ?
+                    │
+                    ├──► impaye ──┬──► actif        (relance réussie)
+                    │             └──► termine      (4) après N relances
+                    │
+                    ├──► en_pause ──┬──► actif
+                    │               └──► termine    (5)
+                    │
+                    └──► termine  (non-renouvellement à l'échéance)   (3)
+
+  Chaque flèche vers « termine » est un churn.
+  Chaque flèche porte une date — et ce n'est pas la même.
+</pre>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>On distingue le <strong>churn volontaire</strong> — le client a décidé de partir — du <strong>churn involontaire</strong> — la carte a expiré, le prélèvement a échoué, personne n'a répondu aux relances.</p>
+      <p>Le second est plus gros qu'on ne croit. Chez Kairo, <strong>27 % des logos perdus</strong> sont des impayés non régularisés. Ce n'est pas une décision, c'est une friction — et une friction se corrige avec trois e-mails et un calendrier de nouvelles tentatives. Ce chantier-là a récupéré <strong>60 % des impayés</strong>, ce qui a fait passer le churn logo de 1,8 % à 1,5 % sans qu'un seul client ait changé d'avis.</p>
+      <p>Le projet de rétention le plus rentable de l'histoire de Kairo a été écrit en un après-midi par Rayan, et personne n'a jamais appelé personne.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La machine à états ci-dessus devient une colonne <code>statut</code> et un motif fermé. Le motif est ce qui permet de séparer les churns qu'on regrette de ceux qu'on ne regrette pas.</p>
+<pre><code class="language-sql">alter table abonnements
+  add column statut text not null default 'actif'
+    check (statut in ('essai','actif',
+      'resiliation_demandee','impaye',
+      'en_pause','termine')),
+  add column resiliation_demandee_le date,
+  add column motif_fin text
+    check (motif_fin in (
+      'resiliation_volontaire',
+      'non_renouvellement',
+      'impaye',
+      'fermeture_entreprise',
+      'fusion_compte',      -- pas un churn
+      'passage_gratuit'));
+
+-- ligne du registre des métriques (cours 4) :
+-- churn_logo = comptes passés à 'termine'
+--   dans le mois, motif &lt;&gt; 'fusion_compte',
+--   sur présents au 1er. Date = fin_le.</code></pre>
+      <p><code>fusion_compte</code> est là pour une raison précise : quand deux comptes du même client sont fusionnés (cours 11), l'un des deux « se termine ». Sans cette valeur, chaque nettoyage de doublons fait monter le churn.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>La pause. Un client qui met son abonnement en pause n'est pas parti, il n'est pas non plus resté, et il ne paie pas. Si la pause est exclue du churn, une équipe CS mesurée sur le churn proposera des pauses à tout le monde — c'est Goodhart, en version rétention. Chez Kairo, une pause de plus de 60 jours est comptée comme un churn, et le retour comme une réactivation. C'est une convention ; elle est écrite dans le registre, avec la date à laquelle elle a été prise.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Calculez le churn logo du mois dernier de trois façons : par la date de fin d'accès, par la date de la demande, en incluant les impayés en cours. Puis regardez laquelle des trois figure dans le dernier document envoyé au board. Si vous ne pouvez pas le dire, personne ne le peut.</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>L'expansion</h3></div>
+
+  <p>Un client peut faire trois choses après avoir signé : partir, rester, ou <strong>payer plus</strong>. La troisième est celle dont on parle le moins, et c'est pourtant la seule qui permette à une base de clients de grandir sans qu'on en ajoute.</p>
+
+  <p>Kairo facture <strong>par site</strong>, avec des paliers selon le nombre d'utilisateurs. Un client à 540 € par mois, c'est en moyenne trois sites. Chaque site ouvert par le client, chaque équipe ajoutée, chaque module activé est de l'expansion — du revenu qui arrive sans coût d'acquisition, ou presque.</p>
+
+  <h4>Trois formes, qui ne se valent pas</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Forme</th><th>Ce que c'est</th><th>Chez Kairo</th><th>Part de l'expansion</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Upsell</strong></td><td>Plus de la même chose</td><td>Un site ajouté, un palier d'utilisateurs franchi</td><td class="num">61 %</td></tr>
+      <tr><td><strong>Cross-sell</strong></td><td>Autre chose, au même client</td><td>Le module de pointage, lancé l'an dernier</td><td class="num">22 %</td></tr>
+      <tr><td><strong>Hausse de tarif</strong></td><td>Le même service, plus cher</td><td>Indexation annuelle, fin d'une remise</td><td class="num">17 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La première ligne est celle qui compte, et elle dit quelque chose sur le cours 2. Un client mono-site <strong>ne peut pas</strong> ajouter de site. L'ICP multi-sites n'a pas seulement de meilleurs taux de conversion ; il a une <em>capacité d'expansion</em> que l'autre segment n'a pas. C'est un argument de rétention qu'on ne voit qu'en regardant la donnée d'expansion par segment.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>« Land and expand » : signer petit, grandir dans le compte. C'est la stratégie de la plupart des SaaS B2B, et elle change ce qu'on demande aux commerciaux — un premier deal n'a plus besoin d'être gros, il a besoin d'être <strong>au bon endroit dans le compte</strong>.</p>
+      <p>La question qui fâche : <strong>à qui appartient l'expansion ?</strong> Aux commerciaux, qui veulent la commission ? Au CS, qui a fait le travail ? Au produit, qui a rendu l'ajout de site possible en deux clics ? La réponse est politique, et elle a une conséquence de donnée : sans un champ qui dit qui a déclenché le mouvement, la question se rejoue à chaque trimestre.</p>
+      <p>Et une question de définition : <strong>une hausse de tarif est-elle de l'expansion ?</strong> Le client n'a rien ajouté. Kairo dit non — et ça change la NRR de trois points (leçon 8).</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le cours 4 a posé la table des mouvements de MRR et ses cinq types. L'expansion a besoin d'un niveau de plus : <strong>la source</strong>, et l'attribution.</p>
+<pre><code class="language-sql">alter table mouvements_mrr
+  add column source text
+    check (source in ('site_ajoute','utilisateurs',
+      'module_pointage','hausse_tarif',
+      'fin_remise','site_retire',
+      'module_retire','baisse_utilisateurs')),
+  add column attribue_a text
+    check (attribue_a in ('produit','cs','sales'));
+
+-- expansion par source et par segment,
+-- sur les 12 derniers mois
+select c.segment, m.source,
+       sum(m.delta_mrr)            as mrr,
+       count(distinct m.compte_id) as comptes
+from mouvements_mrr m
+join comptes c on c.id = m.compte_id
+where m.type = 'expansion'
+  and m.le &gt;= current_date - 365
+group by 1, 2
+order by 1, 3 desc;</code></pre>
+      <p>La règle qui fait le lien avec la leçon 8 : <code>hausse_tarif</code> est stockée avec <code>type = 'expansion'</code> — c'est du MRR en plus — mais <strong>le registre des métriques dit que la NRR officielle l'exclut</strong>. On garde la donnée, on choisit la convention, et on l'écrit.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>L'expansion est la preuve la plus solide d'une rétention réussie : un client qui ajoute un site ne se demande pas s'il va renouveler. C'est aussi pour ça que <strong>le premier signal d'un compte qui va partir est souvent une contraction</strong> — un site retiré, un module désactivé. Une contraction n'est pas une ligne comptable, c'est un événement. La leçon 12 montre ce que ça coûte de l'oublier.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sortez l'expansion des douze derniers mois par source. Si vous ne pouvez pas la ventiler, vous ne savez pas si votre NRR vient du produit, du CS ou de l'inflation. Puis regardez la part venant des hausses de tarif : si elle dépasse un tiers, la NRR raconte une histoire de prix, pas une histoire de clients.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Le health score</h3></div>
+
+  <p>Un customer success de deux personnes ne peut pas suivre 1 250 comptes. Il lui faut un moyen de savoir <strong>lesquels regarder aujourd'hui</strong>. C'est à ça que sert un health score : un nombre par compte, souvent traduit en couleur, qui résume « comment ça va » et permet de trier.</p>
+
+  <p>Le mot vient des outils de customer success qui ont popularisé la pratique. Presque tous les CRM en proposent un aujourd'hui, avec une interface qui laisse choisir les composantes et leur poids en glissant des curseurs. C'est là que le problème commence, et la leçon suivante y est entièrement consacrée. Celle-ci pose ce qu'est un score, tel qu'on le construit d'habitude.</p>
+
+  <h4>Ce dont il est fait, en général</h4>
+
+  <p>Voici la première version du score de Kairo, construite en trois semaines quand Nadia est revenue d'un board avec la question « avez-vous un health score ? ». Elle ressemble à la plupart des premiers scores :</p>
+
+  <div class="grade">
+    <div class="gh"><span>Health score v1 — 0 à 100</span><span class="tot">vert ≥ 70 · orange 50–69 · rouge &lt; 50</span></div>
+    <div class="c">
+      <div class="nom">Usage</div><div class="bar"><i style="width:40%"></i></div>
+      <div class="note"><strong>40 points</strong> — nombre de connexions sur 30 jours, rapporté au nombre d'utilisateurs. Source : la table <code>sessions</code> du cours 6.</div>
+    </div>
+    <div class="c">
+      <div class="nom">Support</div><div class="bar"><i style="width:20%"></i></div>
+      <div class="note"><strong>20 points</strong> — nombre de tickets ouverts sur 90 jours et délai de résolution. Moins de tickets, résolus vite = plus de points.</div>
+    </div>
+    <div class="c">
+      <div class="nom">NPS</div><div class="bar"><i style="width:20%"></i></div>
+      <div class="note"><strong>20 points</strong> — dernière réponse à l'enquête, quelle que soit sa date. Pas de réponse = 10 points par défaut.</div>
+    </div>
+    <div class="c">
+      <div class="nom">Paiement</div><div class="bar"><i style="width:20%"></i></div>
+      <div class="note"><strong>20 points</strong> — factures payées dans les délais sur 6 mois.</div>
+    </div>
+  </div>
+
+  <p>Chacune des quatre composantes est raisonnable. Les poids ont été décidés en réunion, en une heure, par des gens compétents. Le score a été publié dans le CRM le lendemain, sous la forme d'un nombre et d'une couleur, et l'équipe commerciale l'a utilisé pour prioriser les renouvellements.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un health score est <strong>un pari</strong> : « ces quatre choses, avec ces poids, prédisent qu'un client va partir ». Le mot important est <em>pari</em>. Un pari se vérifie.</p>
+      <p>Il est utile pour une raison précise : il transforme 1 250 comptes en une liste triée, et une liste triée est la seule chose qu'une équipe de deux personnes peut traiter. Sa valeur ne vient pas de sa précision absolue mais de son <strong>ordre</strong> — si les comptes qui partent sont en haut de la liste, il marche ; sinon, il fait perdre du temps à des gens qui n'en ont pas.</p>
+      <p>Qui fixe les seuils ? Le responsable CS, en général. Et il est mesuré sur les comptes rouges sauvés. Le cours 3 a déjà dit ce qui arrive à une métrique dont la personne mesurée fixe la définition.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un score se stocke comme le score de fit du cours 2 : <strong>versionné, daté, et avec ses composantes</strong> — jamais seulement le total.</p>
+<pre><code class="language-sql">create table health_scores (
+  compte_id   bigint not null references comptes(id),
+  calcule_le  date   not null,
+  version     smallint not null,
+  total       smallint not null,
+  composantes jsonb  not null,
+  -- {"usage": 36, "support": 18,
+  --  "nps": 10, "paiement": 20}
+  primary key (compte_id, calcule_le, version)
+);
+
+-- un score par compte et par jour, gardé.
+-- sans historique, aucune vérification
+-- n'est possible (leçon 6).
+select compte_id, total,
+       composantes-&gt;&gt;'usage' as usage
+from health_scores
+where calcule_le = current_date
+  and version = 1
+  and total &lt; 50
+order by total;</code></pre>
+      <p>Trois choix de schéma qui paraissent du détail et n'en sont pas : l'<strong>historique</strong> (un score par jour, pas une valeur écrasée), la <strong>version</strong> (on va en changer), et les <strong>composantes</strong> (un compte rouge sans savoir pourquoi n'est pas actionnable — et un compte vert non plus).</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Écrire le score dans un champ du CRM, une valeur par compte, écrasée chaque nuit. C'est ce que font tous les outils par défaut. Le jour où on veut savoir si le score prédisait quelque chose, il faut le score <em>d'il y a trois mois</em> pour les comptes partis depuis — et il n'existe plus. Un score sans historique est invérifiable par construction, et un score invérifiable est une opinion avec des décimales.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Listez les composantes du health score en place chez le client que vous outillez. Pour chacune, répondez honnêtement : est-elle là parce qu'elle prédit le churn, ou parce que la donnée était disponible ? Si vous ne pouvez pas répondre pour au moins la moitié d'entre elles, la leçon suivante vous concerne.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Pourquoi il prédit mal</h3></div>
+
+  <p>Le score de la leçon précédente a été utilisé pendant six mois. Puis un compte à 40 000 € par an est parti alors qu'il était vert depuis toujours, et Rayan a fait ce que personne n'avait fait avant de publier le score : <strong>il l'a testé</strong>. Cette leçon est le résultat, et c'est le cœur du cours.</p>
+
+  <h4>Le test : le backtest</h4>
+
+  <p>Le principe est simple. On prend les comptes partis volontairement dans les douze derniers mois. Pour chacun, on regarde le score qu'il avait <strong>90 jours avant de partir</strong> — le moment où une action aurait encore été possible. Et on compare à la population entière.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th></th><th>Comptes partis (38)</th><th>Tous les comptes</th></tr></thead>
+    <tbody>
+      <tr><td>Rouges 90 jours avant</td><td class="num"><strong>6 sur 38 — 16 %</strong></td><td class="num">11 % rouges à tout moment</td></tr>
+      <tr><td>Verts 90 jours avant</td><td class="num"><strong>24 sur 38 — 63 %</strong></td><td class="num">71 % verts à tout moment</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Lisez la première ligne : un compte qui va partir a 16 % de chances d'être rouge, contre 11 % pour un compte quelconque. Le score sépare à peine. Et la seconde ligne est pire : <strong>presque deux comptes partants sur trois étaient verts</strong>. L'équipe CS a passé six mois à prioriser une liste dont l'ordre était à peu près aléatoire.</p>
+
+  <h4>Les cinq raisons, dans l'ordre d'importance</h4>
+
+  <ol>
+    <li><strong>Il mesure la présence, pas la valeur.</strong> Une connexion dit qu'une personne a ouvert l'outil. Un responsable de site qui consulte le planning fait par quelqu'un d'autre est présent ; il ne tire aucune valeur. Ce qui prédit, c'est la <em>production</em> — des plannings créés, des équipes gérées — et cette donnée existait dans le registre d'events du cours 6. Elle n'est pas dans le score parce que <code>sessions</code> était plus simple à joindre. C'est « la métrique disponible chasse la métrique juste » du cours 4, encore.</li>
+    <li><strong>Il compare à un seuil absolu, pas au compte lui-même.</strong> Douze connexions par semaine, c'est un compte de trois sites en pleine santé et un compte de quatorze sites en train de mourir. Un usage ne se lit que par rapport à <em>sa propre</em> base des semaines précédentes.</li>
+    <li><strong>Les poids sont une opinion.</strong> 40 / 20 / 20 / 20 a été choisi en réunion. Personne n'a vérifié que le support pesait autant que le NPS, ni que le NPS pesait quoi que ce soit — chez Kairo, 61 % des comptes n'ont jamais répondu à l'enquête et ont 10 points par défaut.</li>
+    <li><strong>Certaines composantes prédisent à l'envers.</strong> Un ticket résolu en deux heures donne des points. Mais un ticket qui demande <em>comment exporter toutes nos données</em>, résolu en deux heures avec un 5/5, est le signal de churn le plus net qui existe. Le score l'a compté comme une bonne nouvelle.</li>
+    <li><strong>Il est circulaire.</strong> Le CS agit sur les rouges. Si les rouges partent moins, est-ce que le score se trompait ou est-ce que le CS a bien travaillé ? Sans groupe témoin, impossible de le savoir — et donc impossible d'améliorer le score.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Deux mots à traduire, parce qu'ils viennent du machine learning et que le CS ne les emploie pas : la <strong>précision</strong>, c'est « parmi les comptes rouges, combien partent vraiment » ; le <strong>rappel</strong>, c'est « parmi les comptes qui partent, combien étaient rouges ». Le score v1 de Kairo a une précision de 19 % (contre 14 % de churn annuel volontaire de base) et un rappel de 16 %.</p>
+      <p>Un score n'a pas besoin d'être parfait. Il a besoin de <strong>battre le hasard de façon mesurable</strong> — et cette mesure doit exister <em>avant</em> qu'on donne la liste à quelqu'un. Un score publié sans backtest n'est pas un outil de prédiction, c'est un outil de réassurance : il rassure l'équipe, il rassure le board, et il rassure exactement jusqu'au churn suivant.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le backtest n'est possible que grâce à l'historique de la leçon 5. Pour chaque compte parti, on cherche le score le plus proche de <code>fin_le − 90</code>.</p>
+<pre><code class="language-sql">-- backtest : score 90 j avant le départ
+with partis as (
+  select compte_id, fin_le
+  from abonnements
+  where statut = 'termine'
+    and motif_fin in ('resiliation_volontaire',
+                      'non_renouvellement')
+    and fin_le &gt;= current_date - 365
+)
+select
+  count(*)                                  as churns,
+  count(*) filter (where h.total &lt; 50)      as rouges,
+  count(*) filter (where h.total &gt;= 70)     as verts,
+  round(100.0 * count(*) filter (where h.total &lt; 50)
+        / count(*), 1)                      as rappel_pct
+from partis p
+join lateral (
+  select total from health_scores h
+  where h.compte_id = p.compte_id
+    and h.version = 1
+    and h.calcule_le &lt;= p.fin_le - 90
+  order by h.calcule_le desc limit 1
+) h on true;
+
+-- à comparer à la part de rouges
+-- dans la base entière, le même jour.</code></pre>
+      <p>Le <code>join lateral</code> prend le dernier score connu avant J−90. Si cette requête est impossible à écrire parce que le score n'a pas d'historique, la conclusion est déjà là : <strong>personne ne peut dire s'il marche</strong>.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p><strong>Un score se backteste avant de se publier.</strong> La règle tient en une phrase et elle est rarement respectée, parce que le backtest est la dernière étape et que la pression pour « avoir un score » vient d'avant. Un score qui n'est jamais rouge pour les comptes qui partent n'est pas un score, c'est une décoration.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Faites le backtest sur le score en place. Si l'historique n'existe pas, commencez par le créer — un score par jour, en table — et revenez dans trois mois. En attendant, ne construisez pas un nouveau score : construisez des signaux (leçon suivante). Eux se mesurent un par un, et vite.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Les signaux avant le churn</h3></div>
+
+  <p>Un score est un agrégat. Un <strong>signal</strong> est un événement : quelque chose s'est produit sur ce compte, à cette date, et ça mérite qu'on regarde. La différence n'est pas cosmétique. Un signal a une cause qu'on peut nommer, un délai d'avance qu'on peut mesurer, et une action qu'on peut écrire. Un score a une couleur.</p>
+
+  <p>Après le backtest de la leçon 6, Kairo a retiré son score du CRM et l'a remplacé, pendant trois mois, par six signaux — chacun une requête, chacun mesuré séparément. Voici ceux qui ont tenu.</p>
+
+  <div class="signal">
+    <div class="sh"><span class="nom">baisse_usage_relative</span><span class="avance">avance médiane : 74 jours</span></div>
+    <div class="r"><span class="k">Détecté par</span><span>Créateurs de plannings hebdo &lt; 50 % de la <strong>médiane des 8 semaines précédentes du même compte</strong>, deux semaines de suite.</span></div>
+    <div class="r"><span class="k">Précision à 4 mois</span><span><strong>34 %</strong> des comptes signalés partent, contre 5 % de base — sept fois le hasard.</span></div>
+    <div class="r"><span class="k">Action</span><span>Appel du CSM sous 5 jours ouvrés. Question d'ouverture : « qu'est-ce qui a changé chez vous ? », jamais « avez-vous un problème avec l'outil ? ».</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne dit pas</span><span>Un compte saisonnier (restauration, tourisme) le déclenche chaque année à la même période. Le seuil est relatif, pas le calendrier.</span></div>
+  </div>
+
+  <div class="signal">
+    <div class="sh"><span class="nom">changement_admin</span><span class="avance">avance médiane : 110 jours</span></div>
+    <div class="r"><span class="k">Détecté par</span><span>Le contact administrateur du compte est désactivé, ou un nouvel utilisateur reçoit le rôle admin. Rejoint <code>parti_le</code> sur la table des contacts.</span></div>
+    <div class="r"><span class="k">Précision à 4 mois</span><span><strong>42 %</strong> sans contact de Kairo. C'est le champion du cours 7 qui part — et un nouveau client, non onboardé, qui arrive.</span></div>
+    <div class="r"><span class="k">Action</span><span>Session d'accueil de 45 minutes avec le nouvel admin, comme pour un nouveau client. Ré-invitation des responsables de site.</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne dit pas</span><span>Si le contact n'est pas désactivé dans Kairo quand la personne quitte l'entreprise, le signal n'existe pas. Il dépend de l'hygiène des contacts — sujet du cours 10.</span></div>
+  </div>
+
+  <div class="signal">
+    <div class="sh"><span class="nom">ticket_export</span><span class="avance">avance médiane : 60 jours</span></div>
+    <div class="r"><span class="k">Détecté par</span><span>Un ticket support classé <code>export</code> ou <code>resiliation</code> par le classifieur — quelle que soit sa note de satisfaction.</span></div>
+    <div class="r"><span class="k">Précision à 4 mois</span><span><strong>61 %</strong>. Le signal le plus précis, et celui que le score v1 comptait comme une <em>bonne</em> nouvelle.</span></div>
+    <div class="r"><span class="k">Action</span><span>Le ticket est traité normalement — on ne retient pas un client en refusant de lui donner ses données — puis le CSM appelle le lendemain.</span></div>
+    <div class="r warn"><span class="k">Ce qu'il ne dit pas</span><span>Un export peut être un audit, une migration interne ou un besoin comptable. La précision de 61 % veut dire 39 % de fausses alertes, et c'est acceptable à ce volume : une douzaine par mois.</span></div>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Signal</th><th>Avance médiane</th><th>Précision à 4 mois</th><th>Volume / mois</th><th>Sort</th></tr></thead>
+    <tbody>
+      <tr><td><code>ticket_export</code></td><td class="num">60 j</td><td class="num">61 %</td><td class="num">~12</td><td>Gardé</td></tr>
+      <tr><td><code>sites_retires</code></td><td class="num">95 j</td><td class="num">48 %</td><td class="num">~9</td><td>Gardé</td></tr>
+      <tr><td><code>changement_admin</code></td><td class="num">110 j</td><td class="num">42 %</td><td class="num">~5</td><td>Gardé</td></tr>
+      <tr><td><code>baisse_usage_relative</code></td><td class="num">74 j</td><td class="num">34 %</td><td class="num">~30</td><td>Gardé</td></tr>
+      <tr><td><code>impaye</code></td><td class="num">30 j</td><td class="num">27 %</td><td class="num">~40</td><td>Automatisé (relances), pas d'appel</td></tr>
+      <tr><td><code>invitations_arretees</code></td><td class="num">45 j</td><td class="num">18 %</td><td class="num">~55</td><td><strong>Abandonné</strong> : trop de bruit</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La dernière ligne est la plus instructive. « Un compte de moins de six mois qui n'a invité personne depuis 60 jours » paraissait évident. Mesuré, il signale 55 comptes par mois dont 18 % partent — trois fois le hasard, mais à ce volume, l'équipe passe ses journées sur des faux positifs. <strong>Un signal se juge sur précision × volume, pas sur son évidence.</strong></p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le <strong>taux de base</strong> est ce qui manque à toutes les conversations sur les signaux. « 34 % des comptes signalés partent » ne veut rien dire seul ; ce qui compte, c'est 34 % <em>contre 5 %</em>. Un signal à 34 % sur un taux de base de 5 % est excellent. Le même signal sur un taux de base de 30 % est inutile.</p>
+      <p>La règle qui a tout changé chez Kairo : <strong>un signal se mesure avant de s'activer</strong>. Chaque requête a tourné six semaines en silence — personne n'a appelé personne — pour mesurer le taux de base et la précision. Sans cette période, on ne sait jamais si le signal marchait ou si le CS a bien travaillé. C'est le groupe témoin du cours 6, obtenu par le temps plutôt que par le tirage au sort.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un signal est une ligne dans une table, avec la date où il a été détecté et la date où quelqu'un l'a traité. Sans <code>traite_le</code>, on ne saura jamais si l'action a eu lieu.</p>
+<pre><code class="language-sql">create table signaux (
+  id          bigserial primary key,
+  compte_id   bigint not null references comptes(id),
+  signal      text   not null,
+  detecte_le  date   not null,
+  valeur      numeric,           -- ex : ratio d'usage
+  traite_par  bigint references utilisateurs(id),
+  traite_le   date,
+  unique (compte_id, signal, detecte_le)
+);
+
+-- baisse_usage_relative : le compte
+-- comparé à sa propre médiane
+with hebdo as (
+  select compte_id, date_trunc('week', le) as sem,
+         count(distinct user_id) as createurs
+  from events
+  where nom = 'planning_cree'
+    and props-&gt;&gt;'source' &lt;&gt; 'duplication'
+  group by 1, 2
+)
+select h.compte_id, h.sem, h.createurs, r.mediane_8s
+from hebdo h
+join lateral (
+  select percentile_cont(0.5) within group
+           (order by p.createurs) as mediane_8s
+  from hebdo p
+  where p.compte_id = h.compte_id
+    and p.sem &lt;  h.sem - interval '1 week'
+    and p.sem &gt;= h.sem - interval '9 weeks'
+) r on true
+where r.mediane_8s &gt;= 3
+  and h.createurs &lt; 0.5 * r.mediane_8s;
+-- « deux semaines de suite » : un lag()
+-- sur ce résultat, omis ici.</code></pre>
+      <p>Deux détails qui font la précision : <code>source &lt;&gt; 'duplication'</code> — la leçon du cours 6 — et <code>mediane_8s &gt;= 3</code>, pour ne pas signaler un compte qui passe de 1 à 0.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Trop de signaux. Chaque signal supplémentaire paraît gratuit — c'est une requête — mais chacun produit des alertes, et une équipe qui reçoit cent alertes par semaine n'en traite aucune. Chez Kairo, la règle est qu'<strong>un signal sans propriétaire et sans action écrite n'est pas activé</strong>, et qu'un signal dont le taux de traitement sous 5 jours passe sous 80 % est mis en pause jusqu'à ce qu'on comprenne pourquoi.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Écrivez <em>un</em> signal — le changement d'admin est le plus simple, il tient en une jointure sur les contacts. Faites-le tourner six semaines sans le montrer à personne. Mesurez ce que deviennent les comptes signalés. Puis seulement, décidez de l'activer. Vous aurez fait en six semaines ce que la plupart des health scores ne font jamais.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>La NRR, juge de paix</h3></div>
+
+  <p>Le cours 4 a posé la formule : la <strong>NRR</strong> (net revenue retention) est le MRR d'une cohorte de clients aujourd'hui, divisé par le MRR de ces mêmes clients il y a douze mois — sans aucun nouveau client. La <strong>GRR</strong> (gross) est la même chose en ignorant l'expansion, plafonnée à 100 % avec le <code>least()</code> du cours 4.</p>
+
+  <p>Cette leçon dit pourquoi ce chiffre est le juge de paix de tout le cours : il résume, en un nombre, l'onboarding, le churn, la contraction et l'expansion. Et pourquoi, comme tous les juges, il tranche selon des règles que quelqu'un a écrites.</p>
+
+  <h4>Le pont</h4>
+
+  <p>La bonne façon de lire une NRR n'est pas le chiffre final, c'est le <strong>pont</strong> qui y mène :</p>
+
+  <div class="schema">
+    <span class="t">Kairo — cohorte des clients présents il y a 12 mois</span>
+<pre>
+  MRR il y a 12 mois        480 000 €   ████████████████████████
+    + expansion             + 77 000 €  ████                 (+16 %)
+    − contraction           − 14 000 €  █                    (−3 %)
+    − churn                 − 43 000 €  ██                   (−9 %)
+  ──────────────────────────────────────────────────────────────────
+  MRR aujourd'hui           500 000 €   █████████████████████████
+
+  NRR = 500 / 480 = <strong>104 %</strong>       GRR = (480 − 14 − 43) / 480 = <strong>88 %</strong>
+</pre>
+  </div>
+
+  <p>104 %, c'est au-dessus de 100 : la base de clients de Kairo grandit toute seule, de 4 % par an, sans qu'on en ajoute un. C'est bien. C'est aussi médiocre pour un SaaS B2B, où les bonnes entreprises sont à 110–120 %. Et surtout, c'est <strong>une moyenne qui cache deux entreprises</strong> :</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Segment (cours 2)</th><th>MRR de la cohorte</th><th>GRR</th><th>NRR</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Multi-sites</strong> — l'ICP</td><td class="num">330 000 €</td><td class="num">93 %</td><td class="num"><strong>112 %</strong></td></tr>
+      <tr><td><strong>Mono-site</strong> — surtout des clients d'avant le resserrement</td><td class="num">150 000 €</td><td class="num">77 %</td><td class="num"><strong>86 %</strong></td></tr>
+      <tr><td>Ensemble</td><td class="num">480 000 €</td><td class="num">88 %</td><td class="num">104 %</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le segment ICP est à 112 % : il perd peu et il s'étend, parce qu'il peut ajouter des sites (leçon 4). Le segment hors ICP est à 86 % : il fond de 14 % par an et ne peut pas s'étendre. <strong>Le cours 2 avait raison</strong>, et la NRR par segment est la preuve la plus tardive et la plus solide qu'on en aura jamais.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La NRR est le chiffre que les investisseurs regardent en premier dans un SaaS, parce qu'il dit la seule chose qui compte à long terme : <strong>est-ce que les clients qu'on a valent plus ou moins chaque année ?</strong> À 112 %, une cohorte double en six ans sans une seule vente. À 86 %, elle a perdu la moitié de sa valeur en quatre ans et demi.</p>
+      <p>Et c'est une convention, quatre fois : <em>quelle cohorte</em> (les clients présents il y a 12 mois — mais un client arrivé il y a 11 mois ?), <em>quelle fenêtre</em> (12 mois glissants ou année civile ?), <em>les réactivations</em> (un client parti et revenu compte-t-il ?), et <em>les hausses de tarif</em>. Kairo les exclut : NRR 104 %. En les incluant : <strong>107 %</strong>. Les deux sont vraies ; le registre dit laquelle est officielle, et le board a vu les deux, côte à côte, une fois.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le pont se calcule à partir de la table des mouvements, en fixant la cohorte d'abord.</p>
+<pre><code class="language-sql">-- NRR sur 12 mois, par segment
+with cohorte as (
+  select a.compte_id, c.segment, a.mrr as mrr_debut
+  from abonnements a
+  join comptes c on c.id = a.compte_id
+  where a.debut_le &lt; current_date - 365
+    and (a.fin_le is null
+         or a.fin_le &gt;= current_date - 365)
+), mouvements as (
+  select m.compte_id,
+    sum(m.delta_mrr) filter (where m.type = 'expansion'
+        and m.source &lt;&gt; 'hausse_tarif') as expansion,
+    sum(m.delta_mrr) filter (where m.type = 'contraction')
+                                          as contraction,
+    sum(m.delta_mrr) filter (where m.type = 'churn')
+                                          as churn
+  from mouvements_mrr m
+  where m.le &gt;= current_date - 365
+  group by 1
+)
+select k.segment,
+  sum(k.mrr_debut)                              as debut,
+  sum(coalesce(v.expansion, 0))                 as expansion,
+  sum(coalesce(v.contraction, 0))               as contraction,
+  sum(coalesce(v.churn, 0))                     as churn,
+  round(100.0 * (sum(k.mrr_debut) + sum(coalesce(v.expansion,0))
+        + sum(coalesce(v.contraction,0)) + sum(coalesce(v.churn,0)))
+        / sum(k.mrr_debut), 1)                  as nrr_pct
+from cohorte k
+left join mouvements v on v.compte_id = k.compte_id
+group by 1;</code></pre>
+      <p>Contraction et churn sont stockés <strong>négatifs</strong> dans <code>delta_mrr</code>, d'où l'addition. Et <code>source &lt;&gt; 'hausse_tarif'</code> est la convention de la leçon 4, écrite là où elle s'applique.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Une NRR au-dessus de 100 % qui cache un churn logo élevé. On peut être à 104 % en perdant un client sur cinq chaque année, si les survivants s'étendent assez. C'est mathématiquement sain et humainement dangereux : les clients qui partent ont des collègues, des avis, et des concurrents qui les appellent. La leçon suivante sépare les deux.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Calculez la NRR par segment d'ICP. Si l'écart entre le meilleur et le pire segment dépasse 15 points, vous tenez l'argument de rétention le plus fort qui existe pour arrêter de vendre au second — un argument que ni le taux de conversion ni le CAC ne peuvent donner.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Churn logo, churn revenu</h3></div>
+
+  <p>Kairo perd <strong>1,8 % de ses clients</strong> par mois et <strong>1,0 % de son MRR</strong>. Ces deux chiffres ne sont pas en désaccord ; ils disent quelque chose ensemble que ni l'un ni l'autre ne dit seul : <strong>ce sont les petits comptes qui partent</strong>.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Tranche d'ARPA</th><th>Part des clients</th><th>Part du MRR</th><th>Churn logo mensuel</th></tr></thead>
+    <tbody>
+      <tr><td>&lt; 300 €/mois</td><td class="num">45 %</td><td class="num">18 %</td><td class="num"><strong>3,1 %</strong></td></tr>
+      <tr><td>300 à 800 €/mois</td><td class="num">41 %</td><td class="num">46 %</td><td class="num">1,6 %</td></tr>
+      <tr><td>&gt; 800 €/mois</td><td class="num">14 %</td><td class="num">36 %</td><td class="num"><strong>0,6 %</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Deux lectures, toutes deux justes. La bonne : les gros comptes tiennent — le produit est fait pour eux, ils ont plusieurs sites, l'outil est dans leur quotidien. La mauvaise : presque la moitié des clients sont dans la première tranche, ils partent cinq fois plus vite, et chacun d'eux a été acquis avec un CAC. Ce sont, pour l'essentiel, les clients mono-site signés avant le cours 2.</p>
+
+  <h4>Lequel piloter ?</h4>
+
+  <p>Les deux, mais pas par les mêmes personnes, et c'est le point. Le <strong>churn revenu</strong> est le chiffre de la finance et du board : c'est lui qui entre dans la NRR, le plan de trésorerie, la valorisation. Le <strong>churn logo</strong> est le chiffre du produit et du CS : chaque logo est une entreprise avec des gens qui ont un avis, en parlent à d'autres, et répondent aux commerciaux des concurrents.</p>
+
+  <p>Et il y a l'effet inverse, celui de la leçon 12 : un seul compte à 3 300 € par mois vaut <strong>six clients moyens</strong>. Son départ, un seul logo, fait bouger le churn revenu du mois de 0,5 point à lui seul. Le churn logo ne le voit pas ; le churn revenu ne voit que lui.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La distinction que le CS n'aime pas faire : le <strong>churn regretté</strong> et le <strong>churn non regretté</strong>. Un client hors ICP qui part n'est pas un échec de rétention, c'est une correction tardive du cours 2 — il n'aurait pas dû être signé, ou pas à ce prix. Un client qui ferme son entreprise n'est pas un échec non plus.</p>
+      <p>Qui décide qu'un churn est « non regretté » ? Si c'est le CS, mesuré sur le churn, tout churn devient non regretté. La définition doit venir de la donnée : <strong>le score de fit à la signature</strong> (cours 2) et le motif de fin (leçon 3), pas une case cochée après coup.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une requête suffit à séparer les deux churns par tranche, à condition que <code>mrr</code> soit sur l'abonnement et que le score de fit à la signature ait été <strong>gardé</strong> — pas recalculé.</p>
+<pre><code class="language-sql">-- churn logo et churn revenu par tranche d'ARPA,
+-- sur les 12 derniers mois
+with base as (
+  select a.compte_id, a.mrr,
+    case when a.mrr &lt; 300 then 'a. &lt; 300'
+         when a.mrr &lt; 800 then 'b. 300-800'
+         else 'c. &gt; 800' end          as tranche,
+    (a.statut = 'termine'
+     and a.fin_le &gt;= current_date - 365
+     and a.motif_fin &lt;&gt; 'fusion_compte') as parti
+  from abonnements a
+  where a.debut_le &lt; current_date - 365
+    and (a.fin_le is null
+         or a.fin_le &gt;= current_date - 365)
+)
+select tranche,
+  count(*)                                   as clients,
+  round(100.0 * avg(parti::int), 1)          as churn_logo_pct,
+  round(100.0 * sum(mrr) filter (where parti)
+        / sum(mrr), 1)                       as churn_revenu_pct
+from base group by 1 order by 1;</code></pre>
+      <p>Le <code>filter (where parti)</code> sur la somme du MRR est ce qui donne le churn revenu. Les deux colonnes côte à côte, par tranche, disent en une ligne qui part — et si c'est regrettable.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>La moyenne. « Notre churn est de 1,8 % » est vrai et ne décrit aucun client de Kairo : les petits sont à 3,1 %, les gros à 0,6 %. Toute décision prise sur la moyenne — un objectif CS, un plan de trésorerie, un prix — est prise sur une entreprise qui n'existe pas. Le churn se lit par tranche et par segment, ou il ne se lit pas.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sortez les deux churns par tranche d'ARPA. Si le churn logo est très supérieur au churn revenu, cherchez qui sont les petits comptes qui partent — et vérifiez leur score de fit à la signature. Si la plupart sont sous le seuil de l'ICP, votre problème de rétention est un problème d'acquisition qui a un an de retard.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Un problème produit d'abord</h3></div>
+
+  <p>Quand le churn monte, la réaction habituelle est de recruter au customer success. C'est parfois juste. C'est le plus souvent une façon de traiter le symptôme à l'endroit où il est visible, et cette leçon explique pourquoi la rétention se décide presque toujours <strong>avant</strong> que le CS entre en scène.</p>
+
+  <h4>Pourquoi ils partent, vraiment</h4>
+
+  <p>Rayan et Léa — la responsable CS arrivée entre-temps — ont rappelé les 38 clients partis volontairement dans l'année. Vingt-neuf ont répondu. Voici ce qu'ils ont dit, regroupé :</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Ce que le client a dit</th><th>Part</th><th>À qui ça appartient</th><th>Le CS pouvait-il agir ?</th></tr></thead>
+    <tbody>
+      <tr><td>« On n'a jamais vraiment utilisé » — l'activation a échoué</td><td class="num">41 %</td><td>Onboarding, produit</td><td>Trop tard à 90 jours</td></tr>
+      <tr><td>Changement d'organisation — l'admin est parti, un rachat, une fusion</td><td class="num">24 %</td><td>CS, avec un signal</td><td><strong>Oui</strong>, si prévenu</td></tr>
+      <tr><td>Remplacé par une suite RH qui « fait aussi le planning »</td><td class="num">18 %</td><td>Produit, positionnement</td><td>Non</td></tr>
+      <tr><td>Prix</td><td class="num">11 %</td><td>Pricing, ICP</td><td>Avec une remise — voir plus bas</td></tr>
+      <tr><td>Service, bug, support</td><td class="num">6 %</td><td>CS, support</td><td>Oui</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le CS peut agir sur un peu moins d'un tiers. Le reste s'est décidé avant : dans l'ICP (les mono-sites signés avant le cours 2), dans l'onboarding (les 41 % qui n'ont jamais commencé), dans le produit (une suite RH qui « fait aussi » le planning ne se combat pas par un appel).</p>
+
+  <p>Et la donnée de fit le confirme : les clients signés avec un score de fit inférieur à 60 partent à <strong>2,9 % par mois</strong> ; ceux à 60 et plus, à <strong>1,1 %</strong>. La rétention de Kairo s'est jouée pour moitié le jour où le cours 2 a resserré l'ICP — deux ans avant que quiconque parle de rétention.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le <strong>sauvetage</strong> — un compte qui allait partir et qui reste — est la métrique du CS, et c'est la plus facile à truquer sans le vouloir. Un client retenu par une remise de 30 % n'est pas sauvé, il est <em>différé</em> : il partira dans six mois, avec un MRR plus bas entre-temps.</p>
+      <p>La règle de Kairo : un sauvetage n'est compté que si le compte est <strong>encore là six mois après, au même MRR ou plus</strong>. Sur le premier trimestre de Léa, 22 sauvetages déclarés ; 13 confirmés à six mois. C'est le vrai chiffre, et il est bon — mais il est différent.</p>
+      <p>Qui décide de ce qui compte comme un sauvetage ? Celui qui paie la prime dessus. C'est pour ça que la définition est dans le registre des métriques, pas dans l'outil du CS.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un sauvetage est une ligne avec une date d'action et une date de vérification, remplie six mois plus tard par une requête — pas par la personne qui a fait l'action.</p>
+<pre><code class="language-sql">create table sauvetages (
+  id          bigserial primary key,
+  compte_id   bigint not null references comptes(id),
+  signal_id   bigint references signaux(id),
+  le          date not null,
+  action      text not null
+    check (action in ('onboarding_admin',
+      'session_reprise','remise','changement_plan',
+      'correctif_produit','autre')),
+  mrr_avant   numeric(10,2) not null,
+  verifie_le  date,
+  tenu        boolean          -- rempli à +6 mois
+);
+
+-- vérification mensuelle, automatique
+update sauvetages s
+set verifie_le = current_date,
+    tenu = exists (
+      select 1 from abonnements a
+      where a.compte_id = s.compte_id
+        and a.statut in ('actif','en_pause')
+        and a.mrr &gt;= s.mrr_avant)
+where s.le &lt;= current_date - 180
+  and s.verifie_le is null;</code></pre>
+      <p>Le champ <code>action</code> fermé permet la seule analyse qui compte : <strong>le taux de tenue par type d'action</strong>. Chez Kairo, <code>onboarding_admin</code> tient à 78 %, <code>remise</code> à 31 %.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ À retenir</span>
+    <p>La rétention se décide dans l'ordre : l'ICP (cours 2), l'onboarding (leçon 2), le produit, et enfin le CS. <strong>Une rétention qui dépend du CS n'est pas une rétention, c'est une perfusion.</strong> Le rôle du CS n'est pas de compenser les trois premiers, c'est de les renseigner — chaque appel de sauvetage est une donnée sur ce que l'ICP, l'onboarding ou le produit ont raté.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les vingt derniers churns volontaires et classez-les dans les cinq lignes du tableau. Puis regardez où le budget de rétention est dépensé. Si 70 % des départs relèvent de l'onboarding et du produit, et 100 % du budget est en CS, vous connaissez le prochain chantier — et ce n'est pas un recrutement.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>Le compte rattrapé</h3></div>
+
+  <p>Cette histoire commence trois mois <em>après</em> celle de la leçon 12 — on la lit d'abord parce qu'elle montre la méthode qui en est sortie. Kairo vient de retirer son health score du CRM. Nadia revient d'un board où on lui a dit que sa NRR de 104 % était « correcte », ce qui dans la bouche d'un investisseur veut dire insuffisante. Elle recrute <strong>Léa</strong>, responsable customer success, et un CSM. Léa demande à Rayan une seule chose : « une liste de comptes à appeler, et une raison de les appeler ».</p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Semaines 1 à 2 · six requêtes, zéro appel</span>
+      <h5>Des signaux avant un score</h5>
+      <p>Rayan ne reconstruit pas de score. Il écrit six requêtes — celles de la leçon 7 — et les fait tourner chaque nuit dans la table <code>signaux</code>. Consigne à Léa : <strong>personne n'appelle personne pendant six semaines</strong>. Léa proteste ; elle a été recrutée pour agir. Rayan répond que si on agit maintenant, on ne saura jamais lequel des six signaux valait quelque chose.</p>
+      <p>Le compromis : pendant les six semaines, Léa travaille les renouvellements à venir, comme avant. Les signaux s'accumulent en silence.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 8 · la mesure</span>
+      <h5>Deux signaux valent l'appel, un est jeté</h5>
+      <p>Sur les comptes signalés pendant la période silencieuse, on regarde ce qu'ils sont devenus. <code>changement_admin</code> : 42 % partis dans les quatre mois. <code>baisse_usage_relative</code> : 34 %. <code>ticket_export</code> : 61 %, mais douze par mois, dont beaucoup déjà décidés. <code>invitations_arretees</code> : 18 % sur 55 comptes par mois — jeté. Le taux de base, mesuré sur la même période : 5 %.</p>
+      <p>Les signaux gardés reçoivent chacun un propriétaire (Léa), un délai (5 jours ouvrés) et une action écrite. Ils passent en production le lundi suivant.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Semaine 11 · Lumen Optique</span>
+      <h5>Un signal, puis un second</h5>
+      <p>Lumen Optique : neuf magasins, six sur Kairo, <strong>1 150 € par mois</strong>, client depuis deux ans. Un compte moyen-haut, sans histoire — pas un ticket depuis huit mois.</p>
+      <p>Le mardi, <code>changement_admin</code> se déclenche : le compte de Sandrine, l'administratrice, est désactivé, et un nouvel utilisateur, Karim, reçoit le rôle admin via un ticket support traité en dix minutes. Neuf jours plus tard, <code>baisse_usage_relative</code> : les créateurs de plannings hebdomadaires passent de six à deux, deux semaines de suite.</p>
+      <p>Sur l'ancien score, ce compte est vert : les connexions n'ont pas bougé, parce que les employés des six magasins continuent de consulter leur planning — un planning que plus personne ne met à jour.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 12 · l'appel</span>
+      <h5>« Je croyais que c'était l'outil de Sandrine »</h5>
+      <p>Léa appelle Karim, avec la question d'ouverture du signal : « qu'est-ce qui a changé chez vous ? ». Sandrine est partie il y a trois semaines. Karim gère trois des six magasins ; les trois autres ont des responsables qui n'ont jamais été formés — Sandrine faisait leurs plannings. Depuis son départ, ils sont repassés sur un tableur. Karim pensait que Kairo était « l'outil de Sandrine » et se demandait s'il fallait le garder.</p>
+      <p>Léa fait exactement ce qu'elle ferait pour un nouveau client : une session de 45 minutes avec Karim, puis les trois responsables de site sont invités — le jalon de la leçon 2. <strong>Un changement d'admin, c'est un nouveau client qui n'a pas été onboardé.</strong></p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Semaine 15 · le retour</span>
+      <h5>Six créateurs, comme avant</h5>
+      <p>Trois semaines après l'appel, les créateurs hebdomadaires sont revenus à six ; l'usage est à 90 % de la base d'avant le départ de Sandrine. Quatre mois plus tard, au renouvellement, Karim ajoute les deux magasins qui n'étaient pas sur Kairo : <strong>+380 € par mois</strong>. Un compte à 13 800 € par an, qui allait partir sans que personne le sache, en vaut 18 400.</p>
+    </div>
+
+    <div class="ev cool">
+      <span class="when">Mois 6 · le bilan</span>
+      <h5>31 changements d'admin, 9 % de churn</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th>Comptes avec <code>changement_admin</code></th><th>Nombre</th><th>Partis à 4 mois</th></tr></thead>
+        <tbody>
+          <tr><td>Période silencieuse — aucun contact</td><td class="num">12</td><td class="num"><strong>42 %</strong></td></tr>
+          <tr><td>Signal actif — contactés sous 5 jours</td><td class="num">23</td><td class="num"><strong>6 %</strong></td></tr>
+          <tr><td>Signal actif — contactés après 5 jours</td><td class="num">8</td><td class="num">17 %</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Ce n'est pas un essai randomisé : la période silencieuse sert de témoin, et une saison différente pourrait expliquer une partie de l'écart. Mais le test de causalité du pauvre du cours 6 passe — la cause précède l'effet, et l'effet est proportionnel au délai de contact. Coût : 31 sessions de 45 minutes, une vingtaine d'heures de Léa. Gain, en comptant prudemment dix comptes sauvés au MRR moyen : <strong>65 000 € d'ARR</strong>, et l'expansion de Lumen en plus.</p>
+    </div>
+  </div>
+
+  <h4>Ce qui a fait marcher l'histoire</h4>
+
+  <ul>
+    <li><strong>Des signaux avant un score.</strong> On ne sait pas encore ce qui prédit ; on ne peut donc pas pondérer. Chaque signal se mesure seul, et le score viendra <em>de</em> ces mesures — c'est la v2 de la leçon 12.</li>
+    <li><strong>Six semaines de silence.</strong> Le plus dur a été de convaincre Léa de ne pas agir. Sans cette période, le 42 % n'existe pas, et le 6 % n'est pas un résultat, c'est une anecdote.</li>
+    <li><strong>Un propriétaire, un délai, une date de traitement.</strong> Le <code>traite_le</code> de la table <code>signaux</code> est ce qui a permis la troisième ligne du tableau — et donc de dire que le délai comptait.</li>
+    <li><strong>L'action est de l'onboarding.</strong> Le sauvetage n'a été ni une remise ni une négociation. C'est la leçon 2, appliquée à un compte de deux ans.</li>
+  </ul>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Pourquoi Rayan a-t-il refusé de reconstruire un score, alors que Nadia et Léa en voulaient un ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Parce qu'un score est une pondération, et qu'on ne peut pondérer que ce qu'on a mesuré.</strong></p>
+      <p>Le score v1 avait échoué précisément parce que ses poids étaient une opinion. Reconstruire un score en semaine 1, c'était reproduire la même erreur avec d'autres composantes. Les signaux, eux, se mesurent un par un, en six semaines, et donnent chacun une précision — 42 %, 34 %, 61 %, 18 %. Ces précisions <em>sont</em> les poids du score suivant.</p>
+      <p>L'ordre n'est donc pas « score puis signaux », c'est l'inverse : les signaux d'abord, mesurés ; le score ensuite, comme un résumé des signaux qui ont tenu. Un score est un produit dérivé, pas un point de départ.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Le churn à 40 k€ en vert</h3></div>
+
+  <p>Trois mois avant l'arrivée de Léa. Nadia revient d'un board avec une question qui a l'air simple : « avez-vous un health score ? ». Kairo n'en a pas. En trois semaines, Inès et Rayan en construisent un — celui de la leçon 5 — avec ce qu'il y a sous la main : la table <code>sessions</code> du cours 6, les tickets support, l'enquête NPS, les factures. Les poids sont décidés en réunion. Le score est publié dans le CRM, un nombre et une couleur par compte, et l'équipe commerciale l'utilise pour préparer les renouvellements.</p>
+
+  <p>Le compte de cette histoire s'appelle <strong>Réseau Amarante</strong> : quatorze pharmacies, client depuis trois ans, <strong>3 300 € par mois</strong> — 39 600 € par an, l'un des cinq plus gros comptes de Kairo. Contrat annuel, renouvellement le 1<sup>er</sup> mars. Score : 88, vert.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">M−7 · ce que Kairo ne pouvait pas savoir</span>
+      <h5>Le groupe choisit une suite RH</h5>
+      <p>La direction d'Amarante retient une suite de paie et RH pour l'ensemble du groupe. Elle inclut un module de planning. La décision de quitter Kairo est prise ce jour-là, par des gens que Kairo n'a jamais rencontrés. Aucune donnée ne pouvait le dire. <strong>Mais tout ce qui suit en découle, et tout ce qui suit est dans la base.</strong></p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">M−5 · le ticket</span>
+      <h5>« Comment exporter l'ensemble des plannings des douze derniers mois ? »</h5>
+      <p>Un ticket support, traité en deux heures, satisfaction 5/5. Dans le score, un ticket résolu vite est une bonne nouvelle : composante support à 20/20. Personne ne lit le <em>contenu</em> du ticket. Un client qui exporte tout n'est pas curieux, il déménage.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">M−4 · la contraction</span>
+      <h5>Quatorze sites, puis onze</h5>
+      <p>Trois pharmacies pilotes passent sur la suite RH. Amarante retire trois sites de Kairo : <strong>−700 € par mois</strong>, enregistré proprement dans <code>mouvements_mrr</code> comme une contraction, source <code>site_retire</code>. La ligne existe. Personne ne regarde les contractions compte par compte — elles sont agrégées dans le pont de la NRR, où −700 € sur 480 000 € ne se voient pas.</p>
+      <p>Le score, lui, monte légèrement : moins de sites, donc moins d'utilisateurs, donc plus de connexions <em>par utilisateur</em>. La composante usage passe de 34 à 36.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">M−4 · l'admin</span>
+      <h5>Hélène part, le contact reste « actif »</h5>
+      <p>Hélène, DRH adjointe et administratrice du compte depuis trois ans — le champion, au sens du cours 7 — quitte le groupe. Le nouvel admin est le responsable informatique, qui se connecte une fois pour vérifier les accès. Dans le CRM, le contact d'Hélène reste actif. Aucun signal, parce qu'aucun signal n'existe.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">M−3 · la présence sans la valeur</span>
+      <h5>Les créateurs de plannings : 14, puis 6, puis 4</h5>
+      <p>Site par site, les responsables cessent de faire leur planning dans Kairo. Mais les employés continuent d'ouvrir l'application pour consulter — des plannings de plus en plus anciens, jusqu'à ce que la suite RH prenne le relais. <strong>Les connexions restent hautes.</strong> La composante usage, qui compte des connexions, reste à 36/40.</p>
+      <p>Score : 88, puis 84, puis 81. Vert, vert, vert.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">M−1 · l'appel de renouvellement</span>
+      <h5>« C'est décidé depuis l'automne »</h5>
+      <p>Un commercial de Tom appelle pour préparer le renouvellement, comme pour tout compte vert : un appel de courtoisie. Le responsable informatique lui apprend que le groupe passe sur la suite RH, que c'est décidé depuis sept mois, et que la migration des onze pharmacies restantes est planifiée. Il n'y a rien à négocier. Motif saisi : <code>resiliation_volontaire</code>, remplacé par une suite.</p>
+      <p><strong>39 600 € par an.</strong> Un seul logo, 0,5 point de churn revenu sur le mois.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">M+1 · le backtest</span>
+      <h5>Trois autres comptes verts sont partis le même trimestre</h5>
+      <p>Rayan fait ce que personne n'a fait avant de publier le score : il le teste sur les 38 churns volontaires de l'année. Rouge 90 jours avant le départ : <strong>6 sur 38</strong>. Vert : <strong>24 sur 38</strong>. Sur le trimestre d'Amarante, trois autres comptes partis étaient verts — environ <strong>71 000 € d'ARR</strong> partis avec la couleur de la santé.</p>
+      <p>Le score est retiré du CRM le lendemain. Pas remplacé : retiré. Pendant trois mois, Kairo n'a pas de health score, et c'est la meilleure décision de l'histoire.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic</h4>
+
+  <p>Tout était dans la base. C'est ce qui rend l'histoire douloureuse : Amarante a envoyé <strong>quatre signaux en cinq mois</strong> — un ticket d'export, une contraction de 20 %, un changement d'admin, une chute de 70 % des créateurs de plannings — et aucun n'était dans le score. Ce qui y était, c'était les connexions, parce que la table <code>sessions</code> existait déjà et se joignait facilement.</p>
+
+  <ol>
+    <li><strong>Le score mesurait la présence, pas la valeur produite.</strong> Les events <code>planning_cree</code> existaient, avec leur registre et leur propriété <code>source</code>, depuis le cours 6. Ils n'ont pas été utilisés parce que <code>sessions</code> était plus simple. La métrique disponible a chassé la métrique juste, exactement comme au cours 4.</li>
+    <li><strong>Un seuil absolu.</strong> Douze connexions par utilisateur et par mois, c'est vert pour tout le monde. Amarante par rapport à Amarante six mois plus tôt était en chute libre ; Amarante par rapport à un seuil était en pleine santé.</li>
+    <li><strong>Pas de backtest.</strong> Trois semaines de construction, zéro jour de vérification. Le score a été jugé sur son existence, pas sur sa précision.</li>
+    <li><strong>Une composante à l'envers.</strong> Le ticket d'export résolu en deux heures a <em>ajouté</em> des points.</li>
+    <li><strong>Le piège de la bonne nouvelle</strong>, encore. Un compte vert, personne ne l'ouvre. Le cours 6 l'avait déjà dit : un chiffre qui monte déclenche une diapositive, pas une enquête. Un compte vert déclenche un appel de courtoisie.</li>
+  </ol>
+
+  <h4>Le fix, en trois temps</h4>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">1 · la règle</span>
+      <h5>Un score se backteste avant de se publier</h5>
+      <p>Écrite dans le registre des métriques, à côté de la définition du churn. Aucun score n'entre dans le CRM sans un tableau précision / rappel sur les douze derniers mois de churns, et sans historique quotidien en table. Le score v1 est retiré, et rien ne le remplace pendant trois mois — le temps de mesurer des signaux, un par un. C'est la leçon 11.</p>
+    </div>
+    <div class="ev">
+      <span class="when">2 · le score v2</span>
+      <h5>Un résumé des signaux qui ont tenu</h5>
+      <p>Trois mois plus tard, le score v2 est construit <em>à partir</em> des précisions mesurées : l'usage est relatif au compte lui-même, les contractions et les changements d'admin pèsent, les tickets sont classés par contenu, le NPS est sorti. Les composantes sont stockées et affichées à côté du total. Backtest v2 sur les mêmes 38 churns : rouge 90 jours avant pour <strong>27 sur 38</strong>, avec 13 % de rouges dans la base. Le v1 séparait à peine ; le v2 sépare.</p>
+    </div>
+    <div class="ev">
+      <span class="when">3 · les contractions et les tickets</span>
+      <h5>Une contraction est un signal, pas une ligne comptable</h5>
+      <p>Toute contraction de plus de 10 % du MRR d'un compte crée une ligne dans <code>signaux</code> avec un propriétaire. Les tickets support passent par un classifieur — <code>export</code>, <code>resiliation</code>, <code>facturation</code>, <code>bug</code>, <code>question</code> — et deux de ces valeurs sont des signaux, quelle que soit la note de satisfaction.</p>
+    </div>
+  </div>
+
+  <div class="grade">
+    <div class="gh"><span>Health score v2 — construit après les signaux</span><span class="tot">backtest : 27 / 38 rouges à J−90</span></div>
+    <div class="c">
+      <div class="nom">Usage relatif</div><div class="bar"><i style="width:35%"></i></div>
+      <div class="note"><strong>35 points</strong> — créateurs de plannings hebdo, rapportés à la médiane des 8 semaines précédentes <em>du même compte</em>. Source : <code>events</code>, pas <code>sessions</code>.</div>
+    </div>
+    <div class="c">
+      <div class="nom">Contraction</div><div class="bar"><i style="width:25%"></i></div>
+      <div class="note"><strong>25 points</strong> — sites ou modules retirés sur 6 mois. Une contraction de 20 % coûte tous les points.</div>
+    </div>
+    <div class="c">
+      <div class="nom">Admin</div><div class="bar"><i style="width:20%"></i></div>
+      <div class="note"><strong>20 points</strong> — changement d'admin dans les 120 jours sans session d'accueil faite. Rejoint <code>signaux.traite_le</code>.</div>
+    </div>
+    <div class="c">
+      <div class="nom">Tickets classés</div><div class="bar"><i style="width:20%"></i></div>
+      <div class="note"><strong>20 points</strong> — un ticket <code>export</code> ou <code>resiliation</code> sur 90 jours retire tout. Le délai de résolution ne compte plus.</div>
+    </div>
+    <div class="c off">
+      <div class="nom">NPS</div><div class="bar"><i style="width:0%"></i></div>
+      <div class="note"><strong>Retiré</strong> — 61 % de non-réponses, et aucun pouvoir de séparation au backtest. Il reste utile ; il n'est plus dans le score.</div>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Les règles écrites après</span>
+    <p>(1) <strong>Un score se backteste avant de se publier</strong>, avec un historique en table. (2) On mesure <strong>la valeur produite, pas la présence</strong> : des events, pas des connexions. (3) Tout usage se compare <strong>au compte lui-même</strong>, jamais à un seuil absolu. (4) Les composantes sont stockées et affichées à côté du total. (5) <strong>Une contraction est un signal</strong>, avec un propriétaire — pas une ligne dans un pont.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Un seul signal, disponible à <strong>M−5</strong>, aurait suffi. Lequel — et pourquoi le score l'a-t-il compté dans le mauvais sens ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Le ticket d'export.</strong> « Comment exporter l'ensemble des plannings des douze derniers mois » n'est pas une question de support, c'est une annonce de départ — la précision mesurée ensuite est de 61 %, la plus haute des six signaux.</p>
+      <p>Le score l'a compté à l'envers parce qu'il mesurait <em>la qualité du traitement</em> du ticket — deux heures, 5/5 — et pas <em>son contenu</em>. Un ticket bien traité donnait des points, quel que soit ce qu'il disait. C'est la version support de l'erreur de tout le cours : on a mesuré ce qui était facile à compter (un délai, une note), pas ce qui voulait dire quelque chose (une intention).</p>
+      <p>Et à M−5, il restait cinq mois. Trois pharmacies n'avaient pas encore migré. Un appel de Léa n'aurait peut-être pas retenu Amarante — la décision était prise plus haut — mais Kairo aurait su, aurait pu proposer une intégration avec la suite RH, ou au moins n'aurait pas inscrit 39 600 € dans le forecast de renouvellement jusqu'à la veille.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler sur n'importe quelle instance avant de parler de rétention. Les cinq premiers points sont des préalables : sans eux, ni le churn ni le score ne veulent dire quelque chose.</p>
+  <ul>
+    <li>Le <strong>plafond de clients</strong> est calculé — nouveaux mensuels divisés par le churn mensuel — et comparé au plan.</li>
+    <li>Les abonnements portent un <strong><code>statut</code> et un <code>motif_fin</code></strong> à valeurs fermées, dont <code>fusion_compte</code> et <code>impaye</code>. La date qui compte comme « parti » est écrite dans le registre.</li>
+    <li>Le churn <strong>involontaire</strong> est séparé du volontaire, et traité par des relances automatiques avant tout appel.</li>
+    <li>Le jalon d'onboarding est <strong>un fait côté client</strong>, daté, avec un propriétaire et un délai — jamais « kick-off fait ».</li>
+    <li>Les mouvements de MRR portent une <strong><code>source</code></strong>. La convention sur les hausses de tarif est écrite là où la NRR se calcule.</li>
+    <li>Le health score a un <strong>historique quotidien en table</strong>, une version, et ses composantes stockées. Jamais un seul nombre écrasé chaque nuit.</li>
+    <li>Le score a été <strong>backtesté</strong> : précision et rappel à J−90 sur les douze derniers mois de churns, comparés à la base. Le tableau existe, daté.</li>
+    <li>L'usage est mesuré en <strong>valeur produite</strong> (des events du registre), pas en présence (des connexions).</li>
+    <li>L'usage est <strong>relatif au compte lui-même</strong>, sur une médiane de plusieurs semaines — jamais un seuil absolu.</li>
+    <li>Chaque signal a été <strong>mesuré en silence</strong> avant d'être activé : taux de base, précision, volume mensuel.</li>
+    <li>Chaque signal actif a un <strong>propriétaire, un délai et un <code>traite_le</code></strong>. Un signal traité à moins de 80 % sous 5 jours est mis en pause.</li>
+    <li>Une <strong>contraction de plus de 10 %</strong> du MRR d'un compte crée un signal. Ce n'est pas une ligne comptable.</li>
+    <li>Les tickets support sont <strong>classés par contenu</strong>. <code>export</code> et <code>resiliation</code> sont des signaux quelle que soit la note.</li>
+    <li>Le changement d'administrateur est détecté et traité comme <strong>un nouveau client à onboarder</strong>.</li>
+    <li>La NRR est calculée <strong>par segment d'ICP</strong>, et présentée en pont : début, expansion, contraction, churn, fin.</li>
+    <li>Le churn est lu <strong>par tranche d'ARPA</strong>, logo et revenu côte à côte. Jamais en moyenne seule.</li>
+    <li>Un <strong>sauvetage</strong> n'est compté que vérifié à six mois, au même MRR ou plus, par une requête — pas par la personne qui l'a fait.</li>
+    <li>Les vingt derniers churns volontaires ont été <strong>rappelés et classés</strong> : ICP, onboarding, produit, CS. Le budget de rétention suit cette répartition.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-08-retention-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

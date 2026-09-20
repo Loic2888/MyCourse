@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'inbound et le PLG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Karla:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#2E2320; --ink-2:#3C2E2A; --ink-3:#4E3C36;
+  --paper:#F2F1EC; --card:#FFFFFF;
+  --accent:#4FB286; --accent-d:#2E7F5C; --second:#C9A227; --contour:#A99B92;
+  --alert:#B23A2E; --text:#221B18; --muted:#6B5D57;
+  --line:#E3DED7;
+  --sans:'Karla',system-ui,sans-serif;
+  --disp:'Outfit',system-ui,sans-serif;
+  --mono:'DM Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#DBD2CB;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(169,155,146,.28)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(169,155,146,.28)}
+.progress-bar{height:5px;background:rgba(169,155,146,.26);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#C4B8B1;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(169,155,146,.17);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#93857E}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#CDC2BB;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:500}
+.concept .label{color:#9A7A18}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(79,178,134,.17);color:#8FD9B6;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#EFEBE5;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#CDC2BB;white-space:pre}
+
+/* ---------- FICHE D'EVENT (signature de ce cours) ---------- */
+.evt{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:26px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.evt .eh{background:var(--ink);padding:13px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.evt .eh .nom{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--accent)}
+.evt .eh .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--contour)}
+.evt .row{display:flex;gap:16px;padding:11px 20px;border-top:1px solid var(--line);font-size:15.1px;align-items:baseline}
+.evt .row:first-of-type{border-top:none}
+.evt .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);min-width:138px;flex-shrink:0;padding-top:3px}
+.evt .v code{font-family:var(--mono);font-size:12.6px;background:#EFEBE5;padding:1.5px 5px;border-radius:4px;color:var(--ink)}
+.evt .row.warn{background:#FBF2E9}
+.evt .row.warn .k{color:#9A7A18}
+.evt .row.bad{background:#FBEFED}
+.evt .row.bad .k{color:var(--alert)}
+
+/* ---------- BARRES DE COHORTE ---------- */
+.bars{background:var(--ink);border-radius:12px;padding:24px 26px;margin:30px 0}
+.bars .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;display:block}
+.bars .b{margin-bottom:17px}
+.bars .b:last-of-type{margin-bottom:0}
+.bars .lg{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:14.2px;color:#D3C8C1;margin-bottom:7px}
+.bars .lg .v{font-family:var(--mono);font-size:12.6px;color:var(--contour);flex-shrink:0;white-space:nowrap}
+.bars .track{height:9px;background:rgba(169,155,146,.22);border-radius:5px;overflow:hidden}
+.bars .fill{height:100%;background:var(--contour);border-radius:5px}
+.bars .b.hi .lg .v{color:var(--accent)}
+.bars .b.hi .fill{background:var(--accent)}
+.bars .b.gold .lg .v{color:var(--second)}
+.bars .b.gold .fill{background:var(--second)}
+.bars .foot{margin-top:18px;padding-top:15px;border-top:1px solid rgba(169,155,146,.24);font-size:14.6px;color:#C0B4AD;line-height:1.6}
+.bars .foot strong{color:#fff}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#241B18!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:500;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCF1EF;border-color:#F0D8D4}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#EDF7F2;border-color:#CFE8DD}
+.exercise .label{color:var(--accent-d)}
+.key{border-left-color:var(--second);background:#FBF5E4;border-color:#EEE2BE}
+.key .label{color:#9A7A18}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#FAF8F5}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev.gold:before{background:var(--second)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#CDC2BB}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:500}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(169,155,146,.28);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B6A9A2}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#CDC2BB}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A3958E;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(169,155,146,.24);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(46,35,32,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .evt .row{flex-direction:column;gap:3px}
+  .evt .k{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 6/12</div>
+    <h1>L'inbound et le PLG</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — Faire venir</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Faire venir le client</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>Le contenu et l'intention</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Le SEO, côté ingénieur</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Le product-led growth</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Le produit comme canal</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Le PQL</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>Instrumenter le produit</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Le moment d'activation</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>Self-serve et sales-assisted</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Le coût réel : le délai</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Quand le PLG ne marche pas</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>L'essai qui se remplit</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Six mois sur le mauvais event</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 6 sur 12</span><span>Bloc motions</span></div>
+  <h2>L'inbound et le PLG</h2>
+  <p>Faire venir le client au lieu d'aller le chercher. L'inbound est un <strong>actif</strong> : il coûte avant de rapporter, et il rapporte encore quand on arrête d'en fabriquer. Le product-led growth pousse la logique jusqu'au bout — c'est le produit lui-même qui démontre et qui qualifie. Pour un growth engineer, ça déplace le travail d'un cran : il n'est plus dans le CRM, il est <strong>dans l'instrumentation du produit</strong>.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Faire venir le client</h3></div>
+
+  <p>L'inbound, c'est faire en sorte que le prospect arrive de lui-même : il cherchait quelque chose, il est tombé sur vous. Le cours précédent portait sur l'inverse — écrire à quelqu'un qui ne vous a rien demandé.</p>
+
+  <p>La différence la plus utile n'est pas « payant contre gratuit » ni « rapide contre lent ». C'est un renversement de ce que vous contrôlez :</p>
+
+  <ul>
+    <li>En <strong>outbound</strong>, vous choisissez la cible mais pas le moment. Vous écrivez à exactement qui vous voulez, un mardi qui ne veut rien dire pour lui.</li>
+    <li>En <strong>inbound</strong>, vous choisissez le moment mais pas la cible. Celui qui arrive arrive parce qu'il cherchait — c'est le bon moment par construction — mais vous n'avez aucun contrôle sur qui c'est.</li>
+  </ul>
+
+  <p>Tout le reste découle de là. L'outbound a un problème de pertinence du moment, qu'on traite avec des signaux. L'inbound a un problème de qualité de la cible, qu'on traite avec le choix des sujets et avec le scoring du cours 2.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'outbound est un <strong>stock</strong>, l'inbound est un <strong>actif</strong>.</p>
+      <p>Une liste se consomme : chaque compte touché sort du jeu pour six à douze mois. Une page publiée, elle, continue de travailler pendant que vous dormez, et elle travaille pour le millième visiteur comme pour le premier. Le coût est <em>prépayé</em>.</p>
+      <p>Conséquence directe sur le rythme de pilotage : un canal qui s'amortit ne se juge pas au mois. Un dirigeant qui demande le retour sur investissement de l'inbound à six semaines demande une chose qui n'existe pas encore.</p>
+      <p>Et la conséquence la plus désagréable : un actif ne dit pas quand il cesse de valoir. Une liste vide se voit. Une page qui décroche, non.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>L'inbound casse l'attribution, et pour une raison structurelle.</p>
+      <p>En outbound, la touche est un <strong>fait que vous écrivez</strong> : c'est vous qui envoyez, donc vous avez la ligne. En inbound, la touche est un fait que vous <strong>espérez observer</strong> — quelqu'un est passé, vous ne savez pas encore qui.</p>
+      <p>Le modèle minimum tient en trois morceaux : des sessions anonymes, un identifiant de visiteur, et un <strong>moment de réconciliation</strong> (l'inscription) qui relie les deux.</p>
+<pre><code class="language-sql">-- Les sessions existent AVANT de savoir qui c'est
+CREATE TABLE sessions (
+  id            bigserial PRIMARY KEY,
+  visiteur_id   uuid        NOT NULL,   -- cookie, posé dès la 1re visite
+  vue_le        timestamptz NOT NULL,
+  source        text,                   -- organique, payant, direct, referral
+  campagne      text,
+  referrer      text,
+  landing_page  text        NOT NULL,
+  contact_id    bigint                  -- rempli A POSTERIORI, à l'inscription
+);
+
+-- La réconciliation : on recolle le passé anonyme au contact
+UPDATE sessions
+   SET contact_id = $contact
+ WHERE visiteur_id = $visiteur
+   AND contact_id IS NULL;</code></pre>
+      <p>Si vous ne stockez pas les sessions anonymes, <strong>tout ce qui précède l'inscription est définitivement perdu</strong>. Et c'est précisément là que se joue l'inbound.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Croire que l'inbound est gratuit. Il n'est pas gratuit, il est <strong>prépayé</strong> — et payé en temps de gens compétents, qui est la ressource la plus chère d'une jeune entreprise. La différence avec la publicité, c'est que la dépense n'apparaît sur aucune facture, donc personne ne la compte. C'est exactement le mécanisme du CAC incomplet du cours 4.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur le produit que vous outillez : si quelqu'un s'inscrit aujourd'hui, pouvez-vous dire par quelle page il est entré <em>la première fois</em>, il y a trois semaines ? Si la réponse est non, vous n'avez pas encore d'inbound — vous avez des inscriptions dont vous ignorez l'origine.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>Le contenu et l'intention de recherche</h3></div>
+
+  <p>Un contenu ne « fait pas connaître ». Il <strong>intercepte une intention</strong>. Quelqu'un, quelque part, formule une question ; votre page est là quand il la pose. C'est tout le mécanisme, et il explique pourquoi la plupart des blogs d'entreprise ne servent à rien : ils répondent à des questions que personne ne pose, ou qu'on pose très loin de l'achat.</p>
+
+  <h4>Les trois intentions</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Intention</th><th>Exemple de requête</th><th>Volume</th><th>Distance à l'achat</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Informationnelle</strong><br>« je veux comprendre »</td><td>« comment organiser les plannings d'une équipe »</td><td class="num">élevé</td><td>très loin — il n'a pas encore de budget, souvent pas de problème conscient</td></tr>
+      <tr><td><strong>Comparative</strong><br>« je veux choisir »</td><td>« alternative à [concurrent] », « [A] ou [B] »</td><td class="num">moyen</td><td>proche — il a un problème, il cherche la solution</td></tr>
+      <tr><td><strong>Transactionnelle</strong><br>« je veux acheter »</td><td>« logiciel planning multi-établissements tarif »</td><td class="num">faible</td><td>très proche — il a déjà décidé d'acheter <em>quelque chose</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La règle à retenir : <strong>le volume est inversement proportionnel à l'intention d'achat</strong>. Huit mille recherches par mois sur « modèle de planning Excel gratuit » valent moins pour vous que quatre-vingt-dix sur « logiciel planning multi-établissements ». Les premiers cherchent à ne pas payer ; les seconds cherchent à qui payer.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>« Écrire pour le moteur ou pour le lecteur » est un faux débat depuis longtemps. Le vrai arbitrage se situe entre le <strong>volume</strong> et la <strong>proximité de l'achat</strong>, et il se tranche selon l'âge de l'entreprise.</p>
+      <p>Jeune entreprise, trésorerie tendue : on commence par le bas, là où le volume est ridicule et la conversion énorme. Dix pages transactionnelles battent trente articles pédagogiques.</p>
+      <p>Entreprise installée, marque connue : le haut du spectre devient rentable, parce qu'on peut se permettre d'attendre et qu'on a de quoi retenir les gens entre-temps.</p>
+      <p>L'autre filtre, souvent oublié : si votre page ne dit rien qu'un concurrent ne dise déjà, elle n'a aucune raison d'exister. L'agrégation polie de ce qui existe déjà ne capte rien.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un contenu n'est pas un fichier, c'est une <strong>ligne</strong> : <code>url</code>, <code>mot_cle_cible</code>, <code>intention</code>, <code>date_publication</code>, <code>auteur</code>.</p>
+      <p>Et il faut pouvoir la joindre jusqu'au bout de la chaîne, par la page d'entrée :</p>
+<pre><code class="language-sql">-- Le tableau qui compte vraiment, par page
+SELECT s.landing_page,
+       count(DISTINCT s.visiteur_id)                      AS sessions,
+       count(DISTINCT s.contact_id)                       AS inscriptions,
+       count(DISTINCT c.id) FILTER (WHERE c.est_client)   AS clients,
+       sum(c.mrr) FILTER (WHERE c.est_client) * 12        AS arr
+FROM sessions s
+LEFT JOIN contacts ct ON ct.id = s.contact_id
+LEFT JOIN comptes  c  ON c.id  = ct.compte_id
+WHERE s.vue_le &gt;= now() - interval '180 days'
+  AND s.source = 'organique'
+GROUP BY 1
+ORDER BY arr DESC NULLS LAST;</code></pre>
+      <p>La plupart des équipes s'arrêtent à la première colonne. Or c'est la seule des quatre qui ne veut rien dire.</p>
+    </div>
+  </div>
+
+  <h4>Le cas vicieux : la page qui fait 40 % du trafic et 2 % des inscriptions</h4>
+
+  <p>Elle existe dans tous les sites. Elle n'est pas forcément mauvaise — elle est <strong>mal placée</strong>. Deux diagnostics possibles, et ils appellent des décisions opposées :</p>
+
+  <ul>
+    <li>Elle attire <strong>hors ICP</strong> : des gens qui ne seront jamais clients. Le trafic est réel, la valeur est nulle. On la laisse vivre et on arrête d'en écrire des semblables.</li>
+    <li>Elle attire <strong>dans l'ICP mais trop tôt</strong> : les bonnes personnes, au mauvais moment de leur réflexion. Là, la page n'est pas le problème, c'est ce qu'on leur propose ensuite. Il manque une passerelle.</li>
+  </ul>
+
+  <p>Pour trancher, on ne regarde pas le trafic : on joint les sessions au score d'adéquation du cours 2 et on regarde la <em>composition</em> de ce qui arrive.</p>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Mesurer le contenu en trafic. Le trafic est la métrique de vanité par excellence (cours 4) : elle monte toujours si on publie plus, elle ne baisse presque jamais, et personne ne sait quoi faire quand elle bouge. La métrique actionnable est <strong>inscriptions par page</strong>, et sa cousine <strong>part des inscriptions dans l'ICP</strong>.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les cinq pages qui génèrent le plus de trafic sur le site que vous outillez. Classez-les par nombre d'inscriptions, pas par sessions. Si l'ordre change complètement — c'est presque toujours le cas — vous venez de trouver le sujet de votre prochaine réunion.</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Le SEO, côté ingénieur</h3></div>
+
+  <p>Le référencement naturel a la réputation d'être une discipline ésotérique qui change tous les six mois. C'est à moitié vrai : la surface change sans arrêt, le socle n'a pas bougé depuis vingt ans.</p>
+
+  <h4>Ce qui ne bouge pas</h4>
+
+  <ol>
+    <li><strong>Une page = une intention.</strong> Une page qui essaie de répondre à trois requêtes n'en gagne aucune.</li>
+    <li><strong>Les liens entrants font l'autorité.</strong> C'est la mécanique d'origine et elle tient toujours : un lien depuis un site crédible est un vote. On ne l'achète pas durablement, on le mérite ou on l'échange.</li>
+    <li><strong>Un site techniquement inaccessible ne se classe pas.</strong> Aucun contenu ne rattrape une page que le robot ne peut pas lire.</li>
+    <li><strong>Le contenu qui répond mieux finit par gagner.</strong> Lentement, imparfaitement, mais il gagne.</li>
+  </ol>
+
+  <h4>Ce qui bouge — et pourquoi ça vous concerne</h4>
+
+  <p>Depuis quelques années, les moteurs répondent de plus en plus <em>directement</em>, dans la page de résultats, sans que l'utilisateur ait besoin de cliquer. L'effet est très inégal selon l'intention :</p>
+
+  <ul>
+    <li>Le trafic <strong>informationnel</strong> baisse, parfois brutalement. La question « comment organiser les plannings d'une équipe » trouve sa réponse sans quitter le moteur.</li>
+    <li>Le trafic <strong>transactionnel</strong> résiste. Personne n'achète un logiciel depuis une réponse générée ; il faut aller voir, essayer, comparer les prix.</li>
+  </ul>
+
+  <p>La conséquence stratégique est nette : viser l'intention proche de l'achat n'est plus seulement un conseil de rendement, c'est une <strong>assurance</strong>. C'est la partie du trafic qui a le moins de chances de s'évaporer.</p>
+
+  <h4>La part technique, celle qui est votre travail</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Point</th><th>Ce qu'on vérifie</th><th>Pourquoi ça casse</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Indexabilité</strong></td><td><code>robots.txt</code>, balises <code>noindex</code>, canoniques, plan de site</td><td>Un <code>noindex</code> laissé en préproduction et poussé en production. Grand classique.</td></tr>
+      <tr><td><strong>Rendu</strong></td><td>Le contenu est-il dans le HTML servi, ou construit en JavaScript ?</td><td>Une application monopage sans pré-rendu : le robot voit une page vide. Le risque n°1 des équipes produit.</td></tr>
+      <tr><td><strong>Vitesse</strong></td><td>Temps de réponse serveur, poids, stabilité de la mise en page</td><td>Facteur réel mais secondaire. On le corrige, on n'en fait pas un projet.</td></tr>
+      <tr><td><strong>Structure d'URL</strong></td><td>Lisible, stable, sans paramètres inutiles</td><td>Une refonte qui change toutes les URL sans redirections permanentes efface des années d'autorité.</td></tr>
+      <tr><td><strong>Données structurées</strong></td><td>Balisage produit, FAQ, organisation</td><td>Pas de gain de classement direct, mais une meilleure présentation dans les résultats.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'autorité se prête, elle ne s'achète pas — en tout cas pas durablement. Un moteur cherche à savoir si d'autres gens crédibles vous considèrent comme crédible, et tous les raccourcis inventés pour simuler ça ont fini par être détectés.</p>
+      <p>Ce qui donne un principe de décision simple quand quelqu'un vous propose une astuce : <em>est-ce que ça marcherait encore si le moteur savait exactement ce que je fais ?</em> Si non, c'est un emprunt, pas un actif.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Point essentiel, et presque toujours ignoré : <strong>une position n'est pas un fait</strong>.</p>
+      <p>Elle dépend de la personne qui cherche, de son lieu, de son appareil, de son historique et du moment. Deux relevés de « position 4 » ne sont pas comparables s'ils ne portent pas le même contexte.</p>
+      <p>Donc on ne stocke jamais une position seule :</p>
+<pre><code class="language-sql">CREATE TABLE positions (
+  releve_le   date NOT NULL,
+  requete     text NOT NULL,
+  url         text NOT NULL,
+  position    numeric(4,1),
+  pays        text NOT NULL,     -- le contexte fait partie
+  appareil    text NOT NULL,     -- de la mesure, pas de la note
+  PRIMARY KEY (releve_le, requete, url, pays, appareil)
+);</code></pre>
+      <p>Stocker une position sans son contexte, c'est stocker du bruit avec une décimale — et se donner l'illusion d'une précision qu'on n'a pas. Même erreur que les dashboards divergents du cours 4.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>L'obsession du volume de mots. « Il faut 2 000 mots pour se classer » est une corrélation lue à l'envers : les pages qui se classent sont souvent longues <em>parce qu'</em>elles traitent un sujet complexe, pas l'inverse. Rallonger une page qui répond déjà en 400 mots la rend moins bonne, et le moteur finit par s'en apercevoir.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Audit en trois commandes sur le site que vous outillez : <code>curl -s &lt;url&gt; | grep -i noindex</code>, puis <code>curl -s &lt;url&gt; | wc -c</code> comparé au poids de la page dans le navigateur (l'écart mesure ce qui n'existe que grâce au JavaScript), puis un coup d'œil au <code>sitemap.xml</code> — contient-il des pages qui n'existent plus ?</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Le product-led growth</h3></div>
+
+  <p>Le product-led growth, c'est laisser le produit faire le travail qu'un commercial fait habituellement : démontrer la valeur, qualifier l'intérêt, et parfois déclencher l'achat. Le prospect n'assiste pas à une démonstration, il l'exécute lui-même.</p>
+
+  <p>Ce n'est pas une astuce marketing, c'est une contrainte produit. Trois conditions doivent être réunies, et il suffit qu'une seule manque :</p>
+
+  <ol>
+    <li><strong>La valeur est atteignable seul.</strong> Sans intégration, sans import de données que l'utilisateur ne peut pas faire, sans réglage réservé à un administrateur système.</li>
+    <li><strong>La valeur est atteignable vite.</strong> En minutes ou en jours, pas en semaines. Au-delà, l'attention retombe et l'essai meurt.</li>
+    <li><strong>L'usage grandit naturellement.</strong> Plus on s'en sert, plus on en a besoin. Sans ça, rien ne pousse jamais à payer : l'utilisateur reste parfaitement satisfait de son palier gratuit.</li>
+  </ol>
+
+  <h4>Essai gratuit ou freemium</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th></th><th>Essai gratuit</th><th>Freemium</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Mécanisme</strong></td><td>Tout le produit, pendant 14 à 30 jours</td><td>Une partie du produit, pour toujours</td></tr>
+      <tr><td><strong>Force</strong></td><td>L'urgence. Une date de fin crée une décision.</td><td>Le réservoir. Des gens s'installent, et certains grossissent.</td></tr>
+      <tr><td><strong>Coût</strong></td><td>Maîtrisé et borné dans le temps</td><td><strong>Permanent</strong> : infrastructure, support, sécurité, pour des gens qui ne paieront jamais</td></tr>
+      <tr><td><strong>Mesure</strong></td><td>Simple : une cohorte, une fenêtre, un taux</td><td>Difficile : quand décide-t-on qu'un compte gratuit a échoué ? Jamais ?</td></tr>
+      <tr><td><strong>Échoue quand</strong></td><td>Le prospect n'a pas le temps d'essayer pendant la fenêtre</td><td>Le palier gratuit suffit — et il suffit toujours à quelqu'un</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Les deux questions qui tranchent, dans cet ordre :</p>
+
+  <ul>
+    <li><strong>Est-ce que la valeur se démontre en quatorze jours ?</strong> Si oui, l'essai gagne — il est plus simple, moins cher et bien plus facile à mesurer.</li>
+    <li><strong>Est-ce que le gratuit crée de la distribution ?</strong> Un palier gratuit qui pousse à inviter des collègues, à partager un lien, à exposer le produit à des gens qui ne le connaissent pas, c'est un canal d'acquisition. Un palier gratuit qui ne fait que servir un utilisateur solitaire, c'est une ligne de coût.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>« Gratuit » n'est pas un prix, c'est un <strong>mécanisme d'acquisition avec un coût unitaire</strong>.</p>
+      <p>Chaque compte gratuit consomme du stockage, du calcul, des tickets de support et du temps d'ingénierie. Ce coût appartient au CAC — pas aux frais généraux, pas à « l'infra ». Le rattacher ailleurs, c'est reproduire exactement l'erreur du cours 4 : un CAC amputé donne un payback fantaisiste.</p>
+      <p>Le calcul honnête : coût mensuel total du gratuit, divisé par le nombre de clients payants qu'il a produits ce mois-là. Le chiffre est souvent brutal, et il est souvent défendable — mais il faut le connaître.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le sujet qui casse les cohortes du cours 3 : <strong>un essai expiré n'est ni un client, ni un prospect.</strong></p>
+      <p>Si vous ne créez pas un état explicite, ces comptes restent dans une zone grise et faussent tous les dénominateurs. Quatre états, pas trois :</p>
+<pre><code class="language-sql">ALTER TABLE comptes
+  ADD COLUMN etat text NOT NULL DEFAULT 'prospect'
+  CHECK (etat IN ('prospect','essai_actif','essai_expire',
+                  'payant','ancien_client')),
+  ADD COLUMN essai_debute_le timestamptz,
+  ADD COLUMN essai_fini_le   timestamptz;  -- STOCKÉE, pas calculée</code></pre>
+      <p>Pourquoi <code>essai_fini_le</code> stockée et non calculée à partir de la date de début : dès qu'un commercial accorde une prolongation — et il en accordera — la date calculée devient fausse partout, silencieusement. Une règle générale, d'ailleurs : <strong>tout ce qu'un humain peut décider à la main doit être stocké, pas dérivé.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Lancer un freemium « pour avoir du volume ». Le volume d'utilisateurs gratuits n'est une bonne nouvelle que s'il produit soit des clients, soit de la distribution. S'il ne produit ni l'un ni l'autre, vous avez construit un service public financé par vos clients payants — et vous découvrirez le montant le jour où la facture d'infrastructure passera devant le board.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez le produit que vous outillez et testez les trois conditions du PLG, honnêtement. Si l'une manque, vous avez identifié soit un chantier produit, soit la raison pour laquelle il faudra un commercial dans la boucle (leçon 8).</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Le PQL</h3></div>
+
+  <p>Le MQL du cours 3 est un lead qui a <em>consommé du marketing</em> : il a téléchargé, ouvert, rempli un formulaire. Le PQL — <em>product-qualified lead</em> — est un lead qui a <strong>utilisé le produit</strong>.</p>
+
+  <p>L'écart entre les deux est plus grand qu'il n'y paraît. Le MQL est <strong>déclaratif</strong> : quelqu'un a dit qu'il était intéressé, ou s'est comporté comme si. Le PQL est <strong>factuel</strong> : il a créé trois plannings, invité un collègue et importé ses équipes. On n'a pas besoin de le croire sur parole, on regarde ce qu'il a fait.</p>
+
+  <div class="callout key">
+    <span class="label">◆ L'idée</span>
+    <p>Le PQL est le seul signal de qualification qui ne dépende <strong>ni du discours du prospect, ni du jugement du commercial</strong>. C'est ce qui le rend précieux — et c'est aussi ce qui le rend dangereux, parce qu'on lui accorde une objectivité qu'il n'a que si l'instrumentation est juste. Toute la leçon 12 tient dans cette phrase.</p>
+  </div>
+
+  <h4>La définition a deux jambes</h4>
+
+  <p>Un PQL, c'est <strong>un usage qui prédit l'achat</strong> ET <strong>un compte qui correspond à l'ICP</strong>. Les deux. Ce n'est pas une élégance conceptuelle, c'est une nécessité opérationnelle :</p>
+
+  <ul>
+    <li>Usage fort sur un compte hors cible : ce n'est pas un PQL, c'est <em>un utilisateur gratuit heureux</em>. Envoyer un commercial dessus, c'est brûler une heure et décevoir quelqu'un.</li>
+    <li>Compte parfaitement dans l'ICP mais usage nul : ce n'est pas un PQL non plus, c'est une cible outbound classique. Le produit n'a encore rien démontré.</li>
+  </ul>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le PQL renverse la charge de la preuve dans la conversation commerciale.</p>
+      <p>Sans PQL, un commercial ouvre par <em>« est-ce que notre outil pourrait vous intéresser ? »</em> — une question dont la réponse polie est toujours « peut-être, envoyez-moi de la documentation ».</p>
+      <p>Avec un PQL, il ouvre par <em>« j'ai vu que vous aviez monté les plannings de vos trois sites la semaine dernière — vous en êtes où ? »</em>. Ce n'est plus une prospection, c'est une suite de conversation.</p>
+      <p>Et ça change qui parle en premier : le prospect a déjà agi, donc il a déjà quelque chose à raconter.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Un PQL <strong>n'est pas un champ, c'est une requête</strong>. Et comme toute requête de ce type, elle a une définition écrite, une version, une date et un propriétaire (cours 3 et 4, tous les deux).</p>
+<pre><code class="language-sql">-- PQL v2 · propriétaire : growth · en vigueur depuis 2026-03-01
+SELECT c.id AS compte_id
+FROM comptes c
+JOIN (
+  SELECT compte_id,
+         count(*) FILTER (
+           WHERE nom = 'planning_cree'
+             AND props-&gt;&gt;'source' &lt;&gt; 'duplication') AS plannings,
+         count(DISTINCT utilisateur_id)              AS utilisateurs
+  FROM events
+  WHERE survenu_le &gt;= now() - interval '14 days'
+  GROUP BY compte_id
+) u ON u.compte_id = c.id
+WHERE c.etat       = 'essai_actif'
+  AND c.score_fit &gt;= 60          -- la 2e jambe : l'ICP du cours 2
+  AND u.plannings &gt;= 3
+  AND u.utilisateurs &gt;= 2;       -- la valeur est collective</code></pre>
+      <p>Le résultat s'écrit ensuite dans le CRM (<code>lifecycle_stage = 'pql'</code>) avec la version de la définition qui l'a produit. Sans la version, dans six mois vous ne saurez plus ce que ce mot voulait dire.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Définir le PQL sur <strong>ce qu'on sait mesurer</strong> plutôt que sur <strong>ce qui prédit</strong>. Les connexions sont faciles à compter, donc tout le monde commence par « s'est connecté trois fois ». Ça produit un chiffre, ça remplit un tableau de bord, et ça n'a presque aucun pouvoir prédictif. Les leçons 7 et 12 sont entièrement consacrées à cette erreur, parce qu'elle est à la fois la plus fréquente et la plus coûteuse.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Écrivez la définition du PQL du produit que vous outillez, en une phrase qui tienne dans un <code>WHERE</code> (cours 3). Si vous n'y arrivez pas, ce n'est pas la définition qui manque : c'est l'instrumentation. Leçon suivante.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>Instrumenter le produit</h3></div>
+
+  <p>Pour qu'un PQL puisse exister, il faut que le produit <strong>raconte ce qui s'y passe</strong>. Ce n'est pas un besoin produit — le produit fonctionne très bien sans le dire. C'est un besoin GTM, et c'est pour ça que ce travail finit presque toujours sur le bureau du growth engineer.</p>
+
+  <p>Un event, c'est une phrase : <em>tel utilisateur, de tel compte, a fait telle chose, à telle heure, de telle manière.</em> Le métier consiste à décider où mettre les frontières.</p>
+
+  <h4>Les quatre règles</h4>
+
+  <ol>
+    <li><strong>Un event est une action, jamais un état.</strong> <code>planning_cree</code> est un event. <code>est_actif</code> n'en est pas un, c'est un état dérivé (cours 3). Mélanger les deux produit des tables qu'on ne peut plus interroger dans le temps.</li>
+    <li><strong>On nomme <code>objet_verbe_au_passé</code>, et le nom est figé une fois publié.</strong> <code>planning_cree</code>, <code>collegue_invite</code>, <code>equipe_importee</code>. Un event publié est un contrat : on peut lui ajouter des propriétés, jamais changer ce qu'il signifie.</li>
+    <li><strong>La nuance est portée par les propriétés, pas par le nom.</strong> C'est la règle la plus importante de la leçon, et celle dont l'absence coûte six mois dans la leçon 12.</li>
+    <li><strong>Tout event porte le même socle</strong> : <code>compte_id</code>, <code>utilisateur_id</code>, <code>survenu_le</code>, <code>version_schema</code>. Sans <code>compte_id</code>, vous ne pourrez jamais remonter au compte — et le GTM se joue au niveau du compte, pas de l'utilisateur.</li>
+  </ol>
+
+  <p>Voici à quoi ressemble la fiche d'un event correctement spécifié. La dernière ligne est celle que personne n'écrit, et c'est la plus utile :</p>
+
+  <div class="evt">
+    <div class="eh"><span class="nom">planning_cree</span><span class="tag">v2 · en service depuis 2026-03-01</span></div>
+    <div class="row"><span class="k">Déclenché par</span><span class="v">Insertion d'une ligne dans <code>plannings</code>, quelle qu'en soit l'origine</span></div>
+    <div class="row"><span class="k">Propriétés</span><span class="v"><code>source</code> : <code>vierge</code> · <code>duplication</code> · <code>modele</code> · <code>import</code><br><code>nb_creneaux</code> · <code>site_id</code></span></div>
+    <div class="row"><span class="k">Socle</span><span class="v"><code>compte_id</code>, <code>utilisateur_id</code>, <code>survenu_le</code>, <code>version_schema</code></span></div>
+    <div class="row"><span class="k">Propriétaire métier</span><span class="v">Growth — <em>pas</em> l'équipe qui a écrit le code</span></div>
+    <div class="row warn"><span class="k">Ce qu'il ne dit pas</span><span class="v">Que le planning a été <strong>utilisé</strong>. Un planning créé et jamais ouvert émet le même event qu'un planning qui fait tourner trois équipes.</span></div>
+    <div class="row bad"><span class="k">Date de rupture</span><span class="v">2026-03-01 — avant cette date, <code>source</code> n'existe pas. <strong>Ne jamais comparer à travers cette date.</strong></span></div>
+  </div>
+
+  <h4>La granularité : le test des raisons opposées</h4>
+
+  <p>Trop fin, on produit du bruit que personne n'interroge jamais. Trop gros, on fabrique des events qui mélangent des comportements sans rapport. Le test qui tranche :</p>
+
+  <div class="callout key">
+    <span class="label">◆ Le test</span>
+    <p><strong>Est-ce que deux personnes peuvent déclencher cet event pour des raisons opposées ?</strong> Si oui, il manque une propriété. Quelqu'un qui crée un planning de zéro pour un nouveau site et quelqu'un qui duplique celui de la semaine dernière font la même chose du point de vue de la base, et des choses opposées du point de vue de l'intention.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'instrumentation est le seul endroit du GTM où une décision technique devient <strong>irréversible</strong>.</p>
+      <p>Une définition de MQL, on peut la changer demain et recalculer tout l'historique — les données brutes sont là. Un event qu'on n'a pas émis n'existe pas, et n'existera jamais rétroactivement.</p>
+      <p>D'où la règle de prudence : au démarrage, on instrumente <em>un peu plus</em> que ce dont on a besoin, parce que le coût d'un event inutile est de quelques octets, et celui d'un event manquant se compte en mois d'attente.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La table d'events, et le <strong>registre</strong> qui va avec — le jumeau exact du registre des métriques du cours 4.</p>
+<pre><code class="language-sql">CREATE TABLE events (
+  id              bigserial PRIMARY KEY,
+  nom             text        NOT NULL,
+  compte_id       bigint      NOT NULL,
+  utilisateur_id  bigint      NOT NULL,
+  survenu_le      timestamptz NOT NULL,
+  version_schema  int         NOT NULL DEFAULT 1,
+  props           jsonb       NOT NULL DEFAULT '{}'
+);
+CREATE INDEX ON events (compte_id, nom, survenu_le);
+
+CREATE TABLE registre_events (
+  nom             text PRIMARY KEY,
+  definition      text NOT NULL,   -- en français, lisible par Nadia
+  declencheur     text NOT NULL,   -- le code exact qui l'émet
+  proprietaire    text NOT NULL,   -- une personne, pas une équipe
+  en_service_le   date NOT NULL,
+  rupture_le      date             -- renseignée si la sémantique change
+);</code></pre>
+      <p>La colonne <code>rupture_le</code> est celle qui sauve les analyses futures : elle rend visible qu'une comparaison sur douze mois traverse deux définitions.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Changer la sémantique d'un event sans changer son nom. L'historique devient un mélange de deux définitions, <strong>et aucune requête ne le signale</strong> — les colonnes sont les mêmes, les types sont les mêmes, les chiffres sortent. C'est la panne silencieuse par excellence : la seule défense est le registre et la date de rupture, parce qu'aucun contrôle automatique ne peut la détecter.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les trois events les plus utilisés du produit que vous outillez et remplissez la ligne « ce qu'il ne dit pas » pour chacun. Si l'exercice est facile, votre instrumentation est saine. S'il révèle que vous ne savez pas exactement quel code émet l'event, vous venez de trouver votre prochaine tâche.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Le moment d'activation</h3></div>
+
+  <p>L'activation, c'est le moment où l'utilisateur <strong>a compris</strong> — où il a obtenu quelque chose de réel, pas où il a fini de cliquer sur les étapes d'un parcours d'accueil.</p>
+
+  <p>La bonne nouvelle : ce moment ne se décide pas en réunion, il se <em>trouve</em>. C'est une des rares questions GTM qui a une réponse empirique.</p>
+
+  <h4>La méthode en quatre temps</h4>
+
+  <ol>
+    <li><strong>Prendre des cohortes fermées.</strong> Uniquement des essais assez anciens pour que leur sort soit connu — sinon vous comparez des gens qui ont eu le temps de convertir à des gens qui ne l'ont pas encore eu (cours 3, les cohortes non mûres).</li>
+    <li><strong>Lister les actions candidates</strong> des N premiers jours. Toutes, y compris les bêtes : s'est connecté, a invité quelqu'un, a importé un fichier, a ouvert l'application un deuxième jour.</li>
+    <li><strong>Pour chaque action, comparer</strong> le taux de conversion de ceux qui l'ont faite à celui de ceux qui ne l'ont pas faite.</li>
+    <li><strong>Choisir sur deux critères, pas un</strong> : l'écart doit être grand <em>et</em> la population concernée doit être large.</li>
+  </ol>
+
+  <p>Le quatrième point est celui qu'on rate. Une action ultra-prédictive que 4 % des essais accomplissent ne peut pas servir de définition d'activation : vous ne pouvez rien en faire, parce qu'aucun parcours d'accueil ne fera passer 96 % des gens par là.</p>
+
+  <div class="bars">
+    <span class="t">Écart fort ≠ bon critère — l'exemple type</span>
+    <div class="b hi">
+      <div class="lg"><span>Action A — <strong>écart énorme</strong>, population minuscule</span><span class="v">52 % vs 11 % · 4 % des essais</span></div>
+      <div class="track"><div class="fill" style="width:100%"></div></div>
+    </div>
+    <div class="b gold">
+      <div class="lg"><span>Action B — écart net, <strong>population large</strong></span><span class="v">41 % vs 5 % · 22 % des essais</span></div>
+      <div class="track"><div class="fill" style="width:79%"></div></div>
+    </div>
+    <div class="foot">A prédit mieux. B est <strong>le bon choix</strong> : on peut construire un parcours d'accueil autour de B, et le faire passer de 22 % à 35 %. Autour de A, on ne peut rien construire — ceux qui la font l'auraient faite de toute façon.</div>
+  </div>
+
+  <h4>Le test de causalité du pauvre</h4>
+
+  <p>Tout ce qui précède n'établit qu'une corrélation. Les gens qui invitent un collègue convertissent peut-être mieux parce qu'inviter aide vraiment — ou simplement parce que ceux qui invitent étaient déjà convaincus.</p>
+
+  <p>On ne tranchera pas ça avec plus de requêtes. La seule preuve disponible est opérationnelle : <strong>rendre l'action plus facile, et regarder si la conversion bouge</strong>. Si pousser l'invitation dans le parcours d'accueil fait monter le taux d'invitation sans faire bouger la conversion, l'action était un symptôme, pas une cause.</p>
+
+  <p>C'est un test imparfait — il coûte un cycle de produit et quelques semaines — mais c'est le seul qui existe. Et il a un effet de bord précieux : il oblige à formuler une hypothèse avant de modifier quoi que ce soit.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'activation n'est pas <em>« il s'est connecté »</em>, c'est <em>« il a obtenu quelque chose »</em>.</p>
+      <p>La nuance a l'air scolaire, elle est décisive. Une connexion mesure une intention de départ. Un résultat obtenu mesure une promesse tenue — et c'est la promesse tenue qui fait payer.</p>
+      <p>Test de formulation, très efficace : votre définition d'activation peut-elle se raconter comme un <strong>bénéfice</strong> du point de vue de l'utilisateur ? « Il a créé trois plannings avec un collègue » se raconte : il a coordonné une équipe. « Il s'est connecté trois fois » ne se raconte pas — ce n'est pas un bénéfice, c'est une trace.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La requête de comparaison de cohortes. Elle est courte, et on la relance chaque trimestre — parce que le produit change et que l'activation bouge avec lui.</p>
+<pre><code class="language-sql">WITH essais AS (           -- cohortes FERMÉES uniquement
+  SELECT id AS compte_id, essai_debute_le,
+         (etat = 'payant') AS converti
+  FROM comptes
+  WHERE essai_debute_le BETWEEN now() - interval '12 months'
+                            AND now() - interval '3 months'
+),
+a_fait AS (
+  SELECT e.compte_id,
+         bool_or(ev.nom = 'collegue_invite') AS action
+  FROM essais e
+  LEFT JOIN events ev
+    ON ev.compte_id  = e.compte_id
+   AND ev.survenu_le &lt; e.essai_debute_le + interval '14 days'
+  GROUP BY 1
+)
+SELECT f.action,
+       count(*)                                   AS population,
+       round(avg(e.converti::int) * 100, 1)       AS conversion_pct
+FROM essais e JOIN a_fait f USING (compte_id)
+GROUP BY 1;</code></pre>
+      <p>On la fait tourner une fois par action candidate. Dix actions, dix exécutions, une après-midi — et c'est souvent l'après-midi la plus rentable du trimestre.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Choisir l'action <strong>facile à mesurer</strong> plutôt que l'action qui prédit. Les connexions sont déjà là, dans les logs, gratuites. Créer l'instrumentation qui distingue un planning créé de zéro d'un planning dupliqué demande du travail. Donc on prend les connexions, on appelle ça l'activation, et on optimise pendant six mois quelque chose qui n'a aucun rapport avec le fait de payer. <em>La métrique disponible chasse la métrique juste</em> (cours 4) — la leçon 12 en donne la version complète, avec la facture.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Sur le produit que vous outillez, écrivez la définition actuelle de l'activation, puis allez lire le code qui émet l'event correspondant. Ligne par ligne. La question : <strong>existe-t-il un chemin par lequel cet event se déclenche sans que l'utilisateur ait obtenu quoi que ce soit ?</strong></p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>Self-serve et sales-assisted</h3></div>
+
+  <p>On présente souvent le choix comme binaire : PLG <em>ou</em> commerciaux. Dans la réalité, dès qu'une entreprise dépasse quelques centaines de clients, les deux cohabitent. La vraie question n'est pas « lequel », c'est <strong>qui touche quel compte, et quand</strong>.</p>
+
+  <h4>La règle : le commercial intervient là où il ajoute de la valeur</h4>
+
+  <p>Pas partout, pas « pour voir ». Quatre situations le justifient, et elles sont identifiables dans la donnée :</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Situation</th><th>Signal</th><th>Ce que le commercial apporte</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Fort potentiel</strong></td><td>Taille, nombre de sites, score d'adéquation élevé</td><td>Il fait passer le compte d'un petit plan à un contrat annuel. La marge justifie l'heure.</td></tr>
+      <tr><td><strong>Essai bloqué sur un obstacle humain</strong></td><td>Activation entamée puis arrêtée net</td><td>Il débloque : migration de données, question de sécurité, validation d'un responsable.</td></tr>
+      <tr><td><strong>Achat encadré</strong></td><td>Grand compte, secteur régulé, demande de contrat</td><td>Il porte ce qu'un formulaire de paiement ne peut pas porter : contrat, conditions, engagement.</td></tr>
+      <tr><td><strong>Expansion</strong></td><td>Usage qui dépasse le plan, nouveau site ouvert</td><td>Il fait le pas que le client ne fera pas seul. Sujet du cours 8.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>L'arbitrage se chiffre</h4>
+
+  <p>Un contact humain a un coût tout compris — salaire chargé, outils, temps de préparation. Disons 40 € pour un appel de qualification correctement préparé. Face à ça, la marge attendue du compte.</p>
+
+  <p>Un compte à 600 € d'ARR à 72 % de marge, c'est 432 € de contribution annuelle. L'appel doit augmenter la probabilité de conversion d'assez de points pour que le calcul tienne. Ce n'est pas un raisonnement théorique : c'est ce qui évite qu'un commercial passe sa journée sur des comptes qui auraient payé tout seuls.</p>
+
+  <div class="callout key">
+    <span class="label">◆ Le risque qu'on ne voit pas venir</span>
+    <p>Le commercial qui appelle un compte qui <strong>allait payer de toute façon</strong>. Il signe, il le compte dans ses résultats, et l'entreprise conclut que l'assistance fonctionne. C'est une <em>cannibalisation</em> du self-serve déguisée en performance commerciale. Le seul moyen de la détecter : la mesurer à l'entrée, pas à la sortie.</p>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le self-serve et l'assistance ne sont pas deux équipes, ce sont <strong>deux traitements</strong> — au sens médical du terme. Et comme tout traitement, on veut savoir s'il fait mieux que rien.</p>
+      <p>Ce qui impose une discipline désagréable : garder un groupe témoin. Une partie des comptes éligibles à l'assistance ne la reçoit pas, et on compare.</p>
+      <p>Personne n'aime ça — « on va perdre des deals exprès ? ». Mais sans témoin, vous ne saurez jamais si vos quatre commerciaux produisent de la conversion ou s'ils la récoltent.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Deux objets, et le second est celui qu'on oublie.</p>
+      <p><strong>La table de routage</strong> — condition, propriétaire, délai :</p>
+<pre><code class="language-sql">CREATE TABLE routage (
+  priorite    int  PRIMARY KEY,
+  condition   text NOT NULL,   -- l'expression SQL, versionnée
+  proprietaire text NOT NULL,
+  sla_heures  int  NOT NULL
+);
+-- 1 | pql AND score_fit >= 80        | inside_sales | 4
+-- 2 | pql AND score_fit >= 60        | inside_sales | 24
+-- 3 | essai_actif AND NOT pql        | automatique  | -</code></pre>
+      <p><strong>Le champ <code>mode_de_vente</code></strong> (<code>self_serve</code> / <code>assiste</code> / <code>temoin</code>), posé <strong>à l'entrée</strong> du traitement et jamais modifié après.</p>
+      <p>Posé à la sortie, il est inutilisable : tous les comptes assistés qui ont signé seront marqués « assisté », et vous mesurerez la sélection au lieu de mesurer l'effet.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Mettre un commercial sur tout le monde « le temps de voir ». Ça fait trois dégâts d'un coup : ça détruit l'économie du self-serve (dont l'intérêt est précisément de ne rien coûter par compte), ça sature les commerciaux avec des comptes sans valeur, et ça rend toute mesure impossible pour toujours — il n'y a plus de point de comparaison.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Prenez les cent derniers comptes signés du produit que vous outillez. Combien ont eu un contact humain avant de payer ? Et surtout : sur ceux-là, <strong>à quel moment</strong> le contact a-t-il eu lieu par rapport à la décision ? Un contact la veille de la signature ne l'a probablement pas causée.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Le coût réel de l'inbound : le délai</h3></div>
+
+  <p>L'inbound n'est pas cher. Il est <strong>lent</strong>. Et la lenteur est un coût — payé en trésorerie et en patience, deux ressources dont les jeunes entreprises manquent au même moment.</p>
+
+  <h4>La courbe en J</h4>
+
+  <div class="schema">
+    <span class="t">Retour d'un investissement de contenu, par mois</span>
+<pre>clients
+issus du
+contenu
+   ^
+55 |                                            ****
+   |                                       *****
+40 |                                  *****
+   |                             *****
+25 |                        *****
+   |                  ******
+10 |           *******
+   |   ********
+ 0 +---+---+---+---+---+---+---+---+---+---&gt;  mois
+     1   2   3   4   5   6   7   8   9
+
+dépense : constante depuis le mois 1
+retour  : quasi nul jusqu'au mois 4
+             |
+             +-- c'est ICI qu'on arrête, juste avant</pre>
+  </div>
+
+  <p>Le problème n'est pas le total sur deux ans, qui est excellent. Le problème est la <strong>zone entre le mois 1 et le mois 5</strong>, où l'on dépense sans rien voir et où quelqu'un finit par demander à quoi sert tout ça.</p>
+
+  <h4>Les trois CAC de la même action</h4>
+
+  <p>Rappel du cours 4 : la magie du dénominateur. Un dispositif de contenu à 6 200 € par mois donne trois chiffres, tous exacts, tous défendables, et écartés d'un facteur dix :</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Calcul</th><th>Dépense</th><th>Clients</th><th>CAC</th><th>Ce qu'il raconte</th></tr></thead>
+    <tbody>
+      <tr><td>Au mois 4, cumulé</td><td class="num">24 800 €</td><td class="num">12</td><td class="num"><strong>2 067 €</strong></td><td>« C'est aussi cher que l'outbound. » Vrai ce jour-là.</td></tr>
+      <tr><td>Au mois 9, cumulé</td><td class="num">55 800 €</td><td class="num">145</td><td class="num"><strong>385 €</strong></td><td>Le chiffre honnête : il inclut les mois creux.</td></tr>
+      <tr><td>Sur le dernier mois</td><td class="num">6 200 €</td><td class="num">31</td><td class="num"><strong>200 €</strong></td><td>Le coût <em>marginal</em>. Excellent — et trompeur si on le projette.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Présenter le troisième sans les deux autres, c'est répéter exactement l'erreur du CAC média du cours 4. La bonne pratique : le CAC cumulé est le chiffre officiel, le CAC marginal est une information de pilotage, et les deux s'écrivent ensemble.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le vrai danger de l'inbound : on ne sait pas distinguer <em>« ça n'a pas encore marché »</em> de <em>« ça ne marchera pas »</em>.</p>
+      <p>Les deux situations se ressemblent parfaitement pendant quatre mois. Et comme abandonner coûte cher en amour-propre, on continue souvent trop longtemps ; comme continuer coûte cher en trésorerie, on abandonne parfois juste avant.</p>
+      <p>Le seul remède connu : écrire les <strong>jalons intermédiaires avant de commencer</strong>. Pas le nombre de clients — il ne bougera pas — mais ce qui bouge en amont : positions sur les requêtes cibles, sessions qualifiées, inscriptions organiques hebdomadaires. Avec un seuil d'abandon décidé à froid.</p>
+      <p>Une décision prise d'avance résiste à la pression du mois 4. Une décision prise au mois 4 ne résiste à rien.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>L'autre coût caché, et il est structurel : <strong>l'inbound se déprécie sans signal</strong>.</p>
+      <p>Un canal payant qu'on coupe s'arrête le jour même — c'est violent, mais c'est lisible. Une page qui perd son classement décline sur six mois, et comme le total du site continue de monter grâce aux nouvelles pages, personne ne voit rien.</p>
+<pre><code class="language-sql">-- Les pages qui décrochent, masquées par la croissance globale
+SELECT landing_page,
+       count(*) FILTER (WHERE vue_le &gt;= now() - interval '30 days')  AS m1,
+       count(*) FILTER (WHERE vue_le &lt;  now() - interval '90 days'
+                          AND vue_le &gt;= now() - interval '120 days') AS m4
+FROM sessions
+WHERE source = 'organique'
+GROUP BY 1
+HAVING count(*) FILTER (WHERE vue_le &gt;= now() - interval '30 days')
+     &lt; 0.7 * count(*) FILTER (WHERE vue_le &lt;  now() - interval '90 days'
+                                AND vue_le &gt;= now() - interval '120 days')
+ORDER BY m4 DESC;</code></pre>
+      <p>Cette requête tourne une fois par mois. C'est l'équivalent inbound de la surveillance du taux de plainte du cours 5 : le contrôle qui détecte la dégradation avant qu'elle ne devienne un trou.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Les deux erreurs sont symétriques et aussi fréquentes l'une que l'autre : <strong>juger l'inbound au premier trimestre</strong> (on tue un canal qui allait marcher), ou <strong>ne jamais le juger</strong> (on entretient pendant trois ans un blog que personne ne lit, parce qu'arrêter ressemblerait à un aveu). Le jalon écrit d'avance protège des deux.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Écrivez, pour un canal inbound que vous lanceriez demain : les trois indicateurs intermédiaires, leur seuil, la date de revue, et la phrase exacte qui déclencherait l'arrêt. Une page. C'est le document le plus rentable du dispositif.</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Quand le PLG ne marche pas</h3></div>
+
+  <p>Le product-led growth est présenté comme une évolution naturelle, quelque chose vers quoi tout logiciel finirait par tendre. C'est faux. Il y a des produits pour lesquels il ne marchera jamais, et le reconnaître tôt économise un an.</p>
+
+  <h4>Les cinq causes de mort</h4>
+
+  <ol>
+    <li><strong>La valeur exige des données que l'utilisateur ne peut pas importer seul.</strong> Si le produit ne sert à rien sans une connexion au système de paie, au référentiel des employés ou à un outil géré par la DSI, l'essai libre-service s'arrête au premier écran de configuration.</li>
+    <li><strong>L'utilisateur n'est pas l'acheteur.</strong> Celui qui adore votre outil n'a pas de carte bancaire d'entreprise ni le droit de signer. Le PLG produit alors des utilisateurs enthousiastes et zéro revenu — le produit a convaincu, mais il a convaincu quelqu'un qui ne décide pas.</li>
+    <li><strong>La valeur n'apparaît qu'en groupe.</strong> Le produit est inutile à une seule personne. C'est le cas le plus vicieux, parce que l'essai <em>semble</em> fonctionner : l'utilisateur crée des choses, clique partout, et ne ressent jamais le bénéfice, qui suppose deux ou trois personnes.</li>
+    <li><strong>L'achat est encadré.</strong> Validation sécurité, contrat de traitement des données, appel d'offres, référencement fournisseur. Aucun formulaire de paiement ne traverse ça.</li>
+    <li><strong>Le ticket est trop gros.</strong> Au-delà de quelques milliers d'euros par an, plus personne ne paie sans parler à quelqu'un. Ce n'est pas une règle de prix, c'est une règle de responsabilité : à ce montant-là, l'acheteur veut un interlocuteur à qui reprocher l'erreur.</li>
+  </ol>
+
+  <div class="callout key">
+    <span class="label">◆ Le cas 3 mérite un arrêt</span>
+    <p>Un produit dont la valeur est <strong>collective</strong> impose une conséquence directe sur la leçon 7 : son <strong>event d'activation doit être collectif</strong>. Si le produit vend de la coordination, alors « trois plannings créés » ne peut pas être une activation — <em>« trois plannings créés par deux personnes différentes »</em>, oui. La définition de l'activation doit avoir la même forme que la promesse du produit. Kairo a mis deux ans à s'en apercevoir : c'est toute l'histoire du module suivant.</p>
+  </div>
+
+  <h4>Le PLG partiel, qui est le cas le plus courant</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Forme</th><th>Le produit sert à</th><th>Le commercial sert à</th><th>Typique de</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Produit pour entrer</strong></td><td>Acquérir et qualifier</td><td>Convertir les comptes à potentiel, étendre</td><td>PME, ticket moyen, valeur rapide</td></tr>
+      <tr><td><strong>Produit pour étendre</strong></td><td>Faire grandir l'usage après signature</td><td>Ouvrir le compte, négocier le contrat</td><td>Grands comptes, achat encadré</td></tr>
+      <tr><td><strong>Produit comme preuve</strong></td><td>Démontrer pendant le cycle de vente</td><td>Tout le reste</td><td>Cycles longs, produits techniques</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Un essai gratuit n'est pas une motion, c'est une <strong>porte</strong>. Ouvrir la porte ne fait pas de vous une entreprise product-led ; ça vous donne un moyen de plus de laisser entrer les gens.</p>
+      <p>Le passage au PLG est un changement d'organisation, pas un réglage : le produit prend la responsabilité de la démonstration, donc les priorités de la feuille de route changent, donc l'équipe produit hérite d'un objectif d'acquisition. Beaucoup d'entreprises ouvrent la porte sans faire le reste, et concluent six mois plus tard que « le PLG ne marche pas chez nous ».</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le diagnostic est lisible sans rien deviner. Il tient dans l'endroit où les essais s'arrêtent :</p>
+<pre><code class="language-sql">SELECT coalesce(dernier.nom, 'aucun event') AS derniere_action,
+       count(*) AS essais_perdus
+FROM comptes c
+LEFT JOIN LATERAL (
+  SELECT nom FROM events e
+  WHERE e.compte_id = c.id
+  ORDER BY survenu_le DESC LIMIT 1
+) dernier ON true
+WHERE c.etat = 'essai_expire'
+GROUP BY 1 ORDER BY 2 DESC;</code></pre>
+      <p>Si le pic est sur <code>aucun event</code> ou sur un event de configuration, vous êtes dans le cas 1 : le produit ne démarre pas seul.</p>
+      <p>Si les gens utilisent normalement puis disparaissent sans payer, vous êtes dans le cas 2 ou le cas 3 — et pour les départager, il suffit de regarder le <strong>nombre d'utilisateurs distincts par compte</strong>. Un seul, toujours : c'est le cas 3.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Le piège</span>
+    <p>Conclure trop vite que « le PLG ne marche pas pour nous ». Dans la grande majorité des cas, ce n'est pas la motion qui est en cause : c'est l'activation qui est mal définie, ou le produit qui ne démarre pas seul. Les deux se corrigent. Abandonner le libre-service parce que la conversion est à 4 % revient à fermer une usine parce qu'on n'a pas trouvé l'interrupteur.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ À faire</span>
+    <p>Passez le produit que vous outillez au crible des cinq causes. Pour chacune, une réponse en une ligne, avec la requête qui l'appuie. Si vous cochez la cause 3, allez immédiatement vérifier que votre définition d'activation est bien collective — il y a de bonnes chances qu'elle ne le soit pas.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>L'essai qui se remplit</h3></div>
+
+  <p>On reprend Kairo là où le cours 5 l'a laissée. L'outbound tourne, il a produit quatorze signatures en huit mois pour un CAC de 2 900 €, sans un euro de publicité. Mais il consomme : 1 240 comptes travaillés sur les 5 100 disponibles, et une règle interne qui interdit d'y retoucher avant six à douze mois.</p>
+
+  <p>Nadia pose le problème en une phrase, un lundi matin : <em>« il nous faut un canal qui ne s'épuise pas. »</em></p>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Mois 0 · le point de départ</span>
+      <h5>950 clients, et un essai gratuit que personne ne remplit</h5>
+      <p>L'essai gratuit de 14 jours existe depuis le mois 2 de l'histoire de Kairo. Il n'a jamais été le sujet de personne. Les chiffres sont stables depuis deux ans, ce qui a longtemps passé pour une bonne nouvelle :</p>
+      <ul>
+        <li><strong>190 inscriptions par mois</strong>, dont seulement <strong>62 organiques</strong> — le reste vient de la publicité, dont le budget a été ramené de 126 k€ à 42 k€ après la crise du cours 4.</li>
+        <li>Conversion essai → payant : <strong>13 %</strong>. Soit <strong>25 nouveaux clients par mois</strong> en libre-service.</li>
+      </ul>
+      <p>Rayan formule autrement : le canal libre-service n'a pas un problème de conversion, il a un problème de <strong>remplissage</strong>. Personne n'arrive.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Mois 1 · l'ordre de marche</span>
+      <h5>Commencer par la mesure, pas par le contenu</h5>
+      <p>Première question de Rayan : « d'où viennent les 62 inscriptions organiques ? » Personne ne sait. L'outil d'analyse d'audience donne des pages vues, le CRM donne des contacts, et rien ne relie les deux.</p>
+      <p>Trois semaines pour poser la table <code>sessions</code>, l'identifiant de visiteur anonyme et la réconciliation à l'inscription (leçon 1). Zéro contenu produit pendant ce temps.</p>
+      <p>Inès trouve ça lent. Rayan tient bon, avec un argument qui porte : <em>« si on publie d'abord, on saura dans neuf mois que ça a marché, sans savoir quelle page. Et on ne pourra pas recommencer. »</em></p>
+    </div>
+
+    <div class="ev gold">
+      <span class="when">Mois 2 · l'angle</span>
+      <h5>L'angle éditorial était déjà écrit — par l'outbound</h5>
+      <p>Pas d'atelier créatif, pas de réunion de trois heures sur la ligne éditoriale. L'angle a déjà été testé, en froid, sur trois cents comptes au cours précédent : le message générique convertissait à 1,3 %, la douleur multi-sites à 6,8 %, le signal d'ouverture d'établissement à 11,4 %.</p>
+      <p>Il est repris tel quel. C'est le moment le plus sous-estimé de l'histoire :</p>
+      <p><strong>Un angle validé en froid est le meilleur brief éditorial qui existe.</strong> Il a été testé sur des gens qui ne cherchaient rien et qui n'avaient aucune raison d'être polis. Un angle validé auprès de clients existants, à côté, ne prouve presque rien — ils sont déjà convaincus.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Mois 2 → 8 · la production</span>
+      <h5>Quatorze pages, aucune sur « qu'est-ce qu'un planning »</h5>
+      <p>Un rédacteur freelance à 3 500 €/mois, 25 % du temps d'Inès, les outils : <strong>6 200 € par mois</strong>, comptés dans le CAC dès le premier jour (cours 4, la leçon retenue).</p>
+      <p>Toutes les pages visent l'intention comparative ou transactionnelle (leçon 2). Six pages de comparaison avec des concurrents nommés, quatre pages par cas d'usage sectoriel multi-sites, trois pages de tarification et de calcul de coût, une page de migration.</p>
+      <p>Zéro article pédagogique généraliste. C'est un arbitrage assumé : moins de trafic, des gens plus près de payer, et moins de risque que la réponse soit donnée directement par le moteur.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 4 · le moment où ça a failli s'arrêter</span>
+      <h5>« 24 800 € dépensés, douze clients »</h5>
+      <p>CAC apparent : <strong>2 067 €</strong>. Presque celui de l'outbound, pour un canal censé être moins cher. Nadia demande si on arrête.</p>
+      <p>Ce qui sauve le dispositif n'est pas un argument trouvé ce jour-là, c'est un document écrit au mois 1 : les jalons intermédiaires et le seuil d'abandon (leçon 9).</p>
+      <p><em>« Revue au mois 4. On arrête si ni la position moyenne sur les six requêtes cibles, ni les inscriptions organiques hebdomadaires n'ont bougé. »</em> Les deux avaient bougé : position moyenne 38 → 14, inscriptions organiques 62 → 95 par mois.</p>
+      <p>On continue. <strong>C'est cette décision-là, prise trois mois plus tôt et à froid, qui fait toute l'histoire</strong> — prise au mois 4 sous la pression du chiffre, elle serait tombée dans l'autre sens.</p>
+    </div>
+
+    <div class="ev gold">
+      <span class="when">Mois 5 · l'activation</span>
+      <h5>Une après-midi de requêtes, deux ans de malentendu</h5>
+      <p>Maintenant que les essais arrivent, la question devient : qu'est-ce qui distingue ceux qui paient ? Rayan prend les cohortes d'essais fermées des douze derniers mois et compare action par action (leçon 7).</p>
+
+      <div class="bars">
+        <span class="t">Conversion essai → payant, selon l'action faite dans les 14 jours</span>
+        <div class="b">
+          <div class="lg"><span>S'est connecté au moins 3 fois</span><span class="v">16 % vs 9 % · 64 % des essais</span></div>
+          <div class="track"><div class="fill" style="width:39%"></div></div>
+        </div>
+        <div class="b hi">
+          <div class="lg"><span>A créé 3 plannings</span><span class="v">31 % vs 7 % · 34 % des essais</span></div>
+          <div class="track"><div class="fill" style="width:76%"></div></div>
+        </div>
+        <div class="b gold">
+          <div class="lg"><span>A créé 3 plannings <strong>dont un par un 2<sup>e</sup> utilisateur</strong></span><span class="v">41 % vs 5 % · 22 % des essais</span></div>
+          <div class="track"><div class="fill" style="width:100%"></div></div>
+        </div>
+        <div class="b hi">
+          <div class="lg"><span>A importé ses équipes</span><span class="v">38 % vs 8 % · <strong>4 % des essais</strong></span></div>
+          <div class="track"><div class="fill" style="width:93%"></div></div>
+        </div>
+        <div class="foot">L'import prédit presque aussi bien, mais <strong>4 % de la population</strong> : inexploitable. Les connexions, elles, ne prédisent presque rien — et c'était pourtant le chiffre suivi par tout le monde.</div>
+      </div>
+
+      <p>Définition retenue : <strong>trois plannings créés par au moins deux utilisateurs distincts, en moins de quatorze jours</strong>. Soit <strong>22 % des essais</strong>.</p>
+      <p>Et ce n'est pas une coïncidence statistique. Kairo ne vend pas un outil de planning, elle vend de la <strong>coordination multi-sites</strong> — c'est la conclusion du cours 2, et c'est ce que le message C validait en froid au cours 5. Une valeur collective donne une activation collective (leçon 10). La définition avait la même forme que la promesse ; l'ancienne ne l'avait pas.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Mois 6 · le PQL</span>
+      <h5>Quatorze pour cent des essais, quatre heures pour les rappeler</h5>
+      <p>Le PQL est défini avec ses deux jambes (leçon 5) : <strong>activé</strong> au sens ci-dessus, <strong>et</strong> score d'adéquation ≥ 60 (cours 2). Soit <strong>14 % des essais</strong>.</p>
+      <p>Ils partent aux quatre commerciaux sous 4 heures, avec les trois derniers events du compte directement dans la tâche : <em>« 3 plannings sur 2 sites, Sarah a invité Marc mardi »</em>. Les autres restent en libre-service complet.</p>
+      <p>Effet mesuré sur les PQL : conversion <strong>41 % → 58 %</strong>. Et un effet de bord que personne n'avait prévu — les commerciaux préfèrent nettement ces appels aux listes froides, parce que la conversation commence par quelque chose de vrai.</p>
+    </div>
+
+    <div class="ev gold">
+      <span class="when">Mois 9 · le résultat</span>
+      <h5>Le canal qui ne s'épuise pas</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th></th><th>Mois 0</th><th>Mois 9</th></tr></thead>
+        <tbody>
+          <tr><td>Inscriptions à l'essai / mois</td><td class="num">190</td><td class="num"><strong>340</strong></td></tr>
+          <tr><td>dont organiques</td><td class="num">62</td><td class="num"><strong>210</strong></td></tr>
+          <tr><td>Conversion essai → payant</td><td class="num">13 %</td><td class="num"><strong>15 %</strong></td></tr>
+          <tr><td>Nouveaux clients libre-service / mois</td><td class="num">25</td><td class="num"><strong>51</strong></td></tr>
+          <tr><td>Délai médian jusqu'à l'activation</td><td class="num">6,5 j</td><td class="num"><strong>2,5 j</strong></td></tr>
+          <tr><td>CAC organique — cumulé sur 9 mois</td><td class="num">—</td><td class="num"><strong>385 €</strong></td></tr>
+          <tr><td>CAC organique — dernier mois</td><td class="num">—</td><td class="num"><strong>200 €</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Le gain de conversion vient pour moitié du PQL et pour moitié du parcours d'accueil, réécrit une fois l'activation connue : il ne dit plus « créez votre premier planning », il dit <strong>« invitez le responsable de votre deuxième site »</strong>. Une phrase changée, quatre jours gagnés sur l'activation.</p>
+      <p>Les deux CAC sont publiés ensemble dans le registre des métriques, avec leur formule. Le marginal seul aurait fait croire à un canal à 200 € reproductible à volonté.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Pourquoi ça a marché : l'ordre</span>
+    <p>Mesure (mois 1) → angle déjà validé ailleurs (mois 2) → contenu (mois 2-8) → activation (mois 5) → PQL (mois 6) → parcours d'accueil (mois 7). <strong>Aucune de ces étapes n'aurait tenu sans la précédente.</strong> Le PQL sans l'activation trouvée serait une définition inventée en réunion. Le contenu sans la mesure aurait été impossible à juger au mois 4. Et le parcours d'accueil réécrit avant l'analyse de cohortes aurait optimisé le mauvais geste — c'est exactement ce qui s'est passé en parallèle, leçon suivante.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Au mois 4, le CAC apparent est de 2 067 € — le même que l'outbound. Quelle information, <strong>absente du calcul de CAC</strong>, justifie de continuer ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p>Que le CAC de l'inbound au mois 4 est un <strong>chiffre en cours de constitution</strong>, pas un résultat. Le dénominateur n'a pas fini de grandir : les douze clients du mois 4 proviennent d'un actif qui continuera de produire sans dépense supplémentaire, alors qu'un client outbound consomme définitivement un compte de la liste.</p>
+      <p>Mais cet argument est <em>toujours</em> disponible — il justifie aussi de s'obstiner trois ans sur un canal mort. C'est pour ça qu'il ne suffit pas, et que la vraie réponse est le jalon écrit d'avance : position et inscriptions organiques, deux chiffres qui bougent bien avant le CAC.</p>
+    </details>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Six mois sur le mauvais event</h3></div>
+
+  <p>Pendant que Rayan posait la mesure et le contenu, un autre chantier tournait chez Kairo. Il avait commencé six mois plus tôt, il était bien mené, il a atteint son objectif, et il n'a rien produit.</p>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Six mois avant · l'objectif</span>
+      <h5>« Taux d'activation : 41 % → 65 % »</h5>
+      <p>Inès lance un chantier d'amélioration du parcours d'accueil. L'objectif est écrit noir sur blanc dans le plan trimestriel, avec un chiffre de départ et un chiffre d'arrivée. Tout ce qu'on demande à un objectif.</p>
+      <p>Le 41 % vient de la définition d'activation posée au mois 2 de l'histoire de Kairo, il y a plus de deux ans : <strong>« trois plannings créés en quatorze jours »</strong>. Bonne intention à l'époque, jamais revue depuis.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Le détail qui décide de tout</span>
+      <h5>Ce que <code>planning_cree</code> voulait vraiment dire</h5>
+      <p>L'event est émis par le serveur à chaque insertion dans la table <code>plannings</code>. Chaque insertion. Y compris quand l'utilisateur <strong>duplique</strong> un planning existant, et y compris quand il applique un modèle.</p>
+      <p>Personne n'a jamais décidé ça. Personne ne l'a écrit. C'est une conséquence de l'endroit où la ligne de code a été posée — au niveau du dépôt de données, parce que c'était le plus simple et le plus fiable.</p>
+
+      <div class="evt">
+        <div class="eh"><span class="nom">planning_cree</span><span class="tag">v1 · tel qu'il existait réellement</span></div>
+        <div class="row"><span class="k">Déclenché par</span><span class="v"><code>INSERT INTO plannings</code> — sans distinction d'origine</span></div>
+        <div class="row"><span class="k">Propriétés</span><span class="v"><code>nb_creneaux</code>, <code>site_id</code></span></div>
+        <div class="row"><span class="k">Propriétaire métier</span><span class="v"><em>aucun</em> — personne n'a jamais été désigné</span></div>
+        <div class="row bad"><span class="k">Ce qu'il ne dit pas</span><span class="v">Si le planning a été <strong>créé</strong> ou <strong>copié</strong>. Trois duplications en deux clics émettent exactement les mêmes trois events que trois plannings montés de zéro pour trois sites différents.</span></div>
+      </div>
+      <p>Aucune requête ne pouvait révéler ça. La requête d'activation était <em>juste</em> : elle comptait correctement des events <code>planning_cree</code>. C'est la <strong>sémantique</strong> de l'event qui était fausse, et la sémantique ne vit dans aucune colonne.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 1 → 6 du chantier</span>
+      <h5>Un bon conseil produit, devenu une machine à fabriquer de l'activation</h5>
+      <p>Le chantier est sérieux : un parcours d'accueil en cinq étapes, quatre e-mails de relance, des infobulles contextuelles. Rien à redire sur l'exécution.</p>
+      <p>Le deuxième e-mail, envoyé à J+3, dit littéralement : <strong>« Gagnez du temps — dupliquez le planning de cette semaine pour la semaine prochaine. »</strong></p>
+      <p>C'est un excellent conseil produit. C'est aussi, sans que personne ne le sache, une instruction qui fait passer le compte au-dessus du seuil d'activation en deux clics, sans qu'aucune valeur nouvelle n'ait été créée.</p>
+    </div>
+
+    <div class="ev">
+      <span class="when">Fin du chantier</span>
+      <h5>Objectif dépassé</h5>
+      <div class="tw">
+      <table>
+        <thead><tr><th>Indicateur</th><th>Avant</th><th>Après 6 mois</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Taux d'activation affiché</td><td class="num">41 %</td><td class="num"><strong>68 %</strong></td><td>objectif 65 % dépassé</td></tr>
+          <tr><td>Conversion essai → payant</td><td class="num">13,1 %</td><td class="num">12,8 %</td><td>dans le bruit habituel</td></tr>
+          <tr><td>Nouveaux clients libre-service / mois</td><td class="num">25</td><td class="num">25</td><td>inchangé</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Le résultat est présenté au board. Personne ne rapproche les deux premières lignes : l'activation est <em>l'</em>indicateur du chantier, la conversion bouge de plus ou moins un point tous les mois depuis toujours, et les deux chiffres vivent sur deux diapositives différentes.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">Mois 5 de l'histoire précédente · le diagnostic</span>
+      <h5>Deux populations opposées dans la même moyenne</h5>
+      <p>En faisant son analyse de cohortes (leçon 11), Rayan sépare mécaniquement les comptes « activés » en deux groupes. Le résultat est sans appel :</p>
+      <div class="bars">
+        <span class="t">Comptes « activés » au sens de l'ancienne définition — conversion réelle</span>
+        <div class="b">
+          <div class="lg"><span>Activés dont au moins un planning est une duplication, un seul utilisateur</span><span class="v">5 %</span></div>
+          <div class="track"><div class="fill" style="width:12%"></div></div>
+        </div>
+        <div class="b gold">
+          <div class="lg"><span>Activés avec 3 plannings distincts et un 2<sup>e</sup> utilisateur</span><span class="v">41 %</span></div>
+          <div class="track"><div class="fill" style="width:100%"></div></div>
+        </div>
+        <div class="foot">Le « 68 % d'activés » contenait ces deux populations. La moyenne montait parce que la première grossissait — celle qui ne paie pas.</div>
+      </div>
+      <p>Le taux d'activation <em>prédictif</em>, lui, n'a jamais bougé : <strong>22 % au début du chantier, 22 % à la fin</strong>. Six mois de travail ont déplacé un chiffre et rigoureusement rien d'autre.</p>
+    </div>
+
+    <div class="ev bad">
+      <span class="when">La facture</span>
+      <h5>64 000 € et un trimestre de feuille de route</h5>
+      <p>Inès à 40 % pendant six mois, un développeur à 30 %, l'outil de parcours d'accueil à 900 €/mois : environ <strong>64 000 €</strong>. Plus un trimestre de priorités produit consacrées à des étapes d'accueil qui n'ont rien changé.</p>
+      <p>Mais le coût le plus élevé n'est pas là. Pendant six mois, Kairo a <strong>cru savoir</strong> ce qui faisait réussir ses utilisateurs. Toutes les décisions produit de la période ont été prises contre cette croyance.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">◆ Pourquoi ça a duré six mois</span>
+    <p>Parce que le chiffre <strong>montait</strong>.</p>
+    <p>Un indicateur qui baisse déclenche une enquête : on cherche la cause, on remonte la chaîne, on trouve. Un indicateur qui monte déclenche une diapositive. C'est la forme la plus coûteuse de la loi de Goodhart vue au cours 3 — non pas parce que quelqu'un a triché, mais parce que <strong>personne n'audite une bonne nouvelle</strong>. Et ici, personne n'avait même intérêt à tricher : l'e-mail qui a tout faussé était un bon conseil, écrit de bonne foi.</p>
+  </div>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th></th><th>Ce qui est fait</th><th>Le point douloureux</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Séparer l'event</strong></td>
+        <td><code>planning_cree</code> gagne une propriété <code>source</code> (<code>vierge</code> / <code>duplication</code> / <code>modele</code> / <code>import</code>). Version 2 du schéma.</td>
+        <td>L'historique est <strong>irrécupérable</strong> — l'information n'a jamais été émise. On inscrit une <code>rupture_le</code> dans le registre et on interdit toute comparaison qui traverse cette date.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Redéfinir et re-baseliner</strong></td>
+        <td>Activation = 3 plannings <code>source &lt;&gt; 'duplication'</code> + un 2<sup>e</sup> utilisateur actif, sous 14 jours. L'affichage passe de <strong>68 % à 22 %</strong>.</td>
+        <td>Annoncer une chute de 46 points. Nadia le présente au board comme une <strong>correction de mesure</strong>, avec les deux définitions tracées côte à côte sur douze mois — ce qui montre que la vraie courbe était plate, pas en baisse.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Le registre d'events</strong></td>
+        <td>Nom, déclencheur exact, propriétés, propriétaire <strong>métier</strong>, mise en service, date de rupture, et la ligne « ce qu'il ne dit pas » (leçon 6).</td>
+        <td>La règle qui coince : <strong>la personne qui implémente un event ne décide pas de sa définition métier.</strong> C'est la version produit de la séparation des pouvoirs du cours 3 — et elle oblige un développeur à demander l'accord de quelqu'un pour trois lignes de code.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce qui n'aurait pas marché</span>
+    <p>Ajouter une alerte. Aucune surveillance automatique ne pouvait détecter ce problème : les volumes étaient normaux, les types corrects, le taux de remplissage à 100 %, et la métrique évoluait dans la bonne direction. Les garde-fous du cours 2 — validation de champ, alerte sur le taux de remplissage, test de non-régression — auraient tous été verts. <strong>Le défaut n'était pas dans les données, il était dans le sens des données.</strong></p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">? Question</span>
+    <p>Quelle vérification unique, faite le premier jour du chantier, aurait évité les six mois ?</p>
+    <details>
+      <summary>La réponse</summary>
+      <p><strong>Ouvrir dix comptes marqués « activés » et regarder ce qu'ils ont réellement fait dans le produit.</strong> Pas une requête : dix comptes, un par un, à l'écran.</p>
+      <p>Aucune analyse n'aurait révélé le problème, parce que la donnée était parfaitement cohérente avec elle-même. Il fallait sortir de la base et comparer ce que le chiffre <em>disait</em> à ce qui s'était <em>passé</em>.</p>
+      <p>C'est le rappel le plus utile de tout le cours, et il vaut au-delà du PLG : <strong>avant d'optimiser une métrique, allez regarder dix cas à la main.</strong> Ça coûte une heure, une seule fois, et c'est la seule défense connue contre un event dont la sémantique a dérivé.</p>
+    </details>
+  </div>
+</section>
+
+<div class="final">
+  <h3>La checklist</h3>
+  <p class="intro">À dérouler avant d'ouvrir un canal inbound ou de définir un PQL. Les six premiers points sont des préalables : sans eux, tout le reste est de l'opinion.</p>
+  <ul>
+    <li>Les <strong>sessions anonymes</strong> sont stockées avec source, campagne et page d'entrée, et réconciliées au contact à l'inscription. Sans ça, pas d'inbound mesurable.</li>
+    <li>Chaque contenu porte son <strong>mot-clé cible et son intention</strong>, et se joint jusqu'aux clients et à l'ARR — pas seulement aux sessions.</li>
+    <li>Le produit émet des events avec le socle complet : <code>compte_id</code>, <code>utilisateur_id</code>, <code>survenu_le</code>, <code>version_schema</code>.</li>
+    <li>Chaque event a une fiche au <strong>registre</strong> : déclencheur exact, propriétés, propriétaire métier, date de mise en service, et la ligne <strong>« ce qu'il ne dit pas »</strong>.</li>
+    <li>Aucun event ne peut être déclenché pour <strong>deux raisons opposées</strong> sans qu'une propriété ne les distingue.</li>
+    <li>Les quatre états de compte existent : <code>prospect</code>, <code>essai_actif</code>, <code>essai_expire</code>, <code>payant</code>. La date de fin d'essai est <strong>stockée</strong>, pas calculée.</li>
+    <li>L'activation a été <strong>trouvée dans les cohortes</strong>, pas décidée en réunion — sur des cohortes fermées, en arbitrant écart <em>et</em> population.</li>
+    <li>L'activation se raconte comme un <strong>bénéfice utilisateur</strong>. Si elle ressemble à une trace technique (« s'est connecté »), elle est fausse.</li>
+    <li>Si la valeur du produit est <strong>collective</strong>, la définition d'activation l'est aussi.</li>
+    <li>Le PQL a ses <strong>deux jambes</strong> : usage prédictif ET score d'adéquation. Il est versionné et a un propriétaire.</li>
+    <li>Le coût d'un palier gratuit (infrastructure, support) est compté <strong>dans le CAC</strong>, pas dans les frais généraux.</li>
+    <li>Les <strong>jalons intermédiaires et le seuil d'abandon</strong> de tout dispositif inbound sont écrits <em>avant</em> de commencer, avec une date de revue.</li>
+    <li>Le CAC inbound est publié en deux versions — <strong>cumulé</strong> (officiel) et <strong>marginal</strong> (pilotage) — jamais le marginal seul.</li>
+    <li>Une requête mensuelle repère les <strong>pages qui décrochent</strong>, masquées par la croissance globale du site.</li>
+    <li>Le champ <code>mode_de_vente</code> est posé <strong>à l'entrée</strong> du traitement, avec un groupe témoin, sinon l'assistance commerciale est invérifiable.</li>
+    <li>Avant d'optimiser une métrique produit : <strong>ouvrir dix cas et regarder à la main</strong>. Une heure, une fois. C'est la seule défense contre un event dont le sens a dérivé.</li>
+  </ul>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-06-inbound-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

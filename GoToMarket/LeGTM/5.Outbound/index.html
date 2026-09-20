@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'outbound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Rubik:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+:root{
+  --ink:#2A1B33; --ink-2:#382441; --ink-3:#4A3055;
+  --paper:#F6F3F5; --card:#FFFFFF;
+  --accent:#A9C23F; --second:#C2557A; --contour:#A697AD;
+  --alert:#C0392B; --text:#22192A; --muted:#67596F;
+  --line:#E6DFE6;
+  --sans:'Rubik',system-ui,sans-serif;
+  --disp:'Manrope',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.68;-webkit-font-smoothing:antialiased}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:310px;flex-shrink:0;background:var(--ink);color:#DCD3E0;height:100vh;position:sticky;top:0;overflow-y:auto;padding:26px 0 40px}
+.content{flex:1;min-width:0;padding:56px 48px 120px;max-width:900px;margin:0 auto}
+
+.brand{padding:0 24px 20px;border-bottom:1px solid rgba(166,151,173,.26)}
+.brand .serie{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
+.brand h1{font-family:var(--disp);font-size:20px;line-height:1.24;font-weight:700;color:#fff;letter-spacing:-.015em}
+.brand .sub{font-size:12.5px;color:var(--contour);margin-top:8px}
+.progress-mini{padding:16px 24px 20px;border-bottom:1px solid rgba(166,151,173,.26)}
+.progress-bar{height:5px;background:rgba(166,151,173,.24);border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .35s ease}
+.progress-mini .t{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--contour);margin-top:9px;display:block}
+.module-group{padding:18px 24px 4px}
+.module-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--contour);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.module-title .chev{color:var(--accent)}
+.lesson-list{list-style:none}
+.lesson-list a{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;margin:1px -10px;border-radius:7px;color:#C5B9CB;text-decoration:none;font-size:13.6px;line-height:1.45;transition:background .16s,color .16s}
+.lesson-list a:hover{background:rgba(166,151,173,.16);color:#fff}
+.lesson-list a.active{background:var(--ink-3);color:#fff}
+.lesson-num{font-family:var(--mono);font-size:10.5px;color:var(--contour);flex-shrink:0;padding-top:2px;min-width:18px}
+.lesson-list a.active .lesson-num{color:var(--accent)}
+.lesson-check{margin-left:auto;color:var(--accent);opacity:0;transition:opacity .2s;flex-shrink:0;font-size:12px}
+.lesson-list a.done .lesson-check{opacity:1}
+.lesson-list a.done{color:#93849A}
+.menu-toggle{display:none}
+
+.cap{border-bottom:2px solid var(--ink);padding-bottom:30px;margin-bottom:46px}
+.cap .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cap .tags span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--contour);border-radius:20px;color:var(--muted)}
+.cap h2{font-family:var(--disp);font-size:clamp(30px,5vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-bottom:18px;color:var(--ink)}
+.cap p{font-size:17.5px;color:var(--muted);max-width:62ch}
+.cap p strong{color:var(--text)}
+
+section{margin-bottom:76px;scroll-margin-top:24px}
+.les-head{display:flex;gap:16px;align-items:baseline;margin-bottom:22px}
+.les-head .n{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);background:var(--ink);padding:5px 10px;border-radius:6px;flex-shrink:0;letter-spacing:.05em}
+section h3{font-family:var(--disp);font-size:clamp(23px,3.4vw,31px);line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+section h4{font-family:var(--disp);font-size:17.5px;font-weight:700;margin:34px 0 13px;color:var(--ink);letter-spacing:-.01em}
+section p{margin-bottom:17px;font-size:16.4px}
+section p strong{font-weight:600;color:var(--ink)}
+section ul,section ol{margin:0 0 19px 21px;font-size:16.4px}
+section li{margin-bottom:9px}
+em{font-style:italic;color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 32px}
+.concept,.data{border-radius:12px;padding:22px 24px;font-size:15.4px;line-height:1.62}
+.concept{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--second)}
+.data{background:var(--ink);color:#CCC0D2;border-top:3px solid var(--accent)}
+.concept .label,.data .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-bottom:13px;font-weight:700}
+.concept .label{color:var(--second)}
+.data .label{color:var(--accent)}
+.concept p,.data p{font-size:15.4px;margin-bottom:12px}
+.concept p:last-child,.data p:last-child{margin-bottom:0}
+.data strong{color:#fff;font-weight:600}
+.data code{font-family:var(--mono);font-size:12.4px;background:rgba(169,194,63,.16);color:#C6DC6B;padding:1.5px 5px;border-radius:4px}
+.concept code{font-family:var(--mono);font-size:12.4px;background:#EFEAEF;color:var(--ink);padding:1.5px 5px;border-radius:4px}
+.data ul,.concept ul{margin:0 0 12px 18px;font-size:15.2px}
+.data li,.concept li{margin-bottom:7px}
+
+.schema{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;overflow-x:auto}
+.schema .t{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:block}
+.schema pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#CCC0D2;white-space:pre}
+
+/* ---------- CARTE DNS (signature de ce cours) ---------- */
+.dns{background:var(--ink);border-radius:12px;margin:26px 0;overflow:hidden;border-left:4px solid var(--accent)}
+.dns .dh{padding:13px 20px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dns .dh .nom{font-family:var(--disp);font-size:15.5px;font-weight:700;color:#fff}
+.dns .dh .role{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.dns .rec{padding:16px 20px;font-family:var(--mono);font-size:12.2px;line-height:1.8;color:#D8E9A0;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.dns .note{padding:12px 20px;border-top:1px solid rgba(166,151,173,.22);font-size:14.6px;color:#C0B3C7;line-height:1.6}
+.dns .note strong{color:#fff}
+.dns .note .k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:5px}
+
+/* ---------- CARTE SÉQUENCE ---------- */
+.seq{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:26px 0;overflow:hidden}
+.seq .sh{background:var(--ink);color:#fff;padding:12px 20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase}
+.seq .step{display:flex;gap:14px;padding:12px 20px;border-top:1px solid var(--line);font-size:15.1px;align-items:baseline}
+.seq .step:first-of-type{border-top:none}
+.seq .j{font-family:var(--mono);font-size:11.5px;color:var(--second);min-width:52px;flex-shrink:0;font-weight:700}
+.seq .canal{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:82px;flex-shrink:0}
+
+.hljs{border-radius:9px;padding:16px 18px!important;font-family:var(--mono);font-size:12px;line-height:1.7;background:#1E1226!important}
+.data pre{margin:14px 0 4px;border-radius:9px;overflow-x:auto}
+.data pre code{background:transparent!important;padding:0;font-size:12px;line-height:1.7}
+
+.callout{border-radius:10px;padding:18px 22px;margin:26px 0;font-size:15.6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--contour)}
+.callout .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;font-weight:700;display:block}
+.callout p:last-child{margin-bottom:0}
+.pitfall{border-left-color:var(--alert);background:#FCF1F0;border-color:#F0D9D6}
+.pitfall .label{color:var(--alert)}
+.exercise{border-left-color:var(--accent);background:#F6F9E8;border-color:#E4EEBF}
+.exercise .label{color:#6F8419}
+.key{border-left-color:var(--second);background:#FBF0F4;border-color:#F0DAE3}
+.key .label{color:var(--second)}
+
+.tw{overflow-x:auto;margin:26px 0}
+table{width:100%;border-collapse:collapse;font-size:14.8px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--ink);color:#fff;font-family:var(--disp);font-size:12.5px;text-align:left;padding:12px 15px;font-weight:600}
+td{padding:12px 15px;border-top:1px solid var(--line);vertical-align:top}
+td strong{color:var(--ink)}
+td.num{font-family:var(--mono);font-size:12.8px;white-space:nowrap}
+tbody tr:nth-child(even){background:#FBF9FB}
+
+.timeline{margin:30px 0;border-left:2px solid var(--contour)}
+.ev{position:relative;padding:0 0 26px 28px}
+.ev:before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--paper)}
+.ev.bad:before{background:var(--alert)}
+.ev .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+.ev h5{font-family:var(--disp);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.ev p{font-size:15.4px;margin-bottom:9px}
+.ev p:last-child{margin-bottom:0}
+
+.quiz{background:var(--ink);border-radius:12px;padding:24px;margin:30px 0;color:#CCC0D2}
+.quiz .label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;display:block;font-weight:700}
+.quiz p{font-size:15.6px;margin-bottom:12px}
+.quiz strong{color:#fff}
+.quiz summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);padding:9px 0;list-style:none;border-top:1px solid rgba(166,151,173,.26);margin-top:6px}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:'> '}
+.quiz details[open] summary:before{content:'v '}
+.quiz details p{font-size:15.2px;margin:8px 0 0;color:#B7A9BE}
+
+.final{background:var(--ink);border-radius:14px;padding:38px 36px;margin-top:70px;color:#CCC0D2}
+.final h3{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:10px;letter-spacing:-.02em}
+.final .intro{font-size:15.8px;color:#A395AA;margin-bottom:26px}
+.final ul{list-style:none;margin:0}
+.final li{padding:12px 0 12px 32px;position:relative;border-top:1px solid rgba(166,151,173,.22);font-size:15.4px}
+.final li:before{content:'[ ]';position:absolute;left:0;top:12px;color:var(--accent);font-family:var(--mono);font-size:12px}
+.final li strong{color:#fff}
+
+@media(max-width:1000px){
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .26s ease;width:290px;box-shadow:4px 0 26px rgba(0,0,0,.26)}
+  .sidebar.open{transform:translateX(0)}
+  .content{padding:78px 20px 90px;max-width:100%}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;position:fixed;top:14px;left:14px;z-index:70;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--accent);border:none;font-size:19px;cursor:pointer;box-shadow:0 3px 12px rgba(42,27,51,.32)}
+  .pair{grid-template-columns:1fr}
+  .schema pre{font-size:10px}
+  .seq .step{flex-direction:column;gap:2px}
+  .seq .canal,.seq .j{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="serie">LeGTM · Cours 5/12</div>
+    <h1>L'outbound</h1>
+    <div class="sub">12 leçons · ~45 min</div>
+  </div>
+  <div class="progress-mini">
+    <div class="progress-bar"><div class="progress-bar-fill" id="pbar"></div></div>
+    <span class="t" id="ptext">0 / 12 leçons</span>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 1 — La mécanique</div>
+    <ul class="lesson-list">
+      <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-num">01</span><span>Aller chercher le client</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-num">02</span><span>La liste, le message, la séquence</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-num">03</span><span>Le multicanal</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-num">04</span><span>Les métriques d'une séquence</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 2 — Le vrai travail</div>
+    <ul class="lesson-list">
+      <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-num">05</span><span>Personnaliser à l'échelle</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-num">06</span><span>La waterfall d'enrichissement</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-num">07</span><span>Prouver qui vous êtes</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-num">08</span><span>La réputation</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 3 — Les limites</div>
+    <ul class="lesson-list">
+      <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-num">09</span><span>Pourquoi 95 % échoue</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-num">10</span><span>Outbound contre inbound</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+
+  <div class="module-group">
+    <div class="module-title"><span class="chev">▸</span> 4 — Deux histoires</div>
+    <ul class="lesson-list">
+      <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-num">11</span><span>La séquence qui convertit</span><span class="lesson-check">●</span></a></li>
+      <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-num">12</span><span>Le domaine cramé</span><span class="lesson-check">●</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="content">
+
+<div class="cap">
+  <div class="tags"><span>Série LeGTM</span><span>Cours 5 sur 12</span><span>Début du bloc motions</span></div>
+  <h2>L'outbound</h2>
+  <p>Écrire à quelqu'un qui ne vous a rien demandé. C'est la seule motion où vous choisissez exactement à qui vous parlez — et la seule où <strong>l'infrastructure technique décide du résultat avant le message</strong>. Ce cours couvre la mécanique, puis le vrai sujet : SPF, DKIM, DMARC, réputation et volumes, parce qu'une séquence parfaite qui n'arrive pas ne vaut rien.</p>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+
+<section id="m1-l1">
+  <div class="les-head"><span class="n">01</span><h3>Aller chercher le client</h3></div>
+
+  <p>L'outbound, c'est initier une conversation avec quelqu'un qui ne vous a rien demandé. Cette phrase contient tout le problème et tout l'intérêt.</p>
+
+  <p>Le problème : vous devez justifier votre intrusion. Vous n'avez pas le bénéfice de l'intention — contrairement à l'inbound, où le prospect est venu parce qu'il cherchait quelque chose. Et vous êtes en concurrence non pas avec vos concurrents, mais avec tout ce qui remplit la journée de votre destinataire.</p>
+
+  <p>L'intérêt : c'est la <strong>seule motion où vous choisissez votre cible</strong>. En inbound, vous optimisez une page et vous attendez de voir qui vient. En outbound, vous décidez. Pour une entreprise qui a fait le travail d'ICP du cours 2, c'est une différence considérable.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La conséquence la plus structurante, et celle qu'on découvre toujours trop tard : en inbound, le prospect a <strong>déjà conscience de son problème</strong> — c'est même pour ça qu'il cherchait. En outbound, il faut souvent la créer.</p>
+      <p>Ça change le message de fond en comble. Ce n'est pas <em>« voici notre solution »</em>, c'est <em>« voici un problème que vous avez peut-être et que vous ne nommez pas encore »</em>. Le premier suppose une demande qui n'existe pas ; le second en fabrique une.</p>
+      <p>Et ça change le cycle : convaincre quelqu'un qu'il a un problème prend plus de temps que lui vendre une solution à un problème qu'il ressent déjà.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>L'outbound est le seul canal où <strong>la liste <em>est</em> le canal</strong>.</p>
+      <p>Une page d'atterrissage est un actif qu'on améliore indéfiniment. Une liste est un <strong>stock qu'on consomme</strong> : chaque compte touché est retiré du jeu pour six à douze mois, qu'il ait répondu ou non.</p>
+      <p>Rappelez-vous le SOM du cours 2 : si l'ICP donne 6 200 comptes adressables, ce n'est pas une abstraction stratégique. C'est le nombre exact de cartouches dont vous disposez.</p>
+<pre><code class="language-sql">-- Ce qui reste réellement disponible
+SELECT count(*) AS jamais_touches
+FROM comptes c
+WHERE c.score_fit &gt;= 60
+  AND c.statut = 'prospect'
+  AND NOT EXISTS (
+    SELECT 1 FROM touches t
+    WHERE t.compte_id = c.id
+      AND t.envoye_le &gt; current_date - 270
+  );</code></pre>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Traiter l'outbound comme un canal infini, à la manière de la publicité où l'on peut toujours augmenter le budget. Il est <strong>borné par le SOM</strong>. Une entreprise avec 5 000 comptes adressables qui envoie une séquence médiocre à toute sa liste n'a pas raté une campagne : elle a consommé son capital de prospection pour l'année, et elle ne le saura qu'au moment de recommencer.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Combien de comptes votre ICP contient-il ? Combien ont déjà été touchés dans les neuf derniers mois ? Le rapport entre les deux est votre marge de manœuvre réelle.</p>
+  </div>
+</section>
+
+<section id="m1-l2">
+  <div class="les-head"><span class="n">02</span><h3>La liste, le message, la séquence</h3></div>
+
+  <p>Trois pièces, et elles ne pèsent pas le même poids. C'est la répartition la plus contre-intuitive du métier, parce qu'elle est l'inverse exact de la façon dont les équipes passent leur temps.</p>
+
+  <div class="schema">
+    <span class="t">Ce qui décide du résultat</span>
+<pre>
+   LA LISTE      ████████████████████████████  ~50 %
+                 à qui on écrit
+
+   LE MESSAGE    ███████████████████           ~35 %
+                 pourquoi on écrit à celui-là
+
+   LA SÉQUENCE   ████████                      ~15 %
+                 combien de fois, par où, à quel rythme
+
+
+   Le temps réellement passé par les équipes :
+   exactement l'inverse.
+</pre>
+  </div>
+
+  <p>Aucun message ne rattrape une mauvaise liste. Écrire brillamment à des gens qui n'ont pas le problème produit un silence brillant.</p>
+
+  <h4>Anatomie d'un message froid qui fonctionne</h4>
+
+  <ol>
+    <li><strong>Une raison d'écrire à lui.</strong> Un signal, un déclencheur, un fait vérifiable. C'est ce qui vous distingue d'un envoi de masse — et c'est la seule partie qui ne se recopie pas.</li>
+    <li><strong>Un problème formulé de son point de vue.</strong> Pas ce que votre produit fait : ce que son absence lui coûte.</li>
+    <li><strong>Une preuve courte.</strong> Un chiffre, ou le nom d'un pair crédible. Une phrase, pas un paragraphe.</li>
+    <li><strong>Une demande minuscule.</strong> Pas « trente minutes dans mon agenda » — <em>« est-ce un sujet chez vous ? »</em>. La première demande un engagement, la seconde demande un avis, et les gens donnent leur avis très volontiers.</li>
+  </ol>
+
+  <p>Longueur cible : <strong>50 à 90 mots</strong>. Au-delà, on lit en diagonale ; et en diagonale, tous les mails se ressemblent.</p>
+
+  <p>Ce qui ne fonctionne pas, invariablement : la présentation de l'entreprise, la liste de fonctionnalités, les superlatifs, les pièces jointes, et les liens dans le premier message — ces deux derniers pour des raisons de délivrabilité qu'on verra à la leçon 8.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le test le plus simple et le plus impitoyable : <strong>comptez les « nous » et les « vous »</strong>.</p>
+      <p>Un message froid typique contient huit occurrences de « nous », « notre » ou le nom de l'entreprise, et deux de « vous ». Il devrait être exactement l'inverse.</p>
+      <p>Ce n'est pas une astuce de rédaction, c'est un révélateur : un message qui parle de vous est un message écrit depuis votre point de vue, donc un message qui n'a pas fait le travail de se demander ce que le destinataire vit. Le ratio ne fait que rendre visible un défaut de conception.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Une séquence est un objet structuré, pas une suite de mails :</p>
+<pre><code class="language-sql">CREATE TABLE sequences (
+  id           bigserial PRIMARY KEY,
+  nom          text NOT NULL,
+  version      text NOT NULL          -- toujours versionné
+);
+CREATE TABLE etapes_sequence (
+  sequence_id  bigint NOT NULL,
+  rang         int    NOT NULL,
+  jour_relatif int    NOT NULL,       -- J+0, J+3, J+7…
+  canal        text   NOT NULL
+    CHECK (canal IN ('email','linkedin','appel')),
+  gabarit_id   bigint NOT NULL,
+  PRIMARY KEY (sequence_id, rang)
+);</code></pre>
+      <p>Et la condition de sortie, qui vaut toutes les autres : <strong>une réponse arrête la séquence entière</strong>, sur tous les canaux. Un prospect qui répond et qui reçoit le message automatique suivant trois jours plus tard est un prospect perdu — et c'est le défaut de configuration le plus fréquent.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Passer trois jours sur les objets de mail et vingt minutes sur la liste. C'est le réflexe naturel, parce que le message est la partie créative et visible. Mais un objet exceptionnel sur une liste moyenne produit un taux d'ouverture flatteur et zéro conversation — et le taux d'ouverture est précisément la métrique qui ne veut plus dire grand-chose (leçon 4).</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez le dernier message froid envoyé par votre entreprise. Comptez les « nous » et les « vous ». Puis supprimez tout ce qui n'est ni un fait sur le destinataire, ni un problème qu'il reconnaîtrait. Que reste-t-il ?</p>
+  </div>
+</section>
+
+<section id="m1-l3">
+  <div class="les-head"><span class="n">03</span><h3>Le multicanal</h3></div>
+
+  <p>Mail, LinkedIn, téléphone. Trois canaux dont les coûts, les taux et les tolérances n'ont rien à voir — et dont le rôle dans une séquence doit être différent.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:15%">Canal</th><th style="width:22%">Coût par touche</th><th style="width:22%">Taux typique</th><th>Ce qu'il permet</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Email</strong></td><td class="num">quasi nul à l'échelle</td><td class="num">1 – 8 % de réponse</td><td>Le volume et la mesure. C'est le seul canal instrumentable finement.</td></tr>
+      <tr><td><strong>LinkedIn</strong></td><td class="num">1 – 2 min</td><td class="num">10 – 25 % d'acceptation</td><td>La légitimité, et le contournement du filtre anti-spam.</td></tr>
+      <tr><td><strong>Téléphone</strong></td><td class="num">5 – 10 min par tentative</td><td class="num">2 – 5 % de joignabilité</td><td>La qualification immédiate. Une conversation vaut dix échanges écrits.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>L'erreur la plus répandue consiste à répéter le même message sur les trois canaux. Le multicanal fonctionne quand chaque canal a un <strong>rôle distinct</strong> : LinkedIn crée la reconnaissance — il a déjà vu votre nom, votre photo, votre poste. Le mail porte l'argument. Le téléphone qualifie.</p>
+
+  <div class="seq">
+    <div class="sh">Une séquence multicanal qui tient debout</div>
+    <div class="step"><span class="j">J+0</span><span class="canal">LinkedIn</span><span>Visite de profil, puis demande de connexion <strong>sans message</strong>. Une demande avec argumentaire commercial se fait refuser.</span></div>
+    <div class="step"><span class="j">J+2</span><span class="canal">Email</span><span>Message 1 : le signal, le problème, la question. 50 à 90 mots, aucun lien, aucune pièce jointe.</span></div>
+    <div class="step"><span class="j">J+6</span><span class="canal">Email</span><span>Message 2 : un angle différent, pas une relance. « Je reviens vers vous » ne dit rien à personne.</span></div>
+    <div class="step"><span class="j">J+9</span><span class="canal">Appel</span><span>Une tentative, en référence explicite au mail. Si répondeur : pas de message, rappeler à un autre créneau.</span></div>
+    <div class="step"><span class="j">J+14</span><span class="canal">Email</span><span>Message de clôture : « je n'insiste pas, je clos le sujet de mon côté. »</span></div>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Le message de clôture obtient très souvent le <strong>meilleur taux de réponse de toute la séquence</strong>. Ce n'est pas parce qu'il est mieux écrit.</p>
+      <p>C'est parce qu'il libère le destinataire. Tant que la séquence est ouverte, répondre signifie s'engager dans une conversation. Quand vous annoncez que vous arrêtez, répondre ne coûte plus rien — et beaucoup de gens répondent alors ce qu'ils pensaient depuis le début, y compris <em>« en fait ça m'intéresse, j'étais débordé »</em>.</p>
+      <p>Règle qui en découle : le message de clôture doit être <strong>sincère</strong>. S'il est suivi d'une relance, il devient un procédé, et le procédé se remarque.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le multicanal impose un <strong>journal d'events unifié</strong> — exactement le modèle du cours 3, leçon 6. Sans lui, deux choses deviennent impossibles.</p>
+      <ul>
+        <li><strong>Attribuer la réponse au bon canal.</strong> Il a répondu au mail après avoir vu le profil : quel canal a produit la conversation ?</li>
+        <li><strong>Détecter le double contact.</strong> Deux commerciaux qui séquencent deux personnes de la même entreprise, sans le savoir.</li>
+      </ul>
+<pre><code class="language-sql">-- Les comptes touchés par plusieurs personnes en parallèle
+SELECT t.compte_id, count(DISTINCT t.contact_id) AS contacts,
+       count(DISTINCT t.emetteur)                AS emetteurs
+FROM touches t
+WHERE t.envoye_le &gt; current_date - 30
+GROUP BY t.compte_id
+HAVING count(DISTINCT t.emetteur) &gt; 1;</code></pre>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Contacter trois personnes de la même entreprise en parallèle. <strong>Elles se parlent.</strong> Et le jour où elles comparent leurs mails et découvrent qu'ils sont identiques à la variable près, vous n'avez pas seulement perdu le compte — vous avez fourni l'anecdote qu'ils raconteront. L'antidote tient en une règle : un compte, un contact à la fois, les autres en file d'attente.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Lancez la requête ci-dessus sur votre outil de séquençage. Combien de comptes reçoivent actuellement des messages de plusieurs personnes ?</p>
+  </div>
+</section>
+
+<section id="m1-l4">
+  <div class="les-head"><span class="n">04</span><h3>Les métriques d'une séquence</h3></div>
+
+  <p>La chaîne complète, et les repères pour chaque maillon. Un seul de ces chiffres est un indicateur de survie ; ce n'est pas celui qu'on regarde.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:24%">Étape</th><th style="width:20%">Repère B2B froid</th><th>Ce qu'un écart signifie</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Délivrés / envoyés</strong></td><td class="num">&gt; 95 %</td><td>En dessous, ce n'est pas un problème de message : c'est un problème technique. Leçons 7 et 8.</td></tr>
+      <tr><td><strong>Ouverts</strong></td><td class="num">30 – 50 %</td><td><strong>De moins en moins fiable</strong> — voir ci-dessous. À ne jamais piloter seul.</td></tr>
+      <tr><td><strong>Répondus</strong></td><td class="num">3 – 8 %</td><td>La vraie mesure du message et de la liste.</td></tr>
+      <tr><td><strong>Réponses positives</strong></td><td class="num">1 – 3 %</td><td>Le rapport positif / total dit si vous parlez aux bonnes personnes.</td></tr>
+      <tr><td><strong>Rendez-vous</strong></td><td class="num">0,5 – 1,5 %</td><td>Ce que la direction regarde. Ce n'est pas ce qu'il faut optimiser.</td></tr>
+      <tr><td><strong>Plaintes (spam)</strong></td><td class="num">&lt; 0,1 %</td><td><strong>L'indicateur de survie.</strong> Au-delà de 0,3 %, le domaine est en danger.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Deux choses à retenir, et la seconde est presque toujours ignorée.</p>
+      <p><strong>Le taux d'ouverture ne veut plus dire grand-chose.</strong> Les protections de confidentialité des messageries préchargent les images côté serveur, donc déclenchent le pixel de suivi sans qu'aucun humain n'ait ouvert quoi que ce soit. Selon la composition de votre cible, 20 à 60 % de vos « ouvertures » sont des machines. Optimiser un objet de mail sur cette base revient à optimiser du bruit.</p>
+      <p><strong>Le taux de plainte est le seul chiffre qui tue.</strong> Les autres mesurent la performance ; celui-là mesure la survie. Un taux de réponse décevant coûte un trimestre. Un taux de plainte à 0,4 % coûte votre domaine — et, dans le pire des cas, tous les mails de l'entreprise. C'est la leçon 12.</p>
+      <p>La métrique la plus utile au quotidien, parce qu'elle intègre tout et se compare entre canaux : <strong>conversations pour 100 comptes travaillés</strong>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+<pre><code class="language-sql">SELECT s.nom, s.version,
+       count(*)                                        AS envoyes,
+       round(100.0*count(*) FILTER (WHERE t.delivre)
+             / count(*), 1)                             AS pct_delivre,
+       round(100.0*count(*) FILTER (WHERE t.repondu)
+             / nullif(count(*) FILTER (WHERE t.delivre),0), 1)
+                                                        AS pct_reponse,
+       round(100.0*count(*) FILTER (WHERE t.plainte)
+             / nullif(count(*) FILTER (WHERE t.delivre),0), 2)
+                                                        AS pct_plainte,
+       round(100.0*count(DISTINCT t.compte_id)
+               FILTER (WHERE t.reponse_positive)
+             / count(DISTINCT t.compte_id), 1)
+                                                        AS conv_pour_100
+FROM touches t JOIN sequences s ON s.id = t.sequence_id
+WHERE t.canal = 'email' AND t.envoye_le &gt; current_date - 60
+GROUP BY s.nom, s.version;</code></pre>
+      <p>Notez le <code>GROUP BY</code> sur la <strong>version</strong> de la séquence. Sans elle, on compare des messages différents sous un même nom — le problème du cours 3, leçon 12, transposé aux séquences.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Optimiser l'objet du mail quand le problème est le corps du mail. Un objet travaillé fait monter l'ouverture — chiffre en grande partie fictif — et ne change rien au taux de réponse. On peut passer des mois à gagner des points sur une métrique qui ne mesure plus rien, avec la sensation très convaincante de progresser.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une séquence affiche 52 % d'ouverture, 1,1 % de réponse et 0,26 % de plainte. Que faut-il faire en priorité, et pourquoi pas ce qu'on ferait spontanément ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p><strong>Arrêter la séquence aujourd'hui.</strong> Pas l'améliorer : l'arrêter.</p>
+    <p>Un taux de plainte de 0,26 % est à quelques dixièmes du seuil au-delà duquel les grands fournisseurs de messagerie dégradent durablement la réputation du domaine. Chaque jour d'envoi supplémentaire rapproche d'un dommage qui prendra des mois à réparer.</p>
+    <p>Le réflexe spontané serait de travailler le message, puisque l'ouverture est bonne et la réponse mauvaise — le raisonnement paraît solide. Mais il passe à côté de l'essentiel : <strong>une ouverture à 52 % avec une réponse à 1,1 %, c'est la signature d'une liste hors cible</strong>. Les gens ouvrent (l'objet est intrigant), constatent que ça ne les concerne pas, et une partie signale en spam. Le problème n'est ni l'objet ni le corps : c'est le ciblage.</p>
+    <p>Et le taux de plainte le dit avant tous les autres indicateurs, ce qui en fait aussi un excellent détecteur de mauvaise liste.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+
+<section id="m2-l5">
+  <div class="les-head"><span class="n">05</span><h3>Personnaliser à l'échelle</h3></div>
+
+  <p>Le faux débat du métier : personnaliser ou faire du volume. La vraie question n'est pas binaire, elle est étagée — il y a <strong>trois niveaux de personnalisation</strong>, avec trois coûts et trois effets très différents.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:8%">N°</th><th style="width:22%">Niveau</th><th style="width:20%">Coût</th><th style="width:16%">Effet</th><th>Exemple</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Variable</strong><br><em>prénom, société</em></td><td class="num">nul</td><td class="num">nul</td><td>« Bonjour Claire, chez Dupont &amp; Fils… » — le minimum, qui ne personnalise rien.</td></tr>
+      <tr><td>2</td><td><strong>Segmentaire</strong><br><em>écrit pour une catégorie</em></td><td class="num">modéré</td><td class="num"><strong>élevé</strong></td><td>Un message écrit pour les entreprises multi-sites, et pour elles seules.</td></tr>
+      <tr><td>3</td><td><strong>Individuelle</strong><br><em>une phrase pour cette boîte</em></td><td class="num">5 – 15 min / compte</td><td class="num">très élevé</td><td>« Vous avez ouvert un site à Nantes en mars. »</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Le niveau 2 est le bon rapport pour la quasi-totalité des situations, et c'est celui qu'on saute — parce qu'il demande de savoir <em>pour qui</em> on écrit, donc d'avoir fait le travail du cours 2.</p>
+
+  <p>Le niveau 3 se calcule : à 10 minutes par compte et 5 000 comptes, c'est <strong>833 heures</strong>. Si le ticket justifie ce temps, faites-le. Sinon, montez d'un cran en segmentation plutôt que de faire semblant de personnaliser.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La règle qui évite le ridicule : <strong>personnaliser sur un fait vérifiable, jamais sur une déduction.</strong></p>
+      <p><em>« Vous avez ouvert un établissement à Nantes en mars »</em> est un fait. Si c'est faux, c'est une erreur visible et corrigeable.</p>
+      <p><em>« Vous devez avoir du mal à coordonner vos équipes »</em> est une supposition. Si elle est fausse, elle est condescendante — vous venez d'expliquer à quelqu'un qu'il a un problème qu'il n'a pas. Et si elle est vraie, elle sonne quand même comme une phrase de gabarit, parce que c'en est une.</p>
+      <p>Cas particulier, de plus en plus courant : la personnalisation <strong>générée automatiquement</strong>. Elle produit des phrases plausibles et creuses, qui <em>sonnent</em> personnalisées sans l'être. Le destinataire le sent, et une personnalisation ratée est pire qu'aucune personnalisation : elle signale un automate là où l'absence de personnalisation signalait seulement un envoi groupé assumé.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Toute variable de personnalisation doit venir d'un champ dont on connaît la <strong>source et la fraîcheur</strong> — le modèle à trois colonnes du cours 2, leçon 7.</p>
+<pre><code class="language-sql">-- Ne personnaliser que sur des données récentes et sourcées
+SELECT c.id, c.nom, c.ville_nouveau_site,
+       c.ville_nouveau_site_le AS observe_le
+FROM comptes c
+WHERE c.ville_nouveau_site IS NOT NULL
+  AND c.ville_nouveau_site_le &gt; current_date - 120   -- ← fraîcheur
+  AND c.ville_nouveau_site_source IN ('registre','presse');</code></pre>
+      <p>Et la règle de sécurité, qui devrait être un test automatique avant tout envoi : <strong>si une variable de personnalisation est vide ou périmée, le compte sort de la séquence</strong> — il ne bascule pas sur une valeur par défaut.</p>
+      <p>Un message qui commence par « Bonjour , » a un coût largement supérieur à celui d'un compte non contacté.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>La personnalisation qui révèle l'automate. Un champ vide, une ville fausse, un secteur d'activité approximatif, un nom d'entreprise avec sa forme juridique en majuscules. Chacun de ces détails annule l'effet des trois phrases précédentes — parce qu'il prouve qu'aucun humain n'a relu. <strong>Une seule variable erronée déclasse tout le message.</strong></p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Prenez vingt messages sortis de votre dernière séquence, au hasard. Combien contiennent une variable vide, approximative ou mal formatée ? C'est votre taux de messages grillés.</p>
+  </div>
+</section>
+
+<section id="m2-l6">
+  <div class="les-head"><span class="n">06</span><h3>La waterfall d'enrichissement</h3></div>
+
+  <p>Annoncée au cours 2, la voici en détail. Le problème de départ : aucun fournisseur ne couvre tout le marché, et les tarifs varient d'un facteur dix pour une donnée identique.</p>
+
+  <p>Le principe de la cascade est simple : interroger les fournisseurs en série, <strong>du moins cher au plus cher</strong>, et s'arrêter au premier qui renvoie une donnée <em>valide</em>. On ne paie le tarif fort que pour les comptes que personne d'autre ne connaît.</p>
+
+  <div class="schema">
+    <span class="t">La cascade, et le mot qui compte</span>
+<pre>
+   compte
+     │
+     ├─► Source A (0,01 €)  ──► valide ? ──oui──► STOP
+     │                            │
+     │                            non
+     │                            ▼
+     ├─► Source B (0,04 €)  ──► valide ? ──oui──► STOP
+     │                            │
+     │                            non
+     │                            ▼
+     ├─► Source C (0,12 €)  ──► valide ? ──oui──► STOP
+     │                            │
+     │                            non
+     │                            ▼
+     └─────────────────────► NON TROUVÉ
+                             (et surtout pas « supposé »)
+
+   Sans l'étape « valide ? », la cascade s'arrête
+   au premier fournisseur qui renvoie n'importe quoi —
+   c'est-à-dire au moins cher. Systématiquement.
+</pre>
+  </div>
+
+  <h4>Ce que « valide » veut dire pour un email</h4>
+
+  <ol>
+    <li><strong>Syntaxe</strong> — le format est correct. Gratuit, et insuffisant.</li>
+    <li><strong>Domaine</strong> — il existe et il résout.</li>
+    <li><strong>Enregistrement MX</strong> — le domaine accepte du courrier.</li>
+    <li><strong>Vérification SMTP</strong> — le serveur accepte cette boîte précise. C'est la seule étape qui distingue une adresse plausible d'une adresse réelle.</li>
+  </ol>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La vérification n'est pas une optimisation de coût. C'est une <strong>protection d'infrastructure</strong>, et c'est le lien direct avec la leçon 8.</p>
+      <p>Un email inexistant produit un rebond. Au-delà de <strong>3 % de rebonds</strong>, les fournisseurs de messagerie considèrent que vous envoyez à une liste achetée ou périmée — ce qui est statistiquement le cas — et dégradent la réputation du domaine émetteur.</p>
+      <p>Autrement dit : trente adresses invalides sur mille suffisent à abîmer une infrastructure qu'il a fallu six semaines à chauffer. La vérification à 0,01 € l'unité est l'assurance la moins chère du métier.</p>
+      <p>Et l'économie réelle est substantielle : sur 5 000 comptes à deux contacts chacun, l'écart entre une cascade bien réglée et le fournisseur premium partout se chiffre en <strong>milliers d'euros</strong> — pour une couverture quasi identique.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La cascade se stocke avec sa traçabilité, sinon elle est indéboguable :</p>
+<pre><code class="language-sql">CREATE TABLE emails_enrichis (
+  contact_id   bigint NOT NULL,
+  email        text,
+  source       text   NOT NULL,   -- quel fournisseur a répondu
+  rang_cascade int    NOT NULL,   -- à quel étage on s'est arrêté
+  cout_cents   int    NOT NULL,
+  verifie_le   date,
+  statut       text   NOT NULL
+    CHECK (statut IN ('valide','risque','invalide','inconnu')),
+  PRIMARY KEY (contact_id)
+);
+
+-- Le rendement réel de chaque étage
+SELECT source, rang_cascade,
+       count(*)                                      AS trouves,
+       round(100.0*count(*) FILTER (WHERE statut='valide')
+             / count(*), 1)                          AS pct_valide,
+       sum(cout_cents)/100.0                         AS cout_eur
+FROM emails_enrichis GROUP BY 1,2 ORDER BY rang_cascade;</code></pre>
+      <p>Cette requête réordonne la cascade toute seule : si la source B trouve moins souvent que la C <em>et</em> coûte plus cher, elle sort. C'est un réglage à refaire deux fois par an, les fournisseurs évoluant beaucoup.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Enrichir sans vérifier. C'est doublement coûteux : on paie pour des adresses inutilisables, <em>et</em> on abîme le domaine en les utilisant. Et le statut <code>risque</code> — les adresses que le serveur n'accepte ni ne refuse clairement, souvent des <em>catch-all</em> — mérite une décision explicite : ne pas envoyer, ou envoyer depuis un domaine sacrifiable. Jamais depuis le domaine principal.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Quel est le taux de rebond de vos derniers envois ? Si vous ne le connaissez pas, c'est le premier chiffre à aller chercher — avant tout travail sur le message.</p>
+  </div>
+</section>
+
+<section id="m2-l7">
+  <div class="les-head"><span class="n">07</span><h3>Prouver qui vous êtes</h3></div>
+
+  <p>Voici le cœur technique du cours. Le problème de départ est ahurissant quand on y pense : <strong>le courrier électronique n'a aucune authentification native</strong>. N'importe qui peut écrire n'importe quelle adresse dans le champ « De ». Le protocole date d'une époque où l'on se faisait confiance.</p>
+
+  <p>Trois protocoles ont été empilés pour réparer ça. Ils ne font pas la même chose, ils se complètent, et il faut les trois.</p>
+
+  <div class="dns">
+    <div class="dh"><span class="nom">SPF — qui a le droit d'envoyer</span><span class="role">Enregistrement TXT</span></div>
+    <div class="rec">kairo.fr.  IN TXT  "v=spf1 include:_spf.google.com include:sendgrid.net ~all"</div>
+    <div class="note"><span class="k">Ce que ça dit</span>Seuls les serveurs de Google et de SendGrid peuvent envoyer pour <strong>kairo.fr</strong>. Le <code>~all</code> signifie « le reste est suspect » ; <code>-all</code> signifierait « le reste est refusé ».</div>
+    <div class="note"><span class="k">Ses deux limites</span>SPF vérifie l'enveloppe technique (<em>Return-Path</em>), <strong>pas l'adresse visible par l'humain</strong>. Et il casse au transfert de message. Limite technique à connaître : <strong>10 résolutions DNS maximum</strong> — chaque <code>include</code> en consomme. Au-delà, SPF échoue <em>entièrement</em>, et c'est le piège classique des entreprises qui accumulent les outils d'envoi.</div>
+  </div>
+
+  <div class="dns">
+    <div class="dh"><span class="nom">DKIM — la signature du message</span><span class="role">Le plus important des trois</span></div>
+    <div class="rec">selecteur._domainkey.kairo.fr.  IN TXT  "v=DKIM1; k=rsa; p=MIGfMA0GCSq…"</div>
+    <div class="note"><span class="k">Ce que ça fait</span>Chaque message part signé cryptographiquement avec une clé privée. Le destinataire vérifie la signature avec la clé publique publiée en DNS. Si le message a été modifié ou usurpé, la signature ne tient pas.</div>
+    <div class="note"><span class="k">Pourquoi c'est le plus important</span>Il <strong>survit au transfert</strong>, contrairement à SPF, et il prouve l'intégrité du contenu et non seulement l'origine du serveur. <strong>Chaque outil qui envoie en votre nom a besoin de son propre sélecteur</strong> — et c'est là que ça se rate : l'outil fonctionne parfaitement sans DKIM, il ne prévient pas, et les messages partent signés par personne.</div>
+  </div>
+
+  <div class="dns">
+    <div class="dh"><span class="nom">DMARC — que faire en cas d'échec</span><span class="role">La politique, et les rapports</span></div>
+    <div class="rec">_dmarc.kairo.fr.  IN TXT  "v=DMARC1; p=quarantine; rua=mailto:dmarc@kairo.fr; pct=100; adkim=s; aspf=r"</div>
+    <div class="note"><span class="k">Les trois politiques</span><code>p=none</code> : on observe seulement. <code>p=quarantine</code> : en cas d'échec, en indésirable. <code>p=reject</code> : refusé purement et simplement.</div>
+    <div class="note"><span class="k">L'alignement, la clé de voûte</span>DMARC exige que le domaine du <strong>« De » visible</strong> corresponde à celui validé par SPF ou DKIM. C'est ce qui ferme la faille que SPF laissait ouverte : sans alignement, on pouvait passer SPF avec son propre domaine tout en affichant le vôtre.</div>
+    <div class="note"><span class="k">rua</span>L'adresse qui reçoit les <strong>rapports agrégés quotidiens</strong> des fournisseurs de messagerie. C'est le seul moyen de découvrir qui envoie du courrier en votre nom — y compris les outils que personne n'a déclarés.</div>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La progression correcte, et elle prend six semaines qu'il ne faut pas sauter :</p>
+      <ol>
+        <li><strong><code>p=none</code> avec <code>rua</code></strong> pendant quatre à six semaines. On ne bloque rien, on <em>inventorie</em>. Les rapports révèlent toutes les sources d'envoi légitimes — facturation, outil de support, plateforme de webinaires, l'outil qu'un stagiaire a branché en 2023.</li>
+        <li><strong>Corriger.</strong> Chaque source légitime reçoit son DKIM et entre dans le SPF.</li>
+        <li><strong><code>p=quarantine</code></strong>, éventuellement progressivement avec <code>pct=</code>.</li>
+        <li><strong><code>p=reject</code></strong> une fois qu'aucun légitime n'échoue plus.</li>
+      </ol>
+      <p>Passer directement à <code>p=reject</code> est la façon la plus rapide de bloquer ses propres factures. L'étape d'inventaire n'est pas de la prudence excessive : <strong>personne ne connaît la liste complète des systèmes qui envoient du courrier en son nom.</strong> Personne.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La vérification de base, en trois commandes. À faire avant de brancher quoi que ce soit :</p>
+<pre><code class="language-bash"># SPF — et compter les include (max 10 lookups)
+dig +short TXT kairo.fr | grep spf1
+
+# DKIM — il faut connaître le sélecteur de chaque outil
+dig +short TXT selecteur._domainkey.kairo.fr
+
+# DMARC — la politique et l'adresse de rapport
+dig +short TXT _dmarc.kairo.fr</code></pre>
+      <p>Le troisième appel est le plus instructif. Une réponse vide signifie qu'aucune politique n'existe, donc qu'aucun rapport n'est produit, donc que <strong>personne dans l'entreprise ne sait ce qui part en son nom</strong>. C'est le cas dans la majorité des PME, et c'est toujours une surprise pour la direction.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>DKIM non activé sur un outil tiers. C'est <strong>de loin</strong> le défaut le plus fréquent, et il est structurellement invisible : l'outil s'installe, envoie, affiche des statistiques, et rien ne casse visiblement. Les messages partent simplement sans signature, et leur délivrabilité s'effondre lentement. C'est exactement ce qui arrive à Kairo dans la leçon 12.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Lancez les trois commandes ci-dessus sur le domaine de votre entreprise, maintenant. Comptez les <code>include</code> du SPF. Vérifiez si un DMARC existe. Cet exercice prend deux minutes et révèle souvent un problème que personne ne soupçonnait.</p>
+  </div>
+</section>
+
+<section id="m2-l8">
+  <div class="les-head"><span class="n">08</span><h3>La réputation</h3></div>
+
+  <p>L'authentification prouve votre identité. La réputation décide si l'on vous écoute. Les deux sont nécessaires, et la seconde se construit et se détruit.</p>
+
+  <p>Ce qui la constitue : la régularité du volume, le taux de plainte, le taux de rebond, l'engagement réel (réponses, mises en favori, retrait de l'indésirable), et l'ancienneté du domaine.</p>
+
+  <h4>Le warm-up</h4>
+
+  <p>Un domaine neuf qui envoie cinq cents messages le premier jour est traité comme un spammeur — parce que c'est <strong>exactement ce que fait un spammeur</strong>. Un domaine légitime monte en charge progressivement.</p>
+
+  <div class="seq">
+    <div class="sh">Montée en charge d'un domaine neuf</div>
+    <div class="step"><span class="j">S1</span><span class="canal">10–20 / jour</span><span>Vers des destinataires qui répondent. L'engagement précoce vaut plus que le volume.</span></div>
+    <div class="step"><span class="j">S2</span><span class="canal">30–40 / jour</span><span>On double. On surveille rebonds et plaintes quotidiennement.</span></div>
+    <div class="step"><span class="j">S3–S4</span><span class="canal">60–100 / jour</span><span>Premiers envois froids, sur les segments les plus qualifiés.</span></div>
+    <div class="step"><span class="j">S5–S8</span><span class="canal">jusqu'à 150</span><span>Régime de croisière atteint. <strong>Plafond par boîte : 30 à 50 messages froids par jour.</strong></span></div>
+  </div>
+
+  <h4>La séparation des domaines — la règle absolue</h4>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">Usage</th><th style="width:30%">Domaine</th><th>Pourquoi séparé</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Transactionnel</strong><br><em>factures, mots de passe, notifications</em></td><td class="num">mail.kairo.fr<br><em>ou service dédié</em></td><td><strong>Vital.</strong> Si ça tombe, l'entreprise s'arrête sans faire de bruit.</td></tr>
+      <tr><td><strong>Marketing</strong><br><em>newsletters, opt-in</em></td><td class="num">news.kairo.fr</td><td>Volumes élevés, désabonnements fréquents, plaintes occasionnelles.</td></tr>
+      <tr><td><strong>Prospection</strong><br><em>froid</em></td><td class="num"><strong>getkairo.fr</strong><br><em>un domaine séparé</em></td><td><strong>Jetable.</strong> Si on le crame, on en rachète un.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Pourquoi un <em>domaine</em> distinct pour la prospection et non un simple sous-domaine : les listes de blocage et une partie des filtres remontent au domaine racine. <strong>Un sous-domaine cramé peut contaminer son parent</strong> — et le parent, c'est celui qui envoie les factures.</p>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>Les volumes expliquent pourquoi l'outbound à grande échelle est un <strong>problème d'infrastructure avant d'être un problème commercial</strong>.</p>
+      <p>Plafond raisonnable : 30 à 50 messages froids par jour et par boîte. Pour envoyer 500 messages par jour, il faut donc une douzaine de boîtes, réparties sur plusieurs domaines, chacune chauffée, chacune surveillée.</p>
+      <p>Ce n'est pas un détail d'exécution qu'on délègue. C'est <strong>la contrainte qui détermine ce que l'outbound peut produire</strong>, et elle se chiffre avant de lancer quoi que ce soit : nombre de comptes à toucher ÷ volume quotidien soutenable = durée de la campagne.</p>
+      <p>Les deux seuils qui tuent, durcis par Google et Microsoft en 2024 : <strong>taux de plainte au-delà de 0,3 %</strong>, <strong>taux de rebond au-delà de 3 %</strong>.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>Le tableau de bord quotidien de délivrabilité. Cinq lignes, consultées chaque matin :</p>
+<pre><code class="language-sql">SELECT d.domaine, d.usage,
+       count(*)                                          AS envoyes_7j,
+       round(100.0*count(*) FILTER (WHERE t.rebond)
+             / count(*), 2)                               AS pct_rebond,
+       round(100.0*count(*) FILTER (WHERE t.plainte)
+             / count(*), 3)                               AS pct_plainte,
+       CASE
+         WHEN 100.0*count(*) FILTER (WHERE t.plainte)/count(*) &gt; 0.3
+           THEN 'ARRET IMMEDIAT'
+         WHEN 100.0*count(*) FILTER (WHERE t.rebond)/count(*)  &gt; 3.0
+           THEN 'verifier la liste'
+       END                                                AS alerte
+FROM touches t JOIN domaines_envoi d ON d.id = t.domaine_id
+WHERE t.envoye_le &gt; current_date - 7
+GROUP BY d.domaine, d.usage;</code></pre>
+      <p>Et l'alerte la plus importante n'est <strong>pas</strong> dans cette requête : c'est celle qui surveille le taux de délivrance du <em>transactionnel</em>. Parce qu'un mail de prospection non délivré ne coûte rien, tandis qu'une facture non délivrée coûte une facture.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Surveiller la campagne et pas le transactionnel. C'est l'angle mort qui transforme un incident marketing en incident d'entreprise. <strong>Un mail transactionnel non délivré ne fait aucun bruit</strong> — personne ne se plaint de ne pas avoir reçu une facture, il ne la paie simplement pas. Le problème se découvre des semaines plus tard, dans les comptes clients. C'est la leçon 12.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Depuis quel domaine partent les factures de votre entreprise ? Et les séquences de prospection ? Si c'est le même, vous avez identifié le risque le plus sous-estimé de votre infrastructure.</p>
+  </div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+
+<section id="m3-l9">
+  <div class="les-head"><span class="n">09</span><h3>Pourquoi 95 % échoue</h3></div>
+
+  <p>L'outbound a mauvaise réputation, et c'est mérité — à ceci près que ce qui échoue n'est presque jamais « l'outbound ». Cinq causes, classées par fréquence.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:26%">La cause</th><th>Ce qui se passe</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>La liste</strong></td><td>On écrit à des gens qui n'ont pas le problème. Aucun message ne rattrape ça, jamais. C'est de loin la cause la plus fréquente et la moins examinée.</td></tr>
+      <tr><td>2</td><td><strong>Le message parle du produit</strong></td><td>Le destinataire n'a aucune raison de s'intéresser à ce que vous vendez. Il s'intéresse à ce qui lui coûte cher.</td></tr>
+      <tr><td>3</td><td><strong>L'infrastructure</strong></td><td>40 % des messages n'arrivent jamais — et personne ne le sait, parce qu'on mesure les ouvertures <em>des messages délivrés</em>.</td></tr>
+      <tr><td>4</td><td><strong>L'abandon trop tôt</strong></td><td>La majorité des réponses arrivent au 3<sup>e</sup>, 4<sup>e</sup> ou 5<sup>e</sup> contact. Une séquence de deux messages ne teste rien du tout.</td></tr>
+      <tr><td>5</td><td><strong>On ne teste rien</strong></td><td>Un seul message envoyé à toute la liste, sans variante. Quel que soit le résultat, on n'apprend rien.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>L'outbound est le canal où <strong>l'écart entre bien fait et mal fait est le plus grand de tout le go-to-market</strong>.</p>
+      <p>Sur la même liste, une séquence médiocre et une bonne séquence peuvent produire un facteur dix sur le taux de réponse. En publicité, l'écart entre une campagne moyenne et une excellente est de deux à trois. En outbound, c'est un ordre de grandeur.</p>
+      <p>Et voici le corollaire économique, qui rend le test préalable <em>obligatoire</em> et non recommandé : puisque la liste est finie (leçon 1), chaque envoi médiocre <strong>consomme un capital non renouvelable</strong>.</p>
+      <p>Autrement dit, se tromper en outbound ne coûte pas un mois de résultats. Ça coûte les comptes eux-mêmes, pour six à douze mois. C'est la raison pour laquelle on teste sur trois cents comptes avant d'en toucher cinq mille — et c'est exactement ce que fait Kairo à la leçon 11.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p>La cause 3 est la seule qui se diagnostique en une requête, et c'est la première à écarter :</p>
+<pre><code class="language-sql">-- Avant d'accuser le message, vérifier qu'il est arrivé
+SELECT date_trunc('week', envoye_le) AS semaine,
+       count(*)                                      AS envoyes,
+       round(100.0*count(*) FILTER (WHERE delivre)
+             / count(*), 1)                          AS pct_delivre,
+       round(100.0*count(*) FILTER (WHERE rebond)
+             / count(*), 1)                          AS pct_rebond
+FROM touches
+WHERE canal = 'email' AND envoye_le &gt; current_date - 60
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p>Une délivrabilité qui glisse semaine après semaine — 96 %, puis 91 %, puis 84 % — est le signe d'une réputation qui se dégrade. Et le réflexe universel des équipes, face à des résultats qui baissent, est de <strong>réécrire le message</strong>. On passe alors trois semaines sur la copie pendant que le problème est dans le DNS.</p>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Conclure « l'outbound ne marche pas » après un essai. Ce qui n'a pas marché, c'est <strong>cette liste</strong> avec <strong>ce message</strong> sur <strong>cette infrastructure</strong>. Trois variables, testées ensemble, donc aucune testée. C'est l'équivalent de conclure qu'une voiture ne démarre pas sans avoir vérifié s'il y a de l'essence.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Si votre entreprise a déjà essayé l'outbound sans succès, reprenez les cinq causes une par une. Pour chacune, sauriez-vous dire si elle était en cause, avec un chiffre ?</p>
+  </div>
+</section>
+
+<section id="m3-l10">
+  <div class="les-head"><span class="n">10</span><h3>Outbound contre inbound</h3></div>
+
+  <p>Deux canaux qu'on oppose alors qu'ils ne jouent pas le même rôle, et qu'on ne choisit pas de la même façon.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%"></th><th style="width:39%">Outbound</th><th>Inbound</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Coût</strong></td><td>Élevé et <strong>linéaire</strong> — chaque client coûte à peu près pareil</td><td>Élevé au départ, puis <strong>décroissant</strong></td></tr>
+      <tr><td><strong>Délai</strong></td><td><strong>Court</strong> — 2 à 6 semaines pour savoir si ça prend</td><td><strong>Long</strong> — 6 à 12 mois avant un résultat lisible</td></tr>
+      <tr><td><strong>Contrôle</strong></td><td><strong>Total.</strong> Vous choisissez qui</td><td><strong>Nul.</strong> Vous subissez qui vient</td></tr>
+      <tr><td><strong>Plafond</strong></td><td>La taille de la liste, et le temps humain</td><td>La taille du marché qui cherche</td></tr>
+      <tr><td><strong>Ça se capitalise ?</strong></td><td><strong>Non.</strong> On arrête, ça s'arrête le jour même</td><td><strong>Oui.</strong> Un article écrit il y a deux ans travaille encore</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="pair">
+    <div class="concept">
+      <div class="label">💬 Le concept</div>
+      <p>La façon la plus utile de les distinguer : <strong>l'outbound est un accélérateur de validation, l'inbound est un actif.</strong></p>
+      <p>En outbound, vous savez en un mois si un angle résonne, parce que vous contrôlez à qui vous parlez et que vous pouvez tester trois messages en parallèle. En inbound, la même question prend deux trimestres, parce qu'il faut attendre que les gens viennent.</p>
+      <p>D'où la séquence qui fonctionne le mieux, et qui n'est pas « choisir » : <strong>faire de l'outbound pour apprendre vite ce qui résonne, puis réinvestir cet apprentissage dans l'inbound</strong> — pages, contenus, publicité. Le message validé en froid sur trois cents comptes est un message dont on sait qu'il tient, et il coûte bien moins cher à tester ainsi que par du trafic acheté.</p>
+      <p>C'est exactement ce que Kairo fait à la fin de la leçon suivante, et c'est probablement le meilleur retour sur investissement de tout le cours.</p>
+    </div>
+    <div class="data">
+      <div class="label">🗄️ Dans la donnée</div>
+      <p><strong>Quand l'outbound n'a aucun sens</strong> — cinq cas, dont le dernier est le plus gênant :</p>
+      <ul>
+        <li><strong>Ticket trop faible.</strong> En dessous de ~2 000 € d'ACV, le coût humain ne passe pas (cours 1, leçon 6).</li>
+        <li><strong>Cible impossible à lister.</strong> Grand public, ou très petites entreprises indifférenciées.</li>
+        <li><strong>Marché qui cherche déjà.</strong> Si les gens tapent votre catégorie dans un moteur de recherche, aller les chercher coûte plus cher que se laisser trouver.</li>
+        <li><strong>Produit qui doit être vu pour être compris.</strong> C'est un cas de product-led — cours 6.</li>
+        <li><strong>Pas de product-market fit.</strong> L'outbound sur un produit qui ne retient pas ne fait qu'accélérer la découverte de l'échec — en consommant la liste au passage.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Piège courant</span>
+    <p>Lancer l'outbound pour compenser un inbound qui ne démarre pas. C'est le piège du cours 1, leçon 7, dans sa version la plus fréquente : si la promesse ne porte pas auprès de gens qui vous cherchaient, <strong>elle ne portera pas auprès de gens qui ne vous cherchaient pas</strong>. Elle sera simplement testée plus vite, et sur un stock de comptes qu'on ne récupère pas.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question</span>
+    <p>Une entreprise a un ACV de 9 000 €, un SOM de 1 400 comptes, et un inbound qui fonctionne bien mais plafonne. Doit-elle faire de l'outbound ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Oui, mais <strong>pas comme une machine</strong> — comme une approche par comptes nommés.</p>
+    <p>Le ticket le permet largement : 9 000 € d'ACV justifie du temps humain, y compris de la personnalisation de niveau 3 (dix à quinze minutes par compte). Mais 1 400 comptes, c'est très peu : une séquence de masse épuiserait la liste en quelques mois et la rendrait inexploitable pour un an.</p>
+    <p>Le bon calcul : 1 400 comptes ÷ 30 comptes travaillés en profondeur par semaine = <strong>presque un an de travail</strong> pour un commercial. Ce n'est pas un canal de volume, c'est un territoire.</p>
+    <p>Conséquence pratique : pas d'outil de séquençage de masse, pas de warm-up de douze boîtes. Une seule boîte propre, des messages écrits un par un, et un rythme lent. <strong>À cette échelle, l'infrastructure n'est plus le sujet — le sujet redevient la qualité de chaque message.</strong> Et le plafond de l'inbound, lui, se traite autrement : en élargissant l'ICP ou en ouvrant un segment adjacent, pas en ajoutant un canal.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+
+<section id="m4-l11">
+  <div class="les-head"><span class="n">11</span><h3>La séquence qui convertit</h3></div>
+
+  <div class="callout key">
+    <span class="label">Où en est Kairo</span>
+    <p>Fin du cours 4 : le plan d'accélération a échoué. Budget média ramené de 126 000 € à 42 000 € par mois, recrutements gelés, levée faite dans l'urgence. <strong>810 clients</strong>, ARPA 540 €, marge brute 72 %. Il faut de la croissance qui ne dépende <em>pas</em> du média. ICP : PME de 20 à 200 personnes, multi-sites, outil de paie identifié — <strong>6 200 comptes en France</strong>.</p>
+  </div>
+
+  <div class="timeline">
+    <div class="ev">
+      <span class="when">Mois 0 — la contrainte qui structure tout</span>
+      <h5>5 100 cartouches, et pas une de plus</h5>
+      <p>Sur les 6 200 comptes de l'ICP, environ 1 100 sont déjà clients ou en cours. Reste <strong>5 100 comptes jamais touchés</strong>.</p>
+      <p>Tom veut envoyer à tout le monde — c'est la réaction normale quand on a une liste et un objectif. Rayan pose le calcul au tableau : à 5 100 comptes et 4 % de réponse, cela fait 204 conversations. <strong>Si le message est mauvais, on a consommé toute la liste pour rien</strong>, et on ne pourra pas recommencer avant six à douze mois.</p>
+      <p>La décision qui découle de ce seul calcul : on teste sur 300 comptes d'abord.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 0 — l'infrastructure, avant tout le reste</span>
+      <h5>Six semaines de chauffe avant le premier envoi froid</h5>
+      <p>Deux domaines de prospection achetés, distincts de <strong>kairo.fr</strong>. DKIM configuré sur chacun, SPF vérifié (quatre <code>include</code>, loin de la limite de dix), DMARC en <code>p=none</code> avec rapports pendant l'inventaire, puis <code>p=quarantine</code>.</p>
+      <p>Six semaines de montée en charge, trois boîtes par domaine, plafond à 40 messages par jour et par boîte. Personne n'aime attendre six semaines. Rayan tient bon, et la leçon 12 explique pourquoi.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 2 — trois messages, cent comptes chacun</span>
+      <h5>L'angle vient de la donnée, pas de l'imagination</h5>
+      <p><strong>Message A</strong> — générique : « gagnez du temps sur vos plannings ».</p>
+      <p><strong>Message B</strong> — la douleur multi-sites, l'angle découvert au cours 2 : coordonner des équipes réparties sur plusieurs établissements.</p>
+      <p><strong>Message C</strong> — le signal : les entreprises ayant <em>ouvert un établissement dans les 120 derniers jours</em>. Personnalisation de niveau 3, sur un fait vérifiable.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 3 — les résultats du test</span>
+      <h5>1,3 % · 6,8 % · 11,4 %</h5>
+      <p>Message A : <strong>1,3 %</strong> de réponse. Message B : <strong>6,8 %</strong>. Message C : <strong>11,4 %</strong> — mais seulement une quarantaine de comptes éligibles au signal à un instant donné.</p>
+      <p>L'écart entre A et B est d'un facteur cinq, sur la même liste, avec la même infrastructure. C'est exactement l'ordre de grandeur annoncé à la leçon 9 — et c'est ce qu'on ne mesure jamais quand on n'envoie qu'un seul message.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 3 — la mise à l'échelle, et ses garde-fous</span>
+      <h5>Quatre règles, écrites avant le premier envoi</h5>
+      <p><strong>Un.</strong> Message C sur les comptes éligibles au signal — environ 180 par mois ouvrent un établissement. Message B sur le reste.</p>
+      <p><strong>Deux.</strong> Uniquement les comptes au score d'adéquation ≥ 60 (cours 2). Par vagues de 250 par semaine, jamais plus.</p>
+      <p><strong>Trois.</strong> Tout compte ayant un essai en cours est <em>exclu</em> de la séquence — sinon on l'adresse deux fois, par deux canaux, avec deux discours.</p>
+      <p><strong>Quatre.</strong> On garde <strong>30 % de la liste intouchée</strong>, en réserve. Si un meilleur angle apparaît dans six mois, il restera des comptes vierges pour le tester.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 8 — le résultat</span>
+      <h5>1 240 comptes, 87 conversations, 14 signatures</h5>
+      <p>1 240 comptes travaillés, <strong>87 conversations</strong>, 31 opportunités, <strong>14 signatures</strong>. CAC outbound : <strong>2 900 €</strong> — plus cher que le PLG, mais sans un euro de média.</p>
+      <p>Et surtout sur des comptes que le PLG n'atteignait pas : ceux qui ne cherchent <em>pas</em> d'outil, parce qu'ils n'ont pas encore nommé leur problème.</p>
+    </div>
+    <div class="ev">
+      <span class="when">Mois 9 — le gain qu'on n'attendait pas</span>
+      <h5>Le message remonte dans l'inbound</h5>
+      <p>Kairo a appris que l'angle « coordination multi-sites » fonctionne <em>en froid</em> — c'est-à-dire auprès de gens qui ne cherchaient rien. C'est une information bien plus forte que de savoir qu'il fonctionne auprès de gens déjà convaincus.</p>
+      <p>L'angle est réinjecté dans la page d'accueil, les pages d'atterrissage et les campagnes payantes. Le taux de conversion de la page principale gagne quatre points.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="label">Ce qu'il faut retenir</span>
+    <p>Trois décisions ont produit ce résultat, et aucune ne concerne la rédaction.</p>
+    <p><strong>Tester sur 300 avant de toucher 5 100</strong> — parce que la liste est un capital, pas un robinet. <strong>Faire l'infrastructure d'abord</strong>, six semaines avant d'en avoir besoin. Et <strong>tirer l'angle de la donnée</strong> plutôt que de l'imagination : l'angle multi-sites n'a pas été trouvé en atelier, il était déjà dans l'analyse du cours 2.</p>
+  </div>
+
+  <div class="callout exercise">
+    <span class="label">✎ Exercice</span>
+    <p>Si vous deviez lancer une séquence demain, quelle serait votre plus petite tranche de test — celle qui donne un signal exploitable sans consommer la liste ? Et combien de comptes garderiez-vous en réserve ?</p>
+  </div>
+</section>
+
+<section id="m4-l12">
+  <div class="les-head"><span class="n">12</span><h3>Le domaine cramé</h3></div>
+
+  <p>Une question reste en suspens. Pourquoi Rayan a-t-il tenu six semaines sur la chauffe, contre l'avis de tout le monde ? Parce que dix-huit mois plus tôt, Kairo avait déjà essayé l'outbound.</p>
+
+  <div class="callout key">
+    <span class="label">Retour en arrière</span>
+    <p>Nous sommes à l'époque du détour raté sur les grands comptes (cours 1, leçon 12). Deux commerciaux viennent d'être recrutés, il faut qu'ils prospectent, et l'entreprise achète un outil de séquençage.</p>
+  </div>
+
+  <div class="timeline">
+    <div class="ev bad">
+      <span class="when">Jour 1 — la configuration de quinze minutes</span>
+      <h5>Trois boîtes connectées, sur le domaine principal</h5>
+      <p>L'outil se connecte aux boîtes professionnelles des deux commerciaux, plus celle de Nadia — « pour l'autorité du dirigeant ». Domaine : <strong>kairo.fr</strong>. Celui des factures, des réinitialisations de mot de passe, des notifications produit et des réponses du support.</p>
+      <p>Personne ne regarde le DNS. L'outil fonctionne, c'est le signe que tout va bien.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Semaine 1</span>
+      <h5>1 200 messages, 41 % d'ouverture</h5>
+      <p>Excellents chiffres. L'équipe est confiante, le rythme augmente.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Semaine 2 et 3</span>
+      <h5>2 800 messages, puis 4 000. L'ouverture tombe à 9 %.</h5>
+      <p>La chute est attribuée au message. On réécrit les objets, on teste des variantes, on discute de la tonalité. Trois semaines de travail sur la copie.</p>
+      <p>Le taux de <em>délivrabilité</em>, lui, n'est sur aucun écran.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Semaine 4 — le vrai signal</span>
+      <h5>« Je n'ai pas reçu ma facture »</h5>
+      <p>Le support reçoit trois appels de clients qui ne reçoivent plus les factures. Puis un client qui n'a jamais reçu son lien de réinitialisation de mot de passe et qui ne peut plus se connecter depuis quatre jours.</p>
+      <p>Ce ne sont pas trois incidents isolés. C'est le premier symptôme visible d'un problème qui dure depuis deux semaines.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Semaine 4 — le diagnostic</span>
+      <h5>kairo.fr est sur deux listes de blocage</h5>
+      <p>Le taux de plainte a dépassé <strong>0,3 %</strong>. Microsoft classe désormais l'intégralité du courrier de kairo.fr en indésirable. Deux listes de blocage référencent le domaine.</p>
+      <p>À l'examen : SPF existait, hérité d'une vieille configuration. <strong>DKIM n'était pas activé sur l'outil de séquençage</strong> — les messages partaient signés par personne. DMARC était en <code>p=none</code>, donc aucune protection et, surtout, <strong>aucun rapport</strong> : le problème était invisible par construction.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Semaines 4 à 7 — l'ampleur réelle</span>
+      <h5>Ce n'est pas la campagne qui est morte</h5>
+      <p>C'est <strong>tout le courrier de l'entreprise</strong>. Factures, notifications produit, réponses du support, relances de paiement, invitations à des rendez-vous.</p>
+      <p>Pendant trois semaines, une partie des clients ne reçoit plus rien — et <em>personne ne le sait</em>, parce qu'un message non délivré ne fait aucun bruit. On ne se plaint pas de ne pas avoir reçu une facture.</p>
+    </div>
+    <div class="ev bad">
+      <span class="when">Mois 5 — la facture</span>
+      <h5>Deux clients, 11 000 € impayés, quatre mois de réparation</h5>
+      <p>Deux clients partis, convaincus que Kairo ne répondait pas à leurs messages. <strong>11 000 € de factures impayées</strong> parce que les relances n'arrivaient pas. Et <strong>quatre mois</strong> pour restaurer la réputation du domaine : demandes de retrait des listes, reconstruction progressive du volume, retour lent des taux de délivrance.</p>
+      <p>Coût total de la campagne : bien supérieur à ce qu'elle aurait rapporté même en réussissant.</p>
+    </div>
+  </div>
+
+  <h4>Le diagnostic en trois points</h4>
+
+  <ol>
+    <li><strong>On a mis en jeu une réputation vitale pour un test marketing.</strong> Le domaine qui envoie les factures ne prospecte jamais. Ce sont deux réputations distinctes : l'une est vitale et irremplaçable, l'autre est jetable et rachetable pour douze euros. Les mélanger, c'est parier l'une sur l'autre.</li>
+    <li><strong>L'authentification était incomplète, et rien ne le signalait.</strong> SPF seul ne suffit pas. DKIM manquant sur un outil tiers est <em>le</em> défaut le plus fréquent, précisément parce que l'outil fonctionne quand même : il n'affiche aucune erreur, il envoie, il compte des ouvertures. Rien ne casse — la délivrabilité s'érode, c'est tout.</li>
+    <li><strong>Aucune surveillance, ni sur la campagne ni sur le transactionnel.</strong> La chute des ouvertures a été lue comme un problème de message pendant trois semaines, parce que c'était la seule métrique affichée. Et le signal qui comptait vraiment — le taux de délivrance du transactionnel — n'existait sur aucun tableau de bord.</li>
+  </ol>
+
+  <h4>Le fix en trois temps</h4>
+
+  <div class="callout">
+    <span class="label">1 — Immédiat</span>
+    <p>Arrêt total des envois depuis kairo.fr. Demandes de retrait auprès des listes de blocage. Bascule des messages transactionnels sur un service d'envoi dédié, avec un sous-domaine séparé (<code>mail.kairo.fr</code>) et sa propre réputation à construire. Et un appel à tous les clients actifs pour vérifier qu'ils reçoivent bien leurs factures — l'opération la moins agréable des quatre mois.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">2 — Sous 30 jours</span>
+    <p>DMARC en <code>p=quarantine</code> avec <code>rua</code> pointant vers une boîte réellement surveillée. DKIM activé sur <strong>toutes</strong> les sources d'envoi — inventoriées grâce aux rapports DMARC, et il y en avait sept, dont trois que personne ne connaissait.</p>
+  </div>
+
+  <div class="callout">
+    <span class="label">3 — Structurel</span>
+    <p>Séparation des domaines par usage : transactionnel, marketing, prospection. Warm-up obligatoire de six semaines avant tout nouveau domaine d'envoi — <em>c'est la règle que Rayan applique dix-huit mois plus tard, à la leçon 11</em>. Et une alerte sur le taux de délivrance du transactionnel, avec seuil et destinataire nommé.</p>
+  </div>
+
+  <div class="callout pitfall">
+    <span class="label">⚠ Ce qu'il faut vraiment retenir</span>
+    <p><strong>Le courrier sortant est une infrastructure, pas un outil marketing.</strong></p>
+    <p>Brancher un outil de séquençage sans regarder les enregistrements DNS, c'est l'équivalent exact d'un déploiement en production sans test — avec cette circonstance aggravante que la panne est silencieuse et que le rollback prend quatre mois.</p>
+    <p>C'est précisément là qu'un growth engineer justifie son titre. Un growth manager configure l'outil et écrit les messages. Un growth engineer vérifie d'abord ce qui se passe dans le DNS, parce qu'il sait que <strong>la meilleure séquence du monde vaut zéro si elle n'arrive pas</strong>.</p>
+  </div>
+
+  <div class="quiz">
+    <span class="label">✎ Question finale</span>
+    <p>Le problème a duré deux semaines avant d'être visible, et trois avant d'être compris. Quelle <em>seule</em> métrique, affichée dès le premier jour, l'aurait rendu évident en quarante-huit heures ?</p>
+    <details><summary>Voir la réponse</summary>
+    <p>Le <strong>taux de délivrance</strong> — et non le taux d'ouverture.</p>
+    <p>La différence est décisive. Le taux d'ouverture se calcule <em>sur les messages délivrés</em> : si 60 % des messages n'arrivent jamais, l'ouverture porte sur les 40 % restants et peut rester d'apparence normale. La métrique était structurellement incapable de révéler le problème.</p>
+    <p>Le taux de délivrance, lui, serait passé de 97 % à 71 % en quelques jours. Une chute de cette ampleur sur un indicateur habituellement stable est impossible à confondre avec un problème de message.</p>
+    <p>Et la version encore meilleure, celle que Kairo a fini par mettre en place : <strong>le taux de délivrance du transactionnel, surveillé séparément.</strong> Parce que c'est le seul chiffre qui distingue « ma campagne va mal » de « mon entreprise ne peut plus communiquer avec ses clients » — et que ces deux situations n'appellent pas la même réaction, ni le même degré d'urgence.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+
+<div class="final">
+  <h3>La checklist outbound</h3>
+  <p class="intro">Les sept premières lignes se vérifient <strong>avant</strong> le premier envoi. Si l'une d'elles n'est pas cochée, n'envoyez rien — vous consommeriez une liste que vous ne récupérerez pas.</p>
+  <ul>
+    <li><strong>La prospection part d'un domaine distinct du transactionnel.</strong> Jamais le domaine qui envoie les factures.</li>
+    <li><strong>SPF est valide et sous la limite de 10 résolutions DNS.</strong> Chaque <code>include</code> en consomme une.</li>
+    <li><strong>DKIM est activé sur chaque outil qui envoie en votre nom.</strong> L'outil fonctionne sans — c'est bien le problème.</li>
+    <li><strong>DMARC existe, avec une adresse <code>rua</code> réellement surveillée.</strong> Commencer par <code>p=none</code> pour inventorier.</li>
+    <li><strong>Chaque domaine d'envoi a été chauffé six semaines.</strong> Pas quatre jours.</li>
+    <li><strong>Le volume est plafonné à 30–50 messages froids par boîte et par jour.</strong></li>
+    <li><strong>Les adresses sont vérifiées, pas seulement enrichies.</strong> Au-delà de 3 % de rebonds, la réputation se dégrade.</li>
+    <li><strong>La taille de la liste est connue, et une réserve est gardée intouchée.</strong> 30 % est un bon repère.</li>
+    <li><strong>Un test précède la mise à l'échelle.</strong> Deux ou trois messages sur la plus petite tranche qui donne un signal.</li>
+    <li><strong>La personnalisation porte sur un fait vérifiable et frais.</strong> Une variable vide sort le compte de la séquence.</li>
+    <li><strong>Une réponse arrête la séquence sur tous les canaux.</strong> Le défaut de configuration le plus fréquent.</li>
+    <li><strong>Un compte, un contact à la fois.</strong> Les collègues comparent leurs mails.</li>
+    <li><strong>Le taux de plainte est surveillé quotidiennement.</strong> Au-delà de 0,3 %, on arrête tout le jour même.</li>
+    <li><strong>Le taux de délivrance est affiché, pas seulement le taux d'ouverture.</strong> L'ouverture ne peut pas révéler une panne de délivrabilité.</li>
+    <li><strong>Le transactionnel est surveillé séparément, avec une alerte.</strong> Un mail non délivré ne fait aucun bruit.</li>
+    <li><strong>La séquence est versionnée.</strong> Sinon on compare des messages différents sous un même nom.</li>
+  </ul>
+</div>
+
+<div class="callout key" style="margin-top:40px">
+  <span class="label">La suite</span>
+  <p>Le cours 6 prend l'autre bout : <strong>l'inbound et le PLG</strong> — faire venir plutôt qu'aller chercher, et surtout instrumenter un produit pour qu'un lead qualifié par l'usage puisse seulement exister.</p>
+</div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+hljs.highlightAll();
+
+(function(){
+  var KEY = 'legtm-05-outbound-progress';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lesson-list a'));
+  var total = links.length;
+  var done;
+
+  try { done = JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch(e){ done = []; }
+
+  function linkFor(id){
+    for (var i=0;i<links.length;i++){
+      if (links[i].getAttribute('data-lesson') === id) return links[i];
+    }
+    return null;
+  }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e){}
+  }
+
+  function render(){
+    links.forEach(function(a){
+      a.classList.toggle('done', done.indexOf(a.getAttribute('data-lesson')) !== -1);
+    });
+    var pct = total ? Math.round(done.length / total * 100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done.length + ' / ' + total + ' leçons';
+  }
+
+  function markDone(id){
+    if (done.indexOf(id) === -1){ done.push(id); save(); render(); }
+  }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+
+  var reader = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) markDone(en.target.id);
+    });
+  }, { rootMargin: '0px 0px -55% 0px', threshold: 0 });
+
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      links.forEach(function(a){ a.classList.remove('active'); });
+      var a = linkFor(en.target.id);
+      if (a) a.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function(s){ reader.observe(s); spy.observe(s); });
+
+  var sidebar = document.getElementById('sidebar');
+  var toggle  = document.getElementById('menuToggle');
+  toggle.addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 1000) sidebar.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', function(e){
+    if (window.innerWidth > 1000) return;
+    if (!sidebar.contains(e.target) && e.target !== toggle && !toggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

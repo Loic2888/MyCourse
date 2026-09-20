@@ -14,7 +14,7 @@ Eighth entry in the *Explained Simply* series — the capstone of the technical 
 
 It also closes the series: **the agent is the loop, MCP gives it tools, RAG gives it long-term memory, and webhooks wake it or report what it did.** Each of the other three answers a question this one raises.
 
-For the deep treatment (LangGraph, AutoGen, multi-agent architectures, production patterns), see [`../../dev-agentique/frameworks-orchestration-agents/`](../../dev-agentique/frameworks-orchestration-agents/) instead.
+For the deep treatment (LangGraph, AutoGen, multi-agent architectures, production patterns), see [`../../Avanc%C3%A9e/dev-agentique/frameworks-orchestration-agents/`](../../Avanc%C3%A9e/dev-agentique/frameworks-orchestration-agents/) instead.
 
 Every lesson follows the series' two-card pattern:
 
