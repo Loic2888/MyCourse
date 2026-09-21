@@ -78,6 +78,16 @@ Hands-on courses for people who already code, on the two areas I needed properly
 
 ---
 
+### 📦 [`FormationOutils/`](./FormationOutils/) — short courses on specific tools
+
+Lighter than the series above: one standalone course per tool actually in use, rather than a broad conceptual series. Same technical format (single HTML file, sidebar, progress tracking), shorter (single course, no multi-course narrative).
+
+| # | Course | What it covers |
+|---|--------|-----------------|
+| 1 | [Cargo](./FormationOutils/1.Cargo/) — GTM as Code | An AI-agent-operated GTM infrastructure platform: unified system of record, Plays, Agents & Tools, Territories, versioned context |
+
+---
+
 ## How courses are generated
 
 Each course is produced by a custom `create-course` skill I built in Claude Code, which maps the subject into modules and lessons, picks a visual identity for the topic, writes each lesson in depth, and assembles it all into a single self-contained HTML file.
