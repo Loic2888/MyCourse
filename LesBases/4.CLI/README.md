@@ -10,7 +10,7 @@ Open [`index.html`](./index.html) in Chrome or Firefox — no server, no build, 
 
 ## What makes this one different
 
-Fourth entry in the *Explained Simply* series, and the **bridge between the non-technical half and the technical half**. Courses 1–3 need no terminal; courses 5–9 assume one. This is the step in between.
+Fourth entry in the *Explained Simply* series, and the **bridge between the non-technical half and the technical half**. Courses 1–3 need no terminal; courses 5–10 assume one. This is the step in between.
 
 It is not a generic "learn the shell" course. It is built around one claim, stated in Lesson 3 and carried through every other lesson:
 

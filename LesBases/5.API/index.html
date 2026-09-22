@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les API expliquées simplement</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --guichet:      #2E2452;
+    --guichet-soft: #3F3370;
+    --bg:           #F7F6FC;
+    --card:         #FFFFFF;
+    --requete:      #F0544F;
+    --reponse:      #16A97B;
+    --cle:          #F5A524;
+    --encre:        #221F33;
+    --gris:         #6E6A86;
+    --border:       #E5E2F0;
+
+    --font-display: "Space Grotesk", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "Rubik", system-ui, -apple-system, sans-serif;
+
+    --sidebar-width: 300px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--encre);
+    background: var(--bg);
+    line-height: 1.7;
+    font-size: 17px;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--guichet);
+    color: #DED9F2;
+    padding: 1.75rem 1.1rem 3rem;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .brand {
+    display: flex; align-items: center; gap: .6rem;
+    margin-bottom: .25rem;
+  }
+  .brand-mark {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 11px;
+    background: var(--requete);
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 700; color: #fff;
+    box-shadow: 0 0 0 4px rgba(240,84,79,.22);
+  }
+  .sidebar h1 {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    line-height: 1.2;
+    color: #fff;
+    font-weight: 700;
+  }
+  .brand-sub {
+    font-size: .78rem; color: #958CC0; margin-bottom: 1.4rem; padding-left: 3px;
+  }
+
+  .progress-mini {
+    background: var(--guichet-soft);
+    border-radius: 10px;
+    padding: .6rem .75rem;
+    margin-bottom: 1.4rem;
+    font-size: .78rem;
+    color: #B3ABD8;
+  }
+  .progress-mini .track {
+    height: 6px; background: #1D1739; border-radius: 99px; margin-top: .45rem; overflow: hidden;
+  }
+  .progress-mini .track span {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--requete), var(--cle), var(--reponse));
+    transition: width .25s ease;
+  }
+
+  .module-group { margin-bottom: .35rem; }
+  .module-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: .95rem;
+    color: #fff;
+    padding: .5rem .55rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+    user-select: none;
+  }
+  .module-title:hover { background: var(--guichet-soft); }
+  .module-title .chev { font-size: .7rem; color: #877DB8; transition: transform .2s ease; }
+  .module-group.collapsed .chev { transform: rotate(-90deg); }
+  .module-group.collapsed .lesson-list { display: none; }
+
+  .lesson-list { list-style: none; padding-left: .5rem; margin-bottom: .4rem; }
+  .lesson-list li a {
+    display: flex; align-items: center; gap: .55rem;
+    padding: .35rem .5rem;
+    border-radius: 7px;
+    color: #B3ABD8;
+    text-decoration: none;
+    font-size: .86rem;
+    line-height: 1.35;
+  }
+  .lesson-list li a:hover { background: var(--guichet-soft); color: #fff; }
+  .lesson-list li a.active { color: #fff; background: var(--guichet-soft); font-weight: 600; }
+
+  .lesson-check {
+    width: 15px; height: 15px; flex-shrink: 0;
+    border: 1.5px solid #635894; border-radius: 4px;
+    position: relative;
+  }
+  .lesson-check.done { background: var(--reponse); border-color: var(--reponse); }
+  .lesson-check.done::after {
+    content: "✓"; position: absolute; inset: 0;
+    font-size: 10px; color: #fff; display: grid; place-items: center; font-weight: 700;
+  }
+
+  /* ---------- Barre de progression haute ---------- */
+  .progress-bar {
+    height: 4px; background: transparent;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 25;
+  }
+  .progress-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--requete), var(--cle), var(--reponse));
+    transition: width .25s ease;
+  }
+
+  /* ---------- Contenu ---------- */
+  .content { flex: 1; max-width: 820px; margin: 0 auto; padding: 3rem 2.5rem 6rem; }
+
+  .hero {
+    background: var(--guichet);
+    color: #fff;
+    border-radius: 20px;
+    padding: 2.2rem 2rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -40px; top: -40px;
+    width: 190px; height: 190px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,84,79,.35), transparent 70%);
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: 2.25rem; line-height: 1.12;
+    margin-bottom: .6rem; font-weight: 700;
+  }
+  .hero p { color: #C0B8E4; font-size: 1.02rem; max-width: 46ch; }
+  .hero .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+  .hero .tags span {
+    background: var(--guichet-soft); color: #D4CDF2;
+    padding: .25rem .7rem; border-radius: 99px; font-size: .78rem; font-weight: 500;
+  }
+
+  section { scroll-margin-top: 2rem; margin-bottom: 4.5rem; }
+
+  .lesson-num {
+    display: inline-block;
+    font-family: var(--font-display); font-weight: 600; font-size: .75rem;
+    color: var(--requete); letter-spacing: .08em; text-transform: uppercase;
+    margin-bottom: .2rem;
+  }
+  .content h2 {
+    font-family: var(--font-display); font-size: 1.8rem; line-height: 1.2;
+    font-weight: 700; margin-bottom: 1.1rem;
+  }
+  .content h3 {
+    font-family: var(--font-display); font-size: 1.2rem;
+    margin: 2rem 0 .6rem; font-weight: 600;
+  }
+  .content p { margin-bottom: 1rem; }
+  .content ul, .content ol { margin: 0 0 1rem 1.2rem; }
+  .content li { margin-bottom: .4rem; }
+  .content a { color: var(--requete); }
+  strong { font-weight: 600; }
+
+  /* ---------- Signature 1 : les deux cartes ---------- */
+  .kid, .grown {
+    border-radius: 16px;
+    padding: 1.2rem 1.3rem;
+    margin: 1.2rem 0 1.5rem;
+    position: relative;
+  }
+  .kid {
+    background: #FFF3E2;
+    border: 2px dashed var(--cle);
+    font-size: 1.08rem;
+  }
+  .grown {
+    background: #E9F8F2;
+    border-left: 5px solid var(--reponse);
+  }
+  .kid .label, .grown .label {
+    font-family: var(--font-display); font-weight: 600; font-size: .78rem;
+    text-transform: uppercase; letter-spacing: .07em;
+    display: block; margin-bottom: .45rem;
+  }
+  .kid .label { color: #A8720A; }
+  .grown .label { color: #0B7A57; }
+  .kid p:last-child, .grown p:last-child { margin-bottom: 0; }
+
+  /* ---------- Signature 2 : l'aller-retour ---------- */
+  .exchange {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .9rem;
+    margin: 1.4rem 0;
+  }
+  .exchange > div {
+    border-radius: 14px; padding: .95rem 1rem;
+    background: var(--guichet);
+    overflow-x: auto;
+  }
+  .exchange .req { border-top: 4px solid var(--requete); }
+  .exchange .res { border-top: 4px solid var(--reponse); }
+  .exchange .tag {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
+    display: block; margin-bottom: .55rem;
+  }
+  .exchange .req .tag { color: #FF8C88; }
+  .exchange .res .tag { color: #4FD3A5; }
+  .exchange pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .79rem; line-height: 1.6; background: none; padding: 0; margin: 0;
+    color: #DAD4F0; white-space: pre;
+  }
+  .exchange .k { color: #FFD479; }
+  .exchange .v { color: #9CE0C4; }
+  .exchange .c { color: #8F85BC; }
+
+  /* ---------- Signature 3 : l'URL décortiquée ---------- */
+  .urldec {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.1rem 1.2rem; margin: 1.3rem 0;
+    box-shadow: 0 1px 3px rgba(46,36,82,.06);
+  }
+  .urldec .line {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .95rem; word-break: break-all; margin-bottom: .9rem; line-height: 2;
+  }
+  .urldec .line span { padding: .15rem .1rem; border-radius: 4px; }
+  .p-scheme { color: #8B84A8; }
+  .p-host   { color: var(--guichet); background: #EDEAF8; font-weight: 600; }
+  .p-path   { color: #B33D39; background: #FDECEB; font-weight: 600; }
+  .p-query  { color: #0B6F4F; background: #E5F6EF; font-weight: 600; }
+  .urldec ul { list-style: none; margin: 0 !important; font-size: .9rem; }
+  .urldec li { display: flex; gap: .6rem; align-items: baseline; margin-bottom: .35rem; }
+  .urldec .dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; position: relative; top: 1px; }
+  .dot.scheme { background: #8B84A8; }
+  .dot.host   { background: var(--guichet); }
+  .dot.path   { background: var(--requete); }
+  .dot.query  { background: var(--reponse); }
+
+  /* ---------- Schémas ---------- */
+  .schema {
+    background: var(--guichet);
+    color: #D7D1EE;
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    margin: 1.3rem 0;
+    overflow-x: auto;
+  }
+  .schema pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .84rem; line-height: 1.55; background: none; padding: 0; color: inherit;
+    white-space: pre;
+  }
+  .schema .cap {
+    display: block; margin-top: .8rem; font-size: .8rem; color: #958CC0; font-style: italic;
+  }
+
+  pre { border-radius: 12px; padding: 1rem 1.1rem; overflow-x: auto; margin: 1.1rem 0; font-size: .88rem; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  p code, li code, td code {
+    background: #EDEAF8; color: #3A2F66; padding: .1rem .38rem;
+    border-radius: 5px; font-size: .87em; font-weight: 500;
+  }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-radius: 0 12px 12px 0;
+    padding: 1rem 1.2rem;
+    margin: 1.3rem 0;
+    background: var(--card);
+    border-left: 5px solid var(--gris);
+    box-shadow: 0 1px 3px rgba(46,36,82,.06);
+  }
+  .callout strong:first-child { font-family: var(--font-display); }
+  .callout.pitfall { border-left-color: var(--requete); background: #FDEFEE; }
+  .callout.exercise { border-left-color: var(--reponse); background: var(--card); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  details.quiz {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: .85rem 1.1rem; margin: 1rem 0;
+  }
+  details.quiz summary {
+    cursor: pointer; font-weight: 600; font-family: var(--font-display);
+    color: var(--guichet); list-style: none;
+  }
+  details.quiz summary::before { content: "💡 "; }
+  details.quiz[open] summary { margin-bottom: .7rem; color: var(--requete); }
+  details.quiz p:last-child { margin-bottom: 0; }
+
+  /* ---------- Tableaux ---------- */
+  table {
+    width: 100%; border-collapse: collapse; margin: 1.2rem 0;
+    background: var(--card); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(46,36,82,.06); font-size: .93rem;
+  }
+  th, td { padding: .7rem .9rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--guichet); color: #fff; font-family: var(--font-display); font-weight: 600; font-size: .88rem; }
+  tr:last-child td { border-bottom: none; }
+
+  .timeline { list-style: none; margin: 1.3rem 0 1.3rem .4rem; padding-left: 1.4rem; border-left: 2px dotted var(--requete); }
+  .timeline li { position: relative; margin-bottom: 1rem; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -1.85rem; top: .55rem;
+    width: 10px; height: 10px; border-radius: 3px; background: var(--requete);
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+  .timeline .t { font-family: var(--font-display); font-weight: 600; color: var(--guichet-soft); }
+
+  .end-card {
+    background: linear-gradient(135deg, var(--guichet), #4A2A55);
+    color: #fff; border-radius: 20px; padding: 2rem; margin-top: 3rem;
+  }
+  .end-card h3 { color: #fff; margin-top: 0; }
+  .end-card p, .end-card li { color: #CFC8EA; }
+
+  .menu-toggle { display: none; }
+
+  @media (max-width: 900px) {
+    body { font-size: 16px; }
+    .sidebar {
+      position: fixed; left: -100%; top: 0;
+      transition: left .22s ease; z-index: 30;
+      box-shadow: 6px 0 24px rgba(46,36,82,.28);
+    }
+    .sidebar.open { left: 0; }
+    .menu-toggle {
+      display: block; position: fixed; top: .85rem; left: .85rem; z-index: 40;
+      background: var(--requete); color: #fff; border: none;
+      border-radius: 10px; padding: .5rem .8rem; cursor: pointer; font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(46,36,82,.25);
+    }
+    .content { padding: 4.2rem 1.15rem 4rem; }
+    .hero { padding: 1.6rem 1.3rem; }
+    .hero h1 { font-size: 1.75rem; }
+    .schema pre { font-size: .72rem; }
+    .exchange { grid-template-columns: 1fr; }
+    .urldec .line { font-size: .82rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+<button class="menu-toggle" id="menuToggle">☰</button>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">{ }</div>
+      <h1>Les API<br>expliquées simplement</h1>
+    </div>
+    <div class="brand-sub">12 leçons · ~50 min de lecture</div>
+
+    <div class="progress-mini">
+      <span id="progressText">0 / 12 leçons vues</span>
+      <div class="track"><span id="progressMini"></span></div>
+    </div>
+
+    <div class="module-group">
+      <div class="module-title">Module 1 — C'est quoi ? <span class="chev">▼</span></div>
+      <ul class="lesson-list">
+        <li><a href="#m1-l1" data-lesson="m1-l1"><span class="lesson-check"></span> 1. Le serveur au restaurant</a></li>
+        <li><a href="#m1-l2" data-lesson="m1-l2"><span class="lesson-check"></span> 2. Pourquoi on n'entre pas en cuisine</a></li>
+        <li><a href="#m1-l3" data-lesson="m1-l3"><span class="lesson-check"></span> 3. L'adresse et la question</a></li>
+        <li><a href="#m1-l4" data-lesson="m1-l4"><span class="lesson-check"></span> 4. Le vocabulaire en 6 mots</a></li>
+      </ul>
+    </div>
+
+    <div class="module-group">
+      <div class="module-title">Module 2 — Comment ça marche <span class="chev">▼</span></div>
+      <ul class="lesson-list">
+        <li><a href="#m2-l5" data-lesson="m2-l5"><span class="lesson-check"></span> 5. Les 4 verbes</a></li>
+        <li><a href="#m2-l6" data-lesson="m2-l6"><span class="lesson-check"></span> 6. Dans l'enveloppe</a></li>
+        <li><a href="#m2-l7" data-lesson="m2-l7"><span class="lesson-check"></span> 7. La réponse et ses codes</a></li>
+        <li><a href="#m2-l8" data-lesson="m2-l8"><span class="lesson-check"></span> 8. Montrer patte blanche</a></li>
+      </ul>
+    </div>
+
+    <div class="module-group">
+      <div class="module-title">Module 3 — En vrai <span class="chev">▼</span></div>
+      <ul class="lesson-list">
+        <li><a href="#m3-l9" data-lesson="m3-l9"><span class="lesson-check"></span> 9. Ce qui casse en vrai</a></li>
+        <li><a href="#m3-l10" data-lesson="m3-l10"><span class="lesson-check"></span> 10. API, webhook, MCP : qui appelle qui ?</a></li>
+      </ul>
+    </div>
+
+    <div class="module-group">
+      <div class="module-title">Module 4 — Deux histoires <span class="chev">▼</span></div>
+      <ul class="lesson-list">
+        <li><a href="#m4-l11" data-lesson="m4-l11"><span class="lesson-check"></span> 11. Le food-truck de Sam</a></li>
+        <li><a href="#m4-l12" data-lesson="m4-l12"><span class="lesson-check"></span> 12. La boutique de Nora</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+
+    <div class="hero">
+      <h1>Les API,<br>expliquées comme à un enfant de 5 ans</h1>
+      <p>Une API, c'est le serveur d'un restaurant : tu ne vas pas en cuisine, tu demandes, on t'apporte. Ce cours part de cette image et ne la lâche plus, jusqu'à ce que tu saches vraiment ce qui circule entre deux programmes.</p>
+      <div class="tags"><span>{ } Zéro jargon</span><span>🍔 Cas concrets</span><span>⏱ ~50 minutes</span></div>
+    </div>
+
+    <!-- ══════════════ MODULE 1 ══════════════ -->
+
+    <section id="m1-l1">
+      <span class="lesson-num">Module 1 · Leçon 1</span>
+      <h2>Le serveur au restaurant</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Tu es au restaurant. Tu as faim. Tu ne te lèves pas pour aller dans la cuisine prendre une casserole : tu ne saurais pas où sont les choses, et de toute façon on ne te laisserait pas entrer.</p>
+        <p>À la place, tu dis au <strong>serveur</strong> : « je voudrais des pâtes ». Le serveur va en cuisine, revient, et pose ton assiette devant toi. Tu n'as jamais vu la cuisine. Tu t'en fiches complètement.</p>
+        <p>👉 <strong>Une API, c'est le serveur.</strong> C'est celui à qui un programme demande quelque chose, quand il n'a pas le droit — ni l'envie — d'aller voir comment c'est fait.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Une <strong>API</strong> (<em>Application Programming Interface</em>, « interface de programmation ») est une <strong>liste de portes d'entrée qu'un programme ouvre à d'autres programmes</strong>, avec pour chaque porte : ce qu'il faut demander, et ce qui sera renvoyé.</p>
+        <p>Quand on dit « API » aujourd'hui, on parle 9 fois sur 10 d'une <strong>API web</strong> : les portes sont des <strong>URL</strong>, on frappe dessus avec une <strong>requête HTTP</strong> — exactement le même mécanisme que quand ton navigateur charge une page — et la réponse revient en <strong>JSON</strong>, un format texte que les programmes lisent facilement.</p>
+      </div>
+
+      <h3>Le mot, décomposé</h3>
+      <p>Les trois lettres font peur, mais elles disent exactement ce dont il s'agit :</p>
+      <ul>
+        <li><strong>A</strong>pplication — un programme, un logiciel, un service.</li>
+        <li><strong>P</strong>rogramming — pour être utilisé <em>par du code</em>, pas par un humain qui clique.</li>
+        <li><strong>I</strong>nterface — une surface de contact. Le comptoir, pas la cuisine.</li>
+      </ul>
+      <p>Retiens surtout le mot <strong>interface</strong>. Une interface, c'est ce qui sépare deux mondes tout en leur permettant de se parler. La prise électrique est une interface entre ton grille-pain et la centrale nucléaire : tu ne connais rien à la centrale, et pourtant ton pain grille.</p>
+
+      <div class="schema">
+<pre>
+        TOI (ou ton programme)                    L'AUTRE SERVICE
+   ┌───────────────────────────┐            ┌──────────────────────┐
+   │  « Il fait quel temps     │            │   🍳  La cuisine :   │
+   │     à Lyon ? »            │            │   base de données,   │
+   └───────────┬───────────────┘            │   calculs, capteurs, │
+               │                            │   autres services…   │
+               │   ①  requête HTTP          │                      │
+               └──────────────►┌────────┐   │   (tu ne la vois     │
+                               │  API   │◄──┤    jamais)           │
+               ┌───────────────┤ (le    │   │                      │
+               │   ②  réponse  │serveur)│──►│                      │
+               ▼    JSON       └────────┘   └──────────────────────┘
+   ┌───────────────────────────┐
+   │  { "ville": "Lyon",       │
+   │    "temperature": 17 }    │
+   └───────────────────────────┘
+</pre>
+        <span class="cap">L'API est le comptoir. Ce qu'il y a derrière ne te regarde pas — et c'est une bonne nouvelle.</span>
+      </div>
+
+      <h3>À quoi ça ressemble, vraiment</h3>
+      <p>Voici un échange complet. À gauche ce que ton programme envoie, à droite ce qui revient. C'est tout. Il n'y a rien d'autre.</p>
+
+      <div class="exchange">
+        <div class="req">
+          <span class="tag">→ La requête</span>
+<pre>GET /v1/meteo?ville=lyon
+Host: api.meteo-fictive.fr
+Accept: application/json</pre>
+        </div>
+        <div class="res">
+          <span class="tag">← La réponse</span>
+<pre>200 OK
+Content-Type: application/json
+
+{
+  <span class="k">"ville"</span>: <span class="v">"Lyon"</span>,
+  <span class="k">"temperature"</span>: <span class="v">17</span>,
+  <span class="k">"ciel"</span>: <span class="v">"nuageux"</span>
+}</pre>
+        </div>
+      </div>
+
+      <p>Cette paire « requête / réponse » revient dans tout le cours : c'est la <strong>signature visuelle</strong> de cette formation. Rouge = ce qui part de chez toi. Vert = ce qui revient. Une API, c'est <em>toujours</em> cet aller-retour, répété des milliers de fois par seconde partout dans le monde.</p>
+
+      <h3>Tu en as utilisé quinze ce matin</h3>
+      <p>Sans le savoir, tu as déclenché des dizaines d'appels d'API aujourd'hui :</p>
+      <ul>
+        <li>Ton application météo ne mesure pas la température : elle <strong>demande</strong> à un service météo.</li>
+        <li>« Se connecter avec Google » : le site demande à Google qui tu es.</li>
+        <li>Le paiement par carte sur un site : le site demande à la banque si la transaction passe.</li>
+        <li>Le petit plan Google Maps intégré dans le site du dentiste : ce n'est pas le dentiste qui a cartographié la France.</li>
+        <li>Le suivi de ton colis : le marchand demande au transporteur où il en est.</li>
+      </ul>
+      <p>Une règle simple : <strong>dès qu'un site affiche une information qu'il n'a pas fabriquée lui-même, il y a une API derrière.</strong></p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Confondre « API » et « site web ». Les deux vivent sur HTTP, mais ils ne parlent pas à la même personne. Un site renvoie du <strong>HTML</strong> : des couleurs, des boutons, de la mise en page — c'est fait <em>pour des yeux humains</em>. Une API renvoie du <strong>JSON</strong> : des données brutes, sans décoration — c'est fait <em>pour du code</em>. Même plomberie, destinataire différent.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Ouvre trois applications de ton téléphone et, pour chacune, demande-toi : « cette information, l'appli la possède-t-elle vraiment, ou est-ce qu'elle la demande à quelqu'un d'autre ? » (Indices : les horaires de train, le prix du Bitcoin, la liste de tes amis, le nombre de kilomètres d'un trajet.) Tu viens de trouver trois APIs.
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : qui parle à qui ?</summary>
+        <p>Ton application de vélos en libre-service t'affiche « 4 vélos disponibles station Bellecour ». Qui a compté les vélos ?</p>
+        <p><strong>Réponse :</strong> pas l'application. La ville (ou l'exploitant) expose une API du type <code>GET /stations/bellecour</code>, et l'application <strong>l'interroge</strong>, probablement toutes les 30 secondes. L'appli n'est qu'une jolie vitrine posée devant les données de quelqu'un d'autre — et c'est le cas d'une énorme partie des applications que tu utilises.</p>
+      </details>
+    </section>
+
+    <section id="m1-l2">
+      <span class="lesson-num">Module 1 · Leçon 2</span>
+      <h2>Pourquoi on n'entre pas en cuisine</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Pourquoi le restaurant ne te laisse pas aller chercher ton plat toi-même ? Trois raisons.</p>
+        <p><strong>①</strong> C'est <strong>dangereux</strong> : il y a des couteaux, du feu, et tu pourrais goûter dans les casseroles des autres.</p>
+        <p><strong>②</strong> Tu <strong>ne saurais pas faire</strong> : trouver la bonne casserole parmi quarante, ça prend des années.</p>
+        <p><strong>③</strong> Le chef veut pouvoir <strong>tout réorganiser</strong> demain — changer les casseroles de place, acheter un nouveau four — sans avoir à prévenir chaque client.</p>
+        <p>👉 Le serveur protège la cuisine, te simplifie la vie, et laisse le chef libre de tout changer derrière.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Ces trois raisons sont, mot pour mot, les trois raisons d'être d'une API : <strong>la sécurité</strong>, <strong>l'abstraction</strong> et <strong>le découplage</strong>.</p>
+        <p>Une API définit un <strong>contrat</strong> : « voici ce que tu peux demander, voici ce que je te garantis en retour ». Tant que le contrat est respecté, ce qui se passe derrière peut changer entièrement — changer de base de données, réécrire le service dans un autre langage, le déplacer sur un autre continent — sans casser une seule ligne de ton code.</p>
+      </div>
+
+      <h3>① La sécurité : le comptoir est un filtre</h3>
+      <p>Si un service te donnait un accès direct à sa base de données, tu pourrais lire les commandes des autres clients, modifier des prix, ou tout effacer d'une ligne. L'API, elle, ne laisse passer que ce qui est prévu : <em>lire ta commande à toi</em>, et rien d'autre. Chaque porte peut vérifier qui tu es et ce que tu as le droit de faire (leçon 8, et tout le cours <strong>10.Auth</strong>).</p>
+      <p>C'est aussi le seul endroit où l'on peut valider ce que tu envoies. Une API sérieuse refuse une date de naissance en l'an 3000, un e-mail sans <code>@</code>, un prix négatif. Sans ce filtre, la moindre bêtise finit directement en base.</p>
+
+      <h3>② L'abstraction : une demande simple, un travail énorme</h3>
+      <p>Regarde cette requête : <code>GET /trajet?de=lyon&amp;vers=paris</code>. Derrière ces quelques caractères, il y a peut-être un calcul d'itinéraire sur des millions de segments de route, la météo, le trafic en temps réel, et trois autres services interrogés au passage. Toi, tu écris une ligne. <strong>L'API échange ta simplicité contre leur complexité.</strong></p>
+      <p>C'est ce qui rend possible une entreprise de trois personnes qui accepte les paiements par carte dans 40 pays : elle n'a pas construit un système bancaire, elle appelle une API.</p>
+
+      <h3>③ Le découplage : une cuisine, plusieurs salles</h3>
+      <p>La même API sert en général plusieurs « clients » très différents, qui ne se connaissent pas entre eux :</p>
+
+      <div class="schema">
+<pre>
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │  Site web    │  │ Appli mobile │  │  Partenaire  │  │  Agent IA 🤖 │
+    └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
+           │                 │                 │                 │
+           └────────┬────────┴────────┬────────┴────────┬────────┘
+                    ▼                 ▼                 ▼
+              ╔═══════════════════════════════════════════════╗
+              ║            L'API  (le contrat)                ║
+              ╚═══════════════════════════════════════════════╝
+                                   │
+                    ┌──────────────┴───────────────┐
+                    │   Base de données · calculs  │
+                    │   (libre de changer demain)  │
+                    └──────────────────────────────┘
+</pre>
+        <span class="cap">Une seule cuisine, quatre salles. Aucune ne sait comment les autres sont faites.</span>
+      </div>
+
+      <p>Et remarque le quatrième client du schéma. <strong>Un agent IA ne peut pas cliquer sur un bouton</strong> — c'est exactement le propos du cours <strong>4.CLI</strong> — mais il peut écrire une requête HTTP. Une API, c'est donc une porte par laquelle une intelligence artificielle peut réellement agir sur le monde : consulter un stock, créer une commande, envoyer un message. Les cours <strong>7.MCP</strong> et <strong>9.Agents</strong> ne parlent que de ça, sous des angles différents.</p>
+
+      <h3>Le mot le plus important de la leçon : contrat</h3>
+      <p>Un contrat d'API, c'est la liste de ce qui est promis :</p>
+      <ul>
+        <li>les <strong>adresses</strong> disponibles (<code>/clients</code>, <code>/clients/42</code>, <code>/commandes</code>…) ;</li>
+        <li>ce qu'on doit <strong>envoyer</strong> pour chacune, et sous quelle forme ;</li>
+        <li>les <strong>champs</strong> de la réponse, avec leur type (<code>prix</code> est un nombre, <code>nom</code> est du texte) ;</li>
+        <li>ce qui se passe <strong>quand ça rate</strong>.</li>
+      </ul>
+      <p>Ce contrat est écrit quelque part : c'est la <strong>documentation</strong>. Une bonne API a une documentation lisible, souvent avec un bouton « essayer » qui envoie une vraie requête depuis le navigateur. Quand on t'apprend à « intégrer une API », 70 % du travail consiste à lire ce contrat.</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — « Je vais taper directement dans leur base de données, ça ira plus vite. » Ça ira plus vite une fois, puis ça cassera le jour où ils renomment une colonne — sans t'avoir rien promis, puisqu'il n'y avait pas de contrat. L'API est plus lente qu'un accès direct, et c'est le prix de la tranquillité : <strong>on paie un peu de performance pour acheter le droit de changer d'avis chacun de son côté.</strong>
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Imagine que tu exposes une API pour la bibliothèque de ton quartier. Écris les 4 « portes » que tu ouvrirais, et surtout : lesquelles refuserais-tu d'ouvrir ? (Indice : chercher un livre, oui. Lire la liste des emprunts de la voisine, non. Qu'est-ce qui distingue les deux ?)
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : le chef change de four</summary>
+        <p>Un service que tu utilises réécrit complètement son moteur interne ce week-end : nouveau langage, nouvelle base de données, nouveaux serveurs. Que dois-tu changer dans ton code lundi ?</p>
+        <p><strong>Réponse :</strong> <strong>rien</strong>, si le contrat n'a pas bougé — mêmes adresses, mêmes champs, mêmes garanties. C'est exactement ce que l'API achète. En revanche, s'ils renomment le champ <code>temperature</code> en <code>temp</code>, le contrat est rompu : on appelle ça un <em>breaking change</em>, et on verra en leçon 9 comment les APIs sérieuses l'annoncent au lieu de te le faire découvrir un lundi matin.</p>
+      </details>
+    </section>
+
+    <section id="m1-l3">
+      <span class="lesson-num">Module 1 · Leçon 3</span>
+      <h2>L'adresse et la question</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Pour recevoir une lettre, il faut <strong>une adresse</strong> : la ville, la rue, le numéro. Sans ça, le facteur ne trouve rien.</p>
+        <p>Et quand on arrive à la porte, on pose <strong>une question précise</strong> : « je viens voir Lucie », et parfois on ajoute des précisions : « celle du deuxième étage, et seulement si elle est réveillée ».</p>
+        <p>👉 Une adresse d'API, c'est pareil : <strong>où</strong> on frappe, <strong>quoi</strong> on demande, et <strong>quelles précisions</strong> on ajoute.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Chaque porte d'une API est une <strong>URL</strong>, et cette URL n'est pas une bouillie de caractères : elle a une grammaire, toujours la même. Savoir la découper, c'est savoir lire n'importe quelle documentation d'API du monde.</p>
+        <p>On appelle chacune de ces portes un <strong>endpoint</strong> (« point de terminaison »), et ce qu'elle manipule une <strong>ressource</strong> : des villes, des clients, des commandes.</p>
+      </div>
+
+      <h3>Une URL, découpée en quatre</h3>
+
+      <div class="urldec">
+        <div class="line"><span class="p-scheme">https://</span><span class="p-host">api.meteo-fictive.fr</span><span class="p-path">/v1/villes/lyon/meteo</span><span class="p-query">?unite=celsius&amp;jours=3</span></div>
+        <ul>
+          <li><span class="dot scheme"></span><span><strong>https://</strong> — la langue qu'on parle, et le fait que la conversation est chiffrée. Le <code>s</code> n'est pas décoratif : sans lui, tout circule en clair.</span></li>
+          <li><span class="dot host"></span><span><strong>api.meteo-fictive.fr</strong> — la maison. Le nom de domaine du service. Remarque le <code>api.</code> au début : beaucoup de services séparent leur site (<code>www.</code>) de leur API.</span></li>
+          <li><span class="dot path"></span><span><strong>/v1/villes/lyon/meteo</strong> — le chemin : la version du contrat (<code>v1</code>), la ressource (<code>villes</code>), <em>laquelle</em> (<code>lyon</code>), et ce qu'on veut d'elle (<code>meteo</code>).</span></li>
+          <li><span class="dot query"></span><span><strong>?unite=celsius&amp;jours=3</strong> — les précisions optionnelles. Un <code>?</code> pour commencer, puis des paires <code>clé=valeur</code> séparées par des <code>&amp;</code>.</span></li>
+        </ul>
+      </div>
+
+      <p>Cette découpe se lit comme une phrase : « chez <em>meteo-fictive</em>, en version 1, pour la ville de <em>Lyon</em>, donne-moi la <em>météo</em>, en <em>celsius</em>, sur <em>3 jours</em> ». Une URL d'API bien conçue se raconte à voix haute.</p>
+
+      <h3>Deux façons de préciser : dans le chemin ou après le <code>?</code></h3>
+      <p>C'est une confusion très fréquente, et la règle est simple :</p>
+      <ul>
+        <li><strong>Dans le chemin</strong> (<code>/villes/lyon</code>) : ce qui <em>identifie</em> la chose. Sans lui, la demande n'a aucun sens. On l'appelle un <em>path parameter</em>.</li>
+        <li><strong>Après le <code>?</code></strong> (<code>?jours=3</code>) : ce qui <em>filtre, trie, pagine ou ajuste</em>. On peut l'enlever, la demande reste valable. On l'appelle un <em>query parameter</em>.</li>
+      </ul>
+      <p>Test infaillible : enlève le morceau. <code>/villes//meteo</code> ne veut plus rien dire → c'était un path parameter. <code>/villes/lyon/meteo</code> tout court veut encore dire quelque chose → le reste était du query.</p>
+
+      <div class="urldec">
+        <div class="line"><span class="p-scheme">https://</span><span class="p-host">api.boutique-fictive.fr</span><span class="p-path">/v2/commandes</span><span class="p-query">?statut=payee&amp;client=42&amp;tri=-date&amp;limite=20</span></div>
+        <ul>
+          <li><span class="dot path"></span><span><strong>/v2/commandes</strong> — toutes les commandes. Au pluriel : c'est une <em>collection</em>.</span></li>
+          <li><span class="dot query"></span><span><strong>statut=payee</strong> et <strong>client=42</strong> — des filtres : on réduit la liste.</span></li>
+          <li><span class="dot query"></span><span><strong>tri=-date</strong> — un tri. Le <code>-</code> signifie « décroissant » chez beaucoup d'APIs : les plus récentes d'abord.</span></li>
+          <li><span class="dot query"></span><span><strong>limite=20</strong> — la pagination : ne m'en donne que 20. On y revient en leçon 9, c'est une source de bugs silencieux redoutable.</span></li>
+        </ul>
+      </div>
+
+      <h3>Le pluriel, le singulier, et la version</h3>
+      <p>Trois conventions que tu verras absolument partout :</p>
+      <ul>
+        <li><code>/clients</code> (pluriel) = <strong>la liste</strong>. <code>/clients/42</code> = <strong>un seul</strong>, celui dont l'identifiant est 42.</li>
+        <li>Les relations s'emboîtent : <code>/clients/42/commandes</code> = les commandes <em>de ce client-là</em>.</li>
+        <li><code>/v1/</code> ou <code>/v2/</code> = la version du contrat. Elle existe pour que l'API puisse évoluer sans casser ton code : la v1 continue de fonctionner pendant que la v2 vit sa vie.</li>
+      </ul>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Mettre un secret dans les query parameters : <code>?cle_api=sk_live_abc123</code>. Ça <em>marche</em>, certaines vieilles APIs le proposent encore, et c'est une mauvaise idée : les URL complètes sont écrites dans les journaux des serveurs, dans l'historique du navigateur, dans les statistiques des proxys, et parfois dans le champ <code>Referer</code> envoyé au site suivant. Un secret voyage dans un <strong>en-tête</strong>, jamais dans l'adresse (leçon 6 et leçon 8).
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Écris l'URL qui demande, à <code>api.boutique-fictive.fr</code> en version 2 : <em>les 3 dernières commandes du client 87, les plus récentes en premier</em>. Puis écris celle qui demande <em>la commande numéro 9001</em> tout court. Compare les deux : laquelle utilise le chemin, laquelle utilise le <code>?</code>, et pourquoi ?
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : lire une URL inconnue</summary>
+        <p>Tu tombes sur <code>https://api.exemple-fictif.com/v3/projets/12/taches?terminee=false&amp;page=2</code>. Que demande-t-elle ?</p>
+        <p><strong>Réponse :</strong> les tâches du projet numéro 12, uniquement celles qui ne sont pas terminées, et la deuxième page de résultats — donc il y en avait plus que ce qui tient sur une page. Tu viens de lire une URL que tu n'avais jamais vue, sans documentation. C'est exactement l'intérêt d'une grammaire commune.</p>
+      </details>
+    </section>
+
+    <section id="m1-l4">
+      <span class="lesson-num">Module 1 · Leçon 4</span>
+      <h2>Le vocabulaire en 6 mots</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Pour parler du restaurant, il suffit de six mots : <strong>celui qui commande</strong>, <strong>celui qui sert</strong>, <strong>le guichet où on commande</strong>, <strong>la commande</strong>, <strong>l'assiette qui arrive</strong>, et <strong>la langue</strong> dans laquelle on s'est mis d'accord.</p>
+        <p>👉 Avec ces six mots-là, tu peux suivre n'importe quelle conversation de grandes personnes sur les API.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Le jargon des API est petit. Six mots suffisent à en comprendre 90 %, et tu les as déjà tous croisés dans les trois leçons précédentes. On les pose proprement ici.</p>
+      </div>
+
+      <table>
+        <tr><th>Le mot</th><th>Version 5 ans</th><th>Version technique</th></tr>
+        <tr>
+          <td><strong>Client</strong></td>
+          <td>Celui qui a faim et qui commande.</td>
+          <td>Le programme qui <em>appelle</em>. Ton site, ton script, ton appli mobile, un agent IA. Attention : « client » ne veut pas dire « humain » — c'est un rôle, pas une personne.</td>
+        </tr>
+        <tr>
+          <td><strong>Serveur</strong></td>
+          <td>Celui qui apporte l'assiette.</td>
+          <td>Le programme qui <em>répond</em>. Il attend, il écoute, il ne prend jamais l'initiative.</td>
+        </tr>
+        <tr>
+          <td><strong>Endpoint</strong></td>
+          <td>Le guichet précis où l'on pose <em>cette</em> question-là.</td>
+          <td>Une URL + un verbe. <code>GET /clients</code> et <code>POST /clients</code> sont deux endpoints différents bien qu'ils partagent la même adresse.</td>
+        </tr>
+        <tr>
+          <td><strong>Requête</strong></td>
+          <td>Ce que tu demandes.</td>
+          <td>Le message envoyé par le client : un verbe, une URL, des en-têtes, et parfois un corps.</td>
+        </tr>
+        <tr>
+          <td><strong>Réponse</strong></td>
+          <td>L'assiette (ou le « désolé, il n'y en a plus »).</td>
+          <td>Le message renvoyé : un code de statut, des en-têtes, et presque toujours un corps en JSON.</td>
+        </tr>
+        <tr>
+          <td><strong>JSON</strong></td>
+          <td>La langue commune : on met une étiquette sur chaque chose.</td>
+          <td>Le format d'échange quasi universel. Du texte, lisible par un humain, analysable par tous les langages de programmation.</td>
+        </tr>
+      </table>
+
+      <h3>JSON, expliqué en une minute</h3>
+      <p>JSON (<em>JavaScript Object Notation</em>, prononcé « djéï-sonne ») est une façon d'écrire des informations avec une <strong>étiquette</strong> devant chaque valeur. Si tu sais remplir une fiche d'inscription, tu sais lire du JSON :</p>
+
+      <pre><code class="language-json">{
+  "nom": "Lucie",
+  "age": 5,
+  "aime_les_carottes": false,
+  "surnom": null,
+  "jouets": ["ours", "cube", "ballon"],
+  "ecole": {
+    "nom": "Les Tilleuls",
+    "classe": "grande section"
+  }
+}</code></pre>
+
+      <p>Tout JSON est fait de six choses, et il n'y en a pas d'autres :</p>
+      <ul>
+        <li>du <strong>texte</strong>, toujours entre guillemets doubles : <code>"Lucie"</code> ;</li>
+        <li>des <strong>nombres</strong>, sans guillemets : <code>5</code>, <code>17.5</code>, <code>-3</code> ;</li>
+        <li>des <strong>oui / non</strong> : <code>true</code> ou <code>false</code> (en anglais, en minuscules) ;</li>
+        <li><strong>rien</strong> : <code>null</code>, qui veut dire « cette case existe mais elle est vide » ;</li>
+        <li>des <strong>listes</strong>, entre crochets <code>[ ]</code>, où l'ordre compte ;</li>
+        <li>des <strong>objets</strong>, entre accolades <code>{ }</code>, qui peuvent en contenir d'autres — des boîtes dans des boîtes.</li>
+      </ul>
+      <p>Et une règle qui sauve du temps : pour aller chercher une valeur, on suit le chemin. Le nom de l'école se lit <code>reponse.ecole.nom</code>, le deuxième jouet se lit <code>reponse.jouets[1]</code> — car on compte à partir de zéro, ce qui est la source d'erreur numéro un des débutants.</p>
+
+      <h3>Quatre mots bonus, que tu croiseras dès demain</h3>
+      <ul>
+        <li><strong>Payload</strong> (ou <em>corps</em>, <em>body</em>) — le contenu du message, par opposition à l'étiquette sur l'enveloppe. Leçon 6.</li>
+        <li><strong>Header</strong> (en-tête) — une information <em>sur</em> le message : la langue, le format, le mot de passe. Leçon 6.</li>
+        <li><strong>Status code</strong> (code de statut) — le petit nombre qui dit si ça s'est bien passé. Leçon 7.</li>
+        <li><strong>Token</strong> (jeton) — le bracelet qui prouve que tu as le droit d'être là. Leçon 8.</li>
+      </ul>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Écrire du JSON « presque juste ». Trois erreurs cassent tout : les <strong>guillemets simples</strong> (<code>'nom'</code> est invalide, il faut <code>"nom"</code>), la <strong>virgule en trop</strong> après le dernier élément, et les <strong>commentaires</strong> (<code>// …</code> n'existe pas en JSON). Le message d'erreur que tu recevras alors sera un <code>400</code> sec et peu bavard. Un vérificateur de JSON en ligne règle ça en dix secondes.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Écris-toi en JSON : ton prénom, ton âge, si tu sais coder ou non, la liste de tes trois dernières villes, et un objet imbriqué pour ton travail (poste + entreprise). Puis écris le chemin pour atteindre le nom de ton entreprise, et celui de ta deuxième ville.
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : client ou serveur ?</summary>
+        <p>Ton site e-commerce reçoit la visite d'un internaute, puis appelle l'API de sa banque pour vérifier un paiement. Ton site est-il client ou serveur ?</p>
+        <p><strong>Réponse :</strong> <strong>les deux, en même temps</strong>. Il est <em>serveur</em> pour le navigateur de l'internaute, et <em>client</em> de l'API bancaire. Ce ne sont pas des natures, ce sont des rôles tenus dans un échange donné — un même programme change de rôle plusieurs fois par seconde.</p>
+      </details>
+    </section>
+
+    <!-- ══════════════ MODULE 2 ══════════════ -->
+
+    <section id="m2-l5">
+      <span class="lesson-num">Module 2 · Leçon 5</span>
+      <h2>Les 4 verbes</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Au restaurant, tu ne peux faire que quatre choses avec ta commande :</p>
+        <p><strong>①</strong> <em>Regarder le menu</em> — ça ne change rien, tu peux le faire cent fois.<br>
+        <strong>②</strong> <em>Commander un plat</em> — attention, si tu le dis deux fois, tu auras deux plats.<br>
+        <strong>③</strong> <em>Changer ta commande</em> — « finalement, sans oignons ».<br>
+        <strong>④</strong> <em>Annuler</em> — « laissez tomber, je n'ai plus faim ».</p>
+        <p>👉 Les programmes aussi n'ont que ces quatre choses à dire. Elles ont juste des noms en anglais.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Chaque requête HTTP commence par un <strong>verbe</strong> (on dit aussi <em>méthode</em>) qui annonce l'intention. Il y en a une dizaine, mais quatre couvrent presque tout : <code>GET</code>, <code>POST</code>, <code>PUT</code>/<code>PATCH</code>, <code>DELETE</code>.</p>
+        <p>Le verbe n'est pas décoratif. Il change ce que font les navigateurs, les caches, les proxys et les mécanismes de réessai — et c'est pour ça que l'utiliser de travers provoque des bugs spectaculaires.</p>
+      </div>
+
+      <h3>Les quatre verbes, sur la même ressource</h3>
+
+      <table>
+        <tr><th>Verbe</th><th>Au restaurant</th><th>Exemple</th><th>Ce qu'il fait</th></tr>
+        <tr><td><strong>GET</strong></td><td>Regarder le menu</td><td><code>GET /pizzas</code><br><code>GET /pizzas/42</code></td><td>Lire. Ne modifie rien, jamais.</td></tr>
+        <tr><td><strong>POST</strong></td><td>Commander</td><td><code>POST /commandes</code></td><td>Créer quelque chose de nouveau.</td></tr>
+        <tr><td><strong>PUT</strong> / <strong>PATCH</strong></td><td>Modifier sa commande</td><td><code>PATCH /commandes/9001</code></td><td>Modifier ce qui existe déjà.</td></tr>
+        <tr><td><strong>DELETE</strong></td><td>Annuler</td><td><code>DELETE /commandes/9001</code></td><td>Supprimer.</td></tr>
+      </table>
+
+      <p>Remarque le point essentiel : <strong>l'adresse dit de quoi on parle, le verbe dit ce qu'on en fait</strong>. C'est pour ça qu'une API bien conçue n'a pas d'adresse du type <code>/supprimerCommande</code> ou <code>/creerClient</code> : l'action est déjà dans le verbe, la répéter dans l'URL est du bruit.</p>
+
+      <div class="exchange">
+        <div class="req">
+          <span class="tag">→ Créer une commande</span>
+<pre>POST /v1/commandes
+Content-Type: application/json
+
+{
+  <span class="k">"pizza_id"</span>: <span class="v">42</span>,
+  <span class="k">"quantite"</span>: <span class="v">2</span>
+}</pre>
+        </div>
+        <div class="res">
+          <span class="tag">← Créée</span>
+<pre>201 Created
+Location: /v1/commandes/9001
+
+{
+  <span class="k">"id"</span>: <span class="v">9001</span>,
+  <span class="k">"statut"</span>: <span class="v">"en_preparation"</span>,
+  <span class="k">"total"</span>: <span class="v">23.80</span>
+}</pre>
+        </div>
+      </div>
+
+      <p>Deux détails valent le détour. Le code <code>201</code> (et non <code>200</code>) signifie « créé » ; et l'en-tête <code>Location</code> te donne l'adresse de la chose qui vient de naître, pour que tu puisses la relire ensuite avec un <code>GET</code>.</p>
+
+      <h3>Deux mots qui expliquent tout : <em>sûr</em> et <em>idempotent</em></h3>
+      <p>Ils ont l'air savants, ils sont d'une simplicité totale — et ils sont la vraie raison d'être des verbes.</p>
+      <p><strong>Sûr</strong> (<em>safe</em>) = « ça ne change rien ». Seul <code>GET</code> l'est. C'est pourquoi un navigateur peut précharger un lien, un cache peut garder la réponse, un moteur de recherche peut la visiter mille fois : personne ne risque de casser quoi que ce soit.</p>
+      <p><strong>Idempotent</strong> = « le refaire ne change pas le résultat ». C'est le bouton d'ascenseur : appuyer dix fois ne fait pas venir dix ascenseurs.</p>
+
+      <div class="schema">
+<pre>
+              1 fois        2 fois         3 fois        → idempotent ?
+  ──────────────────────────────────────────────────────────────────────
+  GET      lecture        même lecture   même lecture        ✅  oui
+  PUT      prix = 12 €    prix = 12 €    prix = 12 €         ✅  oui
+  DELETE   supprimé       déjà supprimé  déjà supprimé       ✅  oui
+  POST     commande #1    commande #2    commande #3         ❌  NON
+                                              ▲
+                           └── c'est ici que naissent les doubles paiements
+</pre>
+        <span class="cap">Un seul verbe n'est pas idempotent — et c'est précisément celui qui coûte de l'argent.</span>
+      </div>
+
+      <p>La conséquence est très concrète : si ta requête part et que la réponse se perd (réseau coupé, timeout), tu peux <strong>rejouer sans risque</strong> un <code>GET</code>, un <code>PUT</code> ou un <code>DELETE</code>. Rejouer un <code>POST</code>, en revanche, peut créer un doublon. C'est le même problème que celui des webhooks livrés deux fois (cours <strong>6.Webhooks</strong>), et la solution porte le même nom : la <strong>clé d'idempotence</strong>, qu'on verra en leçon 9.</p>
+
+      <h3>PUT ou PATCH ?</h3>
+      <p>Les deux modifient, mais pas de la même façon :</p>
+      <ul>
+        <li><code>PUT</code> <strong>remplace tout</strong> l'objet par ce que tu envoies. Si tu oublies un champ, il est effacé. C'est le formulaire qu'on réécrit entièrement.</li>
+        <li><code>PATCH</code> <strong>modifie seulement les champs envoyés</strong>. C'est le correcteur blanc sur une ligne.</li>
+      </ul>
+      <p>Dans la vraie vie, <code>PATCH</code> est le plus utilisé, car on veut rarement risquer d'effacer les 18 champs qu'on n'a pas touchés. Mais lis la documentation : certaines APIs appellent <code>PUT</code> ce qui se comporte comme un <code>PATCH</code>, et cette confusion a déjà vidé beaucoup de fiches clients.</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Faire une action destructrice avec un <code>GET</code>, du genre <code>GET /supprimer?id=42</code>. Ça semble pratique : ça se teste depuis la barre d'adresse du navigateur. Le jour où un robot d'indexation, un préchargeur de liens ou un antivirus d'entreprise visite toutes les URL de ta page, il te supprime tout le catalogue — sans malveillance, en suivant simplement la règle « un GET ne change rien ». Cette histoire est arrivée pour de vrai à plus d'une entreprise.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Pour chacune de ces actions, choisis le verbe et l'URL : (a) afficher les infos du client 87 ; (b) inscrire un nouveau client ; (c) changer uniquement son numéro de téléphone ; (d) supprimer son compte ; (e) lister ses commandes payées. Une seule de ces cinq actions n'est pas idempotente : laquelle ?
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : le double clic sur « Payer »</summary>
+        <p>Un client impatient clique deux fois sur « Payer ». Que se passe-t-il, et qu'aurais-tu dû prévoir ?</p>
+        <p><strong>Réponse :</strong> deux <code>POST</code> partent, donc potentiellement <strong>deux paiements</strong> — <code>POST</code> n'est pas idempotent. Griser le bouton côté navigateur aide, mais ne suffit pas : le réseau peut aussi rejouer une requête sans que l'utilisateur y soit pour quelque chose. La vraie protection est côté serveur : une <strong>clé d'idempotence</strong> envoyée avec la requête, que l'API mémorise pour répondre « je l'ai déjà fait » à la deuxième (leçon 9).</p>
+      </details>
+    </section>
+
+    <section id="m2-l6">
+      <span class="lesson-num">Module 2 · Leçon 6</span>
+      <h2>Dans l'enveloppe</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Quand tu envoies une lettre, il y a deux parties bien distinctes.</p>
+        <p><strong>Sur l'enveloppe</strong> : l'adresse, le timbre, ton nom au dos, et parfois un tampon « urgent ». Ce ne sont pas des informations pour la personne — ce sont des informations <em>sur la lettre</em>, pour le facteur.</p>
+        <p><strong>Dans l'enveloppe</strong> : le papier avec ce que tu voulais vraiment dire.</p>
+        <p>👉 Une requête, c'est exactement ça : des étiquettes dessus, une feuille dedans.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Une requête HTTP a trois morceaux : la <strong>ligne de commande</strong> (verbe + URL), les <strong>en-têtes</strong> (<em>headers</em>), et le <strong>corps</strong> (<em>body</em>). La réponse a exactement la même structure, avec un code de statut à la place du verbe.</p>
+        <p>Les en-têtes décrivent le message ; le corps <em>est</em> le message. Confondre les deux est la cause de la moitié des erreurs <code>400</code> de la Terre.</p>
+      </div>
+
+      <h3>Une requête complète, morceau par morceau</h3>
+
+      <div class="exchange">
+        <div class="req">
+          <span class="tag">→ La requête</span>
+<pre><span class="c">// la ligne : verbe + chemin</span>
+POST /v1/commandes HTTP/1.1
+
+<span class="c">// les en-têtes : sur l'enveloppe</span>
+Host: api.pizza-fictive.fr
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer sk_test_4eC39
+Idempotency-Key: cmd-2026-03-14-0001
+
+<span class="c">// le corps : dans l'enveloppe</span>
+{
+  <span class="k">"pizza_id"</span>: <span class="v">42</span>,
+  <span class="k">"quantite"</span>: <span class="v">2</span>,
+  <span class="k">"livraison"</span>: {
+    <span class="k">"rue"</span>: <span class="v">"12 rue des Lilas"</span>,
+    <span class="k">"ville"</span>: <span class="v">"Lyon"</span>
+  }
+}</pre>
+        </div>
+        <div class="res">
+          <span class="tag">← La réponse</span>
+<pre><span class="c">// le statut</span>
+HTTP/1.1 201 Created
+
+<span class="c">// les en-têtes de réponse</span>
+Content-Type: application/json
+Location: /v1/commandes/9001
+X-Request-Id: req_8f3a91
+X-RateLimit-Remaining: 4998
+
+<span class="c">// le corps</span>
+{
+  <span class="k">"id"</span>: <span class="v">9001</span>,
+  <span class="k">"statut"</span>: <span class="v">"en_preparation"</span>,
+  <span class="k">"total"</span>: <span class="v">23.80</span>,
+  <span class="k">"pret_vers"</span>: <span class="v">"2026-03-14T19:42:00Z"</span>
+}</pre>
+        </div>
+      </div>
+
+      <h3>Les six en-têtes qui comptent vraiment</h3>
+      <p>Il en existe des centaines. Six suffisent au quotidien :</p>
+
+      <table>
+        <tr><th>En-tête</th><th>Ce qu'il dit</th><th>Traduction</th></tr>
+        <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td>« Ce que j'ai mis dedans est écrit en JSON. »</td></tr>
+        <tr><td><code>Accept</code></td><td><code>application/json</code></td><td>« Réponds-moi en JSON, s'il te plaît. »</td></tr>
+        <tr><td><code>Authorization</code></td><td><code>Bearer sk_test_…</code></td><td>« Voici qui je suis. » (leçon 8)</td></tr>
+        <tr><td><code>User-Agent</code></td><td><code>mon-app/1.2</code></td><td>« C'est mon programme qui appelle, voici son nom. »</td></tr>
+        <tr><td><code>Idempotency-Key</code></td><td>un identifiant unique</td><td>« Si tu as déjà vu cette clé, ne refais rien. » (leçon 9)</td></tr>
+        <tr><td><code>X-Request-Id</code></td><td>renvoyé par le serveur</td><td>Le numéro de ticket à donner au support quand ça rate.</td></tr>
+      </table>
+
+      <p>Note le <code>X-</code> devant certains : par tradition, il signale un en-tête inventé par le service plutôt que défini par le standard HTTP. Tu en verras beaucoup, et ils se lisent dans la documentation.</p>
+
+      <h3>La même requête, dans trois langages</h3>
+      <p>Ce sont trois écritures du <em>même</em> message. Si la ressemblance te saute aux yeux, la leçon est acquise.</p>
+
+      <pre><code class="language-bash"># En ligne de commande, avec curl — l'outil universel pour tester une API
+curl -X POST https://api.pizza-fictive.fr/v1/commandes \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $CLE_API" \
+  -d '{"pizza_id": 42, "quantite": 2}'</code></pre>
+
+      <pre><code class="language-javascript">// En JavaScript, avec fetch (intégré aux navigateurs et à Node.js)
+const reponse = await fetch("https://api.pizza-fictive.fr/v1/commandes", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${process.env.CLE_API}`   // jamais la clé en dur
+  },
+  body: JSON.stringify({ pizza_id: 42, quantite: 2 })   // objet → texte JSON
+});
+
+const commande = await reponse.json();  // texte JSON → objet
+console.log(commande.id);               // 9001</code></pre>
+
+      <pre><code class="language-python"># En Python, avec la librairie requests
+import os, requests
+
+reponse = requests.post(
+    "https://api.pizza-fictive.fr/v1/commandes",
+    headers={"Authorization": f"Bearer {os.environ['CLE_API']}"},
+    json={"pizza_id": 42, "quantite": 2},   # 'json=' met le Content-Type tout seul
+    timeout=10,                             # toujours un délai maximum (leçon 9)
+)
+commande = reponse.json()
+print(commande["id"])   # 9001</code></pre>
+
+      <p>Retiens <code>curl</code> : c'est le plus petit outil possible pour vérifier qu'une API répond. Beaucoup de documentations donnent leurs exemples directement sous cette forme, et tu peux les copier-coller tels quels dans un terminal (cours <strong>4.CLI</strong>).</p>
+
+      <h3>Qui a le droit d'avoir un corps ?</h3>
+      <p><code>POST</code>, <code>PUT</code> et <code>PATCH</code> en ont un : ils apportent de la matière. <code>GET</code> et <code>DELETE</code> n'en ont normalement pas — un <code>GET</code> dit tout ce qu'il a à dire dans son URL. Si tu te retrouves à vouloir envoyer un corps avec un <code>GET</code>, c'est en général le signe que ta demande devrait être un <code>POST</code> (certaines APIs de recherche font exactement ça, avec des filtres trop gros pour tenir dans une URL).</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Envoyer du JSON sans mettre <code>Content-Type: application/json</code>. Le serveur reçoit alors du texte qu'il ne sait pas interpréter, et te répond <code>400 Bad Request</code> ou <code>415 Unsupported Media Type</code> — alors que ton JSON était parfait. Symptôme classique : « ça marche dans Postman mais pas dans mon code ». Postman met l'en-tête tout seul ; ton code, non.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Regarde la requête complète plus haut et réponds sans faire défiler : quel verbe ? quelle ressource ? combien de pizzas ? dans quelle ville ? qui est l'appelant ? Puis : quel est le numéro de ticket à donner au support si cette commande pose problème ?
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : en-tête ou corps ?</summary>
+        <p>Tu dois envoyer (a) le token d'authentification, (b) le nom du client, (c) la langue souhaitée pour les messages d'erreur, (d) la liste des articles. Qu'est-ce qui va où ?</p>
+        <p><strong>Réponse :</strong> <strong>en-têtes</strong> pour (a) et (c) — ce sont des informations <em>sur</em> le message, pas son contenu ; <strong>corps</strong> pour (b) et (d) — c'est la matière de la demande. Le test : si l'information intéresse le facteur plutôt que le destinataire, elle va sur l'enveloppe.</p>
+      </details>
+    </section>
+
+    <section id="m2-l7">
+      <span class="lesson-num">Module 2 · Leçon 7</span>
+      <h2>La réponse et ses codes</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Quand le serveur revient de la cuisine, il ne peut te dire que cinq choses :</p>
+        <p>🟢 <em>« Voilà ton plat ! »</em> — tout va bien.<br>
+        🔵 <em>« Ce n'est plus ici, c'est à la table d'à côté. »</em> — il faut aller ailleurs.<br>
+        🟠 <em>« Tu as mal commandé. »</em> — c'est <strong>toi</strong> qui t'es trompé.<br>
+        🔴 <em>« La cuisine a pris feu. »</em> — c'est <strong>eux</strong> qui ont un problème.</p>
+        <p>👉 Un nombre à trois chiffres suffit à dire laquelle des cinq. Et le premier chiffre suffit à savoir qui doit se corriger.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Chaque réponse HTTP commence par un <strong>code de statut</strong> à trois chiffres. Le premier chiffre donne la famille, les deux autres le détail. Apprendre les familles est obligatoire ; apprendre la dizaine de codes courants suffit ensuite pour des années.</p>
+        <p>La distinction la plus utile est celle-ci : <strong>4xx = ta faute, 5xx = leur faute.</strong> Elle détermine s'il faut corriger ton code ou simplement réessayer plus tard.</p>
+      </div>
+
+      <div class="schema">
+<pre>
+  1xx  ⏳  « Attends, je continue. »        (rare, tu ne les verras presque jamais)
+  2xx  🟢  « C'est bon. »                   ← l'objectif
+  3xx  🔵  « C'est ailleurs, va voir là. »
+  4xx  🟠  « TU as fait une erreur. »       ← réessayer à l'identique ne sert à rien
+  5xx  🔴  « MOI j'ai un problème. »        ← réessayer plus tard peut marcher
+</pre>
+        <span class="cap">Les cinq familles. Le premier chiffre répond à la seule question qui compte : qui doit corriger ?</span>
+      </div>
+
+      <h3>Les treize codes à connaître</h3>
+
+      <table>
+        <tr><th>Code</th><th>Nom</th><th>Ce que ça veut dire, vraiment</th></tr>
+        <tr><td><strong>200</strong></td><td>OK</td><td>Ça a marché, et voilà les données.</td></tr>
+        <tr><td><strong>201</strong></td><td>Created</td><td>J'ai créé la chose demandée. Réponse typique d'un <code>POST</code>.</td></tr>
+        <tr><td><strong>204</strong></td><td>No Content</td><td>Ça a marché, et il n'y a rien à te renvoyer. Typique d'un <code>DELETE</code>.</td></tr>
+        <tr><td><strong>301 / 302</strong></td><td>Moved</td><td>L'adresse a changé. Souvent le signe qu'on appelle <code>http://</code> au lieu de <code>https://</code>.</td></tr>
+        <tr><td><strong>400</strong></td><td>Bad Request</td><td>Ta requête est mal formée : JSON invalide, champ manquant, type incorrect.</td></tr>
+        <tr><td><strong>401</strong></td><td>Unauthorized</td><td>« <strong>Je ne sais pas qui tu es.</strong> » Clé absente, expirée ou fausse.</td></tr>
+        <tr><td><strong>403</strong></td><td>Forbidden</td><td>« <strong>Je sais qui tu es, et tu n'as pas le droit.</strong> » Rien ne sert de se reconnecter.</td></tr>
+        <tr><td><strong>404</strong></td><td>Not Found</td><td>Cette ressource n'existe pas — ou l'URL est mal écrite. Vérifie les deux.</td></tr>
+        <tr><td><strong>409</strong></td><td>Conflict</td><td>Ça entre en conflit avec l'état actuel : cet e-mail est déjà pris, ce stock est à zéro.</td></tr>
+        <tr><td><strong>422</strong></td><td>Unprocessable</td><td>La forme est correcte, le sens non : « date de fin avant la date de début ».</td></tr>
+        <tr><td><strong>429</strong></td><td>Too Many Requests</td><td>Tu appelles trop vite. Ralentis (leçon 9).</td></tr>
+        <tr><td><strong>500</strong></td><td>Internal Error</td><td>Leur code a planté. Tu n'y peux rien.</td></tr>
+        <tr><td><strong>502 / 503 / 504</strong></td><td>Gateway / Unavailable / Timeout</td><td>Leur service est débordé, en maintenance ou trop lent. Réessaie plus tard.</td></tr>
+      </table>
+
+      <h3>401 contre 403 : la distinction qui fait gagner des heures</h3>
+      <p>Elle a l'air subtile ; elle est en réalité binaire, et c'est exactement la distinction que développe le cours <strong>10.Auth</strong> :</p>
+      <ul>
+        <li><strong>401</strong> = problème d'<em>identité</em>. Le videur ne sait pas qui tu es. → Vérifie ta clé, son format, sa date d'expiration.</li>
+        <li><strong>403</strong> = problème de <em>permission</em>. Le videur t'a reconnu et te refuse l'accès au carré VIP. → Ta clé est bonne mais n'a pas les droits ; en changer une deuxième fois n'y fera rien.</li>
+      </ul>
+
+      <h3>Lire le corps de l'erreur, pas seulement le code</h3>
+      <p>Le code dit la famille du problème ; le corps dit ce qu'il faut corriger. Une API sérieuse renvoie quelque chose comme :</p>
+
+      <pre><code class="language-json">{
+  "error": {
+    "type": "validation_error",
+    "message": "Le champ 'email' est invalide.",
+    "champ": "email",
+    "documentation": "https://docs.exemple-fictif.fr/erreurs#validation",
+    "request_id": "req_8f3a91"
+  }
+}</code></pre>
+
+      <p>Ce <code>request_id</code> mérite une habitude : <strong>enregistre-le dans tes journaux</strong>. Le jour où tu écris au support, c'est la différence entre « votre API ne marche pas » et « la requête <code>req_8f3a91</code> du 14 mars à 19h42 a renvoyé un 500 » — la première fait perdre trois jours, la seconde obtient une réponse dans l'heure.</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Ne regarder que le code de statut. Certaines APIs (souvent anciennes, ou conçues au-dessus de SOAP) répondent <code>200 OK</code> avec un corps qui contient <code>{"success": false, "erreur": "solde insuffisant"}</code>. Ton code voit « 200 », conclut « ça a marché », et continue tranquillement. <strong>Vérifie toujours le corps aussi</strong> — et si tu conçois une API, ne fais jamais ça à tes utilisateurs.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Quel code renverrais-tu dans ces quatre cas ? (a) le client demande la commande 9999 qui n'existe pas ; (b) il envoie un prix négatif ; (c) il a oublié son en-tête <code>Authorization</code> ; (d) ta base de données est tombée. Puis : dans lesquels de ces cas un réessai automatique a-t-il une chance de fonctionner ?
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : réessayer ou pas ?</summary>
+        <p>Ton script reçoit un <code>500</code>, puis un <code>400</code>, puis un <code>429</code>. Que fais-tu de chacun ?</p>
+        <p><strong>Réponse :</strong> le <code>500</code> → réessaie, en attendant un peu (leur panne est peut-être passagère). Le <code>400</code> → <strong>n'insiste jamais</strong> : la requête est fautive, la rejouer à l'identique donnera éternellement 400 ; corrige le code. Le <code>429</code> → réessaie, mais <em>plus tard</em>, en respectant l'en-tête <code>Retry-After</code> s'il est présent. Une boucle de réessai qui ne fait pas cette distinction transforme une petite erreur en attaque contre son propre fournisseur.</p>
+      </details>
+    </section>
+
+    <section id="m2-l8">
+      <span class="lesson-num">Module 2 · Leçon 8</span>
+      <h2>Montrer patte blanche</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>À l'entrée du parc d'attractions, on te met un <strong>bracelet</strong> au poignet. Ensuite, à chaque manège, tu montres ton bracelet : personne ne te redemande ton nom, ton âge ou ton billet.</p>
+        <p>Le bracelet dit trois choses : que tu as payé, quels manèges tu peux faire, et jusqu'à quelle heure.</p>
+        <p>⚠️ Et surtout : <strong>si quelqu'un te le vole, il devient toi.</strong> Le bracelet ne sait pas reconnaître les poignets.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Presque toutes les APIs sérieuses exigent de savoir qui appelle. Le mécanisme le plus courant tient en une ligne : un <strong>secret</strong> envoyé dans l'en-tête <code>Authorization</code> à chaque requête.</p>
+        <p>Il n'y a pas de session, pas de mémoire : HTTP est « sans état ». Chaque requête doit se présenter de nouveau, comme si c'était la première.</p>
+      </div>
+
+      <h3>Les trois formes que tu rencontreras</h3>
+
+      <table>
+        <tr><th>Forme</th><th>À quoi ça ressemble</th><th>Quand</th></tr>
+        <tr>
+          <td><strong>Clé d'API</strong></td>
+          <td><code>Authorization: Bearer sk_live_4eC39Hq…</code></td>
+          <td>Le plus simple. Un secret long, fixe, qui identifie <em>ton application</em>. Ne change jamais tout seul.</td>
+        </tr>
+        <tr>
+          <td><strong>Jeton (token)</strong></td>
+          <td><code>Authorization: Bearer eyJhbGciOi…</code></td>
+          <td>Un secret <em>temporaire</em> (souvent 1 h), obtenu en échange d'un identifiant. Contient parfois qui tu es et ce que tu peux faire.</td>
+        </tr>
+        <tr>
+          <td><strong>OAuth</strong></td>
+          <td>le bouton « Se connecter avec… »</td>
+          <td>Quand l'API agit <em>au nom d'un utilisateur</em> et qu'il doit donner son accord. Le sujet du cours <strong>10.Auth</strong>.</td>
+        </tr>
+      </table>
+
+      <p>Le mot <code>Bearer</code> signifie « porteur » : <em>celui qui porte ce jeton a les droits qui vont avec</em>. C'est un billet de train anonyme, pas une carte d'identité — d'où l'importance absolue de ne pas le perdre.</p>
+
+      <h3>Où ranger un secret (et où surtout pas)</h3>
+      <p>Une clé d'API est un mot de passe. Les règles sont donc les mêmes, et il y en a quatre :</p>
+      <ol>
+        <li><strong>Dans une variable d'environnement</strong>, jamais écrite en dur dans le code. En développement, un fichier <code>.env</code> ; en production, le coffre du service d'hébergement.</li>
+        <li><strong>Jamais dans Git.</strong> Ajoute <code>.env</code> à ton <code>.gitignore</code> dès la première minute du projet. Une clé poussée sur un dépôt public est repérée par des robots en <em>quelques secondes</em> — ce n'est pas une exagération, ils surveillent le flux public des commits en continu.</li>
+        <li><strong>Jamais dans le navigateur.</strong> Tout ce qui part vers le navigateur est lisible : il suffit d'ouvrir les outils de développement. C'est l'histoire de la leçon 12.</li>
+        <li><strong>Jamais dans l'URL.</strong> Les adresses finissent dans les journaux, l'historique et les statistiques (leçon 3).</li>
+      </ol>
+
+      <pre><code class="language-bash"># .env — présent sur ta machine, absent de Git
+CLE_API_PAIEMENT=sk_live_4eC39Hq8s7dK2
+
+# .gitignore — la ligne à écrire avant toute autre
+.env</code></pre>
+
+      <h3>Le motif du proxy : la seule bonne architecture</h3>
+      <p>Si ton site a besoin d'appeler une API payante, il ne doit <strong>jamais</strong> le faire depuis le navigateur du visiteur. Il passe par ton propre serveur :</p>
+
+      <div class="schema">
+<pre>
+   ❌  CE QU'IL NE FAUT PAS FAIRE
+   ┌────────────────┐   clé visible dans le JS !   ┌──────────────┐
+   │   Navigateur   │ ───────────────────────────► │  API payante │
+   │ (n'importe qui)│      🔑 sk_live_4eC39…       └──────────────┘
+   └────────────────┘
+
+   ✅  CE QU'IL FAUT FAIRE
+   ┌────────────────┐        ┌───────────────┐        ┌──────────────┐
+   │   Navigateur   │ ─────► │  TON serveur  │ ─────► │  API payante │
+   │  (pas de clé)  │ ◄───── │  🔑 la clé    │ ◄───── └──────────────┘
+   └────────────────┘        │  vit ici      │
+                             └───────────────┘
+</pre>
+        <span class="cap">Ton serveur devient le seul détenteur du secret. Il peut aussi filtrer, limiter et mettre en cache — trois bonus gratuits.</span>
+      </div>
+
+      <h3>Trois habitudes qui évitent les mauvaises nuits</h3>
+      <ul>
+        <li><strong>Deux clés, deux mondes.</strong> Les APIs sérieuses donnent une clé de test (<code>sk_test_…</code>) et une clé réelle (<code>sk_live_…</code>). La première ne déplace pas d'argent. Ne les mélange jamais — et méfie-toi quand elles ne diffèrent que par trois lettres.</li>
+        <li><strong>Le droit minimum.</strong> Si une clé n'a besoin que de lire, crée-la en lecture seule. Beaucoup d'APIs permettent de restreindre par périmètre (<em>scope</em>) et par adresse IP. Une clé volée ne peut alors pas faire grand-chose.</li>
+        <li><strong>La rotation.</strong> Sache <em>à l'avance</em> comment révoquer et régénérer une clé. Le jour de la fuite, ce n'est pas le moment de découvrir l'interface.</li>
+      </ul>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — « C'est un outil interne, personne n'ira regarder. » Tout ce qui est envoyé au navigateur est public, point final : le code JavaScript, les requêtes réseau, les variables — il suffit de la touche F12. Une clé « cachée » dans un fichier <code>config.js</code> minifié est exactement aussi protégée qu'un mot de passe écrit sur la porte d'entrée en petits caractères.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Tu viens de découvrir qu'une clé traîne dans ton code. Liste les trois endroits à vérifier avant de la considérer comme compromise, et l'ordre des opérations pour la remplacer sans couper le service. (Indices : l'historique Git garde tout, même après suppression du fichier ; et il faut souvent créer la nouvelle clé <em>avant</em> de révoquer l'ancienne.)
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : 401 au bout de dix minutes</summary>
+        <p>Ton intégration marche pendant 10 minutes, puis chaque appel renvoie <code>401</code>. Que s'est-il probablement passé ?</p>
+        <p><strong>Réponse :</strong> tu utilises un <strong>jeton temporaire</strong> et il a expiré. Un jeton a une durée de vie (souvent 1 h, parfois beaucoup moins) et doit être renouvelé — via un <em>refresh token</em> ou une nouvelle demande. À l'inverse, une clé d'API classique n'expire pas : si elle donne un 401, c'est qu'elle est fausse ou révoquée. Savoir lequel des deux tu tiens en main t'évite de chercher au mauvais endroit.</p>
+      </details>
+    </section>
+
+    <!-- ══════════════ MODULE 3 ══════════════ -->
+
+    <section id="m3-l9">
+      <span class="lesson-num">Module 3 · Leçon 9</span>
+      <h2>Ce qui casse en vrai</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Dans un vrai restaurant, tout ne se passe pas comme dans l'histoire.</p>
+        <p>Le serveur est parfois <strong>débordé</strong> et te dit « attends cinq minutes ». Le menu fait <strong>dix pages</strong> et tu n'as lu que la première. Parfois le serveur <strong>ne revient pas du tout</strong>, et tu ne sais pas s'il a noté ta commande. Et un jour, sans prévenir, <strong>le menu change de nom</strong>.</p>
+        <p>👉 Ces quatre ennuis-là sont, à eux seuls, la quasi-totalité des bugs d'API en production.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Les quatre leçons précédentes décrivent une API par beau temps. Celle-ci décrit la pluie. Cinq phénomènes reviennent sans cesse : les <strong>limites de débit</strong>, la <strong>pagination</strong>, les <strong>délais et réessais</strong>, l'<strong>idempotence</strong>, et les <strong>changements de version</strong>.</p>
+        <p>Aucun n'est difficile. Chacun, ignoré, produit un bug qui ne se voit pas tout de suite — et c'est ce qui les rend dangereux.</p>
+      </div>
+
+      <h3>① Les limites de débit (<em>rate limits</em>)</h3>
+      <p>Tout service sérieux plafonne le nombre d'appels : par exemple 100 par minute, ou 10 000 par jour. Au-delà, tu reçois un <code>429 Too Many Requests</code>. Ce n'est pas une punition, c'est ce qui empêche un seul client maladroit de faire tomber le service pour tout le monde.</p>
+      <p>Les réponses transportent souvent ton compteur, et il faut le lire :</p>
+      <pre><code class="language-http">X-RateLimit-Limit: 100        ← ton quota sur la fenêtre
+X-RateLimit-Remaining: 3      ← ce qu'il te reste
+X-RateLimit-Reset: 1710437400 ← quand le compteur repart (horodatage)
+Retry-After: 42               ← présent avec un 429 : attends 42 secondes</code></pre>
+      <p>La bonne réaction à un <code>429</code> n'est pas de réessayer tout de suite — ce qui aggrave tout — mais d'attendre, de plus en plus longtemps à chaque échec : c'est le <strong>backoff exponentiel</strong>. 1 s, puis 2, puis 4, puis 8, avec un peu de hasard ajouté (le <em>jitter</em>) pour éviter que mille clients bloqués ne repartent tous à la même seconde.</p>
+
+      <h3>② La pagination : le bug qui ne dit jamais son nom</h3>
+      <p>Tu demandes <code>GET /clients</code>, tu reçois une belle liste, ton code fonctionne. Sauf que l'API n'a renvoyé que les <strong>100 premiers</strong> sur 4 300, parce qu'aucune API sensée ne renvoie 4 300 objets d'un coup.</p>
+      <p>Il n'y a <em>aucun message d'erreur</em>. Le code de statut est <code>200</code>. Tout a l'air parfait. Tes statistiques sont simplement fausses, et tu le découvriras dans six mois.</p>
+
+      <div class="schema">
+<pre>
+  CE QUE TU CROIS RECEVOIR          CE QUE TU REÇOIS VRAIMENT
+  ┌──────────────────────┐          ┌──────────────────────┐
+  │  4 300 clients       │          │  100 clients         │
+  │  (tout le monde)     │          │  + "has_more": true  │  ← le champ
+  └──────────────────────┘          │  + "next_cursor":…   │     qu'on oublie
+                                    └──────────────────────┘     de lire
+</pre>
+        <span class="cap">Statut 200, données incomplètes, zéro alerte. Le bug silencieux par excellence.</span>
+      </div>
+
+      <p>Il existe deux styles de pagination, et on les reconnaît à leurs paramètres :</p>
+      <ul>
+        <li><strong>Par page</strong> : <code>?page=2&amp;limite=100</code>. Simple à comprendre, mais fragile — si des éléments sont ajoutés pendant que tu parcours, tu peux voir deux fois le même ou en rater un.</li>
+        <li><strong>Par curseur</strong> : <code>?apres=cur_8f3a91&amp;limite=100</code>. L'API te donne un marque-page à renvoyer pour obtenir la suite. Plus robuste, et c'est ce que font aujourd'hui la plupart des grandes APIs.</li>
+      </ul>
+
+      <pre><code class="language-javascript">// Tout récupérer, proprement : on redemande tant qu'il reste des pages.
+async function toutRecuperer(url, cle) {
+  const tout = [];
+  let curseur = null;
+
+  do {
+    const adresse = curseur ? `${url}?apres=${curseur}&limite=100` : `${url}?limite=100`;
+    const reponse = await fetch(adresse, {
+      headers: { Authorization: `Bearer ${cle}` },
+      signal: AbortSignal.timeout(10000),      // ③ jamais d'attente infinie
+    });
+
+    if (reponse.status === 429) {              // ① on respecte la limite de débit
+      const attente = Number(reponse.headers.get("Retry-After") ?? 5);
+      await new Promise(r => setTimeout(r, attente * 1000));
+      continue;                                // puis on retente la même page
+    }
+    if (!reponse.ok) throw new Error(`Échec ${reponse.status}`);
+
+    const page = await reponse.json();
+    tout.push(...page.donnees);
+    curseur = page.has_more ? page.next_cursor : null;   // ② le champ à ne pas oublier
+  } while (curseur);
+
+  return tout;
+}</code></pre>
+
+      <h3>③ Les délais d'attente et les réessais</h3>
+      <p>Une requête sans <strong>timeout</strong> peut attendre indéfiniment. Et « indéfiniment », pour un serveur web, signifie une connexion bloquée, puis dix, puis mille, jusqu'à ce que ton propre service tombe à cause de la lenteur de quelqu'un d'autre. <strong>Mets toujours un délai maximum</strong> — 10 secondes est un bon défaut pour une API classique.</p>
+      <p>Et réessaie <em>sélectivement</em>, en reprenant la distinction de la leçon 7 :</p>
+      <table>
+        <tr><th>Situation</th><th>Réessayer ?</th><th>Pourquoi</th></tr>
+        <tr><td><code>429</code>, <code>500</code>, <code>502</code>, <code>503</code>, <code>504</code>, timeout réseau</td><td>✅ oui, avec backoff</td><td>Le problème est passager, il vient d'en face.</td></tr>
+        <tr><td><code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>, <code>422</code></td><td>❌ non</td><td>La requête est fautive : la rejouer donnera éternellement la même erreur.</td></tr>
+      </table>
+
+      <h3>④ L'idempotence : réessayer sans créer de doublon</h3>
+      <p>Un cas particulièrement vicieux : tu envoies un <code>POST</code>, le serveur le traite correctement… et la réponse se perd en chemin. De ton côté, c'est un timeout. Tu ne sais pas si la commande a été créée. Réessayer risque de la créer deux fois ; ne pas réessayer risque de la perdre.</p>
+      <p>La solution est la <strong>clé d'idempotence</strong> : tu génères un identifiant unique <em>par intention</em>, et tu l'envoies dans l'en-tête. Si l'API voit deux fois la même clé, elle ne refait rien — elle te redonne la réponse de la première fois.</p>
+
+      <div class="exchange">
+        <div class="req">
+          <span class="tag">→ 1re tentative (réponse perdue)</span>
+<pre>POST /v1/paiements
+Idempotency-Key: pay-9001-a7f3
+
+{ <span class="k">"montant"</span>: <span class="v">2380</span> }
+
+<span class="c">… timeout, aucune réponse reçue</span></pre>
+        </div>
+        <div class="res">
+          <span class="tag">→ 2e tentative, MÊME clé</span>
+<pre>POST /v1/paiements
+Idempotency-Key: pay-9001-a7f3
+
+{ <span class="k">"montant"</span>: <span class="v">2380</span> }
+
+<span class="c">← 200 OK — le paiement</span>
+<span class="c">  d'origine, pas un second</span></pre>
+        </div>
+      </div>
+
+      <p>C'est exactement le mécanisme utilisé dans l'autre sens par les webhooks (cours <strong>6.Webhooks</strong>) : là-bas, c'est toi qui reçois deux fois le même message et qui dois l'ignorer. Même problème, même remède : <strong>un identifiant unique et la mémoire de ce qu'on a déjà traité.</strong></p>
+
+      <h3>⑤ Les versions et les ruptures</h3>
+      <p>Une API vit. Elle ajoute des champs, en renomme, en supprime. Les règles admises par tout le monde :</p>
+      <ul>
+        <li><strong>Ajouter un champ n'est pas une rupture</strong> — ton code doit donc <em>ignorer poliment</em> les champs qu'il ne connaît pas, plutôt que planter.</li>
+        <li><strong>Renommer ou supprimer un champ en est une</strong> : cela impose une nouvelle version (<code>/v2/</code>), avec une période pendant laquelle les deux coexistent.</li>
+        <li><strong>Abonne-toi au changelog</strong> du service. Les grandes APIs annoncent les dépréciations des mois à l'avance, parfois via un en-tête <code>Sunset</code> ou <code>Deprecation</code> dans les réponses — que personne ne lit.</li>
+      </ul>
+
+      <h3>Le bonus qui règle la moitié des problèmes : le cache</h3>
+      <p>La requête la plus rapide, la moins chère et la plus fiable est <strong>celle qu'on n'envoie pas</strong>. Si la météo ne change pas en une minute, ne la redemande pas à chaque visiteur : garde la réponse pendant dix minutes. Sam, en leçon 11, divise sa consommation par soixante avec trois lignes de code. C'est aussi ce qui te protège le jour où l'API d'en face est en panne : une donnée d'il y a dix minutes vaut mieux qu'une page d'erreur.</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — La boucle de réessai sans limite. Un service tombe, ton code réessaie toutes les 100 ms, mille clients font pareil, et votre trafic combiné empêche le service de se relever : on appelle ça une <em>tempête de réessais</em>. Toujours trois garde-fous : un <strong>nombre maximum</strong> de tentatives (5, par exemple), un <strong>délai croissant</strong>, et un peu de <strong>hasard</strong>.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Ton tableau de bord affiche « 100 commandes ce mois-ci », un chiffre suspicieusement rond. Liste trois vérifications à faire, dans l'ordre. (Indice : commence par la leçon que tu viens de lire — quelle est la valeur par défaut du paramètre <code>limite</code> ?)
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : 2 000 clients à mettre à jour</summary>
+        <p>Tu dois mettre à jour 2 000 clients via une API limitée à 100 appels par minute. Comment t'y prends-tu ?</p>
+        <p><strong>Réponse :</strong> tu étales — 2 000 ÷ 100 = <strong>20 minutes minimum</strong>, incompressibles. Donc : un traitement de fond plutôt qu'une boucle dans une requête web, une pause volontaire entre les appels, la gestion du <code>429</code> avec <code>Retry-After</code>, une reprise là où tu t'es arrêté en cas d'interruption, et une clé d'idempotence par client pour ne pas tout rejouer deux fois. Et avant tout ça : vérifier si l'API propose un endpoint <em>batch</em> qui accepte 100 clients d'un coup — ce qui ramènerait le travail à 20 appels.</p>
+      </details>
+    </section>
+
+    <section id="m3-l10">
+      <span class="lesson-num">Module 3 · Leçon 10</span>
+      <h2>API, webhook, MCP : qui appelle qui ?</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p><strong>L'API</strong>, c'est quand <em>tu</em> téléphones à mamie pour demander comment elle va.</p>
+        <p><strong>Le webhook</strong>, c'est quand <em>mamie</em> te téléphone, toute seule, parce que le gâteau est sorti du four.</p>
+        <p><strong>MCP</strong>, c'est la <em>prise universelle</em> : au lieu d'avoir un fil différent pour mamie, papi et la voisine, tu as une prise unique où tout se branche pareil.</p>
+        <p>👉 Le sens de l'appel, voilà la seule chose à retenir.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Ces trois mots reviennent sans cesse ensemble et sont constamment confondus. Ils ne s'opposent pourtant pas : ils répondent à trois questions différentes — <em>qui prend l'initiative</em>, <em>quand l'information circule</em>, et <em>comment on branche des outils sur un modèle</em>.</p>
+      </div>
+
+      <div class="schema">
+<pre>
+  API (tu demandes)                    WEBHOOK (on te prévient)
+  ───────────────────                  ────────────────────────
+   TOI ──── « et maintenant ? » ───►    EUX ──── « ça y est ! » ───►  TOI
+   TOI ◄─── « rien de neuf »  ─────
+   TOI ──── « et maintenant ? » ───►    (une seule fois, au bon moment)
+   TOI ◄─── « rien de neuf »  ─────
+                    ▲
+      tu appelles, même quand il n'y a rien
+</pre>
+        <span class="cap">Même information, deux directions. Les deux sont du HTTP : seul le sens change.</span>
+      </div>
+
+      <h3>Le tableau qui range tout</h3>
+
+      <table>
+        <tr><th>Mécanisme</th><th>Qui appelle ?</th><th>Bon pour</th><th>Limite</th></tr>
+        <tr><td><strong>API (REST)</strong></td><td>Toi, quand tu veux</td><td>Demander une donnée précise, agir : créer, modifier, supprimer.</td><td>Tu dois savoir <em>quand</em> demander.</td></tr>
+        <tr><td><strong>Webhook</strong></td><td>Eux, quand ça arrive</td><td>Être prévenu d'un événement sans surveiller.</td><td>Il te faut une adresse publique et joignable.</td></tr>
+        <tr><td><strong>WebSocket / SSE</strong></td><td>Les deux, en continu</td><td>Le temps réel : messagerie, cours de bourse, réponse d'un LLM mot à mot.</td><td>Une connexion ouverte en permanence, plus coûteuse à tenir.</td></tr>
+        <tr><td><strong>File de messages</strong></td><td>Personne directement</td><td>Découpler : déposer du travail à faire plus tard, absorber les pics.</td><td>Une infrastructure supplémentaire à exploiter.</td></tr>
+        <tr><td><strong>MCP</strong></td><td>Un modèle d'IA</td><td>Donner des outils à un LLM de manière standardisée.</td><td>Un standard récent, écosystème encore jeune.</td></tr>
+      </table>
+
+      <p>Et dans la vraie vie, on combine : une boutique <em>appelle</em> l'API de paiement pour lancer une transaction, puis <em>reçoit un webhook</em> quand le paiement est confirmé trois secondes plus tard. L'un ne remplace pas l'autre — ils sont les deux moitiés du même échange.</p>
+
+      <h3>MCP, en une phrase honnête</h3>
+      <p>Une API expose des portes <em>pour des programmes écrits par des humains</em>. <strong>MCP</strong> (<em>Model Context Protocol</em>) décrit ces mêmes portes <em>dans un format qu'un modèle d'IA peut découvrir et comprendre tout seul</em> : à quoi sert l'outil, quels arguments il attend, ce qu'il renvoie. Sans MCP, il faut écrire à la main la colle entre chaque API et chaque modèle. Avec, on branche. C'est tout le sujet du cours <strong>7.MCP</strong> — et derrière chaque outil MCP, il y a très souvent… une API classique.</p>
+
+      <h3>REST, GraphQL, gRPC, SOAP : quatre mots, quatre lignes</h3>
+      <ul>
+        <li><strong>REST</strong> — ce que décrit tout ce cours : des ressources, des URL, des verbes HTTP, du JSON. Ultra-majoritaire, et le bon défaut.</li>
+        <li><strong>GraphQL</strong> — une seule adresse, et c'est <em>toi</em> qui décris les champs que tu veux. Excellent quand une page a besoin de dix morceaux de données différents ; plus complexe à mettre en cache et à sécuriser.</li>
+        <li><strong>gRPC</strong> — binaire, très rapide, typé strictement. Surtout utilisé <em>entre</em> services d'une même entreprise, rarement exposé au public.</li>
+        <li><strong>SOAP</strong> — l'ancêtre, en XML, encore bien vivant dans la banque et l'assurance. Si tu en croises une, ce n'est pas une erreur : c'est un héritage.</li>
+      </ul>
+
+      <h3>Pourquoi cette leçon compte pour l'IA</h3>
+      <p>Un modèle de langage, seul, ne sait rien faire d'autre que produire du texte (cours <strong>1.AI</strong>). Ce qui le transforme en <em>agent</em>, c'est la capacité d'appeler des outils — et ces outils sont, à 90 %, des appels d'API. Consulter un stock, créer un ticket, envoyer un e-mail, chercher dans une base : chaque « action » d'un agent est une requête HTTP quelque part. Le cours <strong>9.Agents</strong> décrit la boucle ; ce cours-ci décrit ce qui se passe à chaque tour de boucle.</p>
+
+      <div class="callout pitfall">
+        <strong>Piège courant</strong> — Choisir GraphQL « parce que c'est moderne ». La bonne question n'est pas l'âge de la technologie mais la forme du besoin : as-tu beaucoup de clients aux besoins <em>très différents</em> sur les mêmes données ? Si tu as un seul client et dix endpoints, REST te coûtera dix fois moins cher en complexité. Et un choix symétrique existe : réclamer des webhooks à un fournisseur qui n'en propose pas, alors qu'un appel toutes les heures suffirait largement.
+      </div>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Pour chacun de ces besoins, choisis le mécanisme : (a) afficher le solde d'un compte quand l'utilisateur ouvre la page ; (b) envoyer un e-mail dès qu'un paiement est confirmé ; (c) afficher un chat en direct ; (d) permettre à un assistant IA de créer des tickets dans ton outil de support ; (e) traiter 50 000 imports de fichiers sans faire tomber le serveur.
+      </div>
+
+      <details class="quiz">
+        <summary>Mini-quiz : un webhook est-il une API ?</summary>
+        <p>Question piège volontaire. Qu'en penses-tu ?</p>
+        <p><strong>Réponse :</strong> un webhook <em>est</em> un appel d'API — simplement, <strong>c'est toi qui exposes l'API et eux qui appellent</strong>. Ton point de réception est un endpoint <code>POST</code> tout à fait ordinaire, avec ses en-têtes, son corps JSON et ses codes de statut. Tu changes de rôle : tu passes de client à serveur. Tout ce que tu as appris dans les leçons 5 à 8 s'y applique mot pour mot.</p>
+      </details>
+    </section>
+
+    <!-- ══════════════ MODULE 4 ══════════════ -->
+
+    <section id="m4-l11">
+      <span class="lesson-num">Module 4 · Leçon 11</span>
+      <h2>Le food-truck de Sam</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Sam vend des burgers dans un camion. Quand il pleut, personne ne vient et il jette la moitié de sa viande. Quand il fait beau, il est en rupture à 13 h et rate des ventes.</p>
+        <p>Il aimerait savoir <strong>la veille</strong> le temps qu'il fera. Il ne va pas devenir météorologue : il va <strong>demander à quelqu'un qui sait</strong>.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Première histoire du module : une intégration qui se passe bien, du premier appel jusqu'à la mise en production. On suit Sam pas à pas, parce que <strong>l'ordre dans lequel il fait les choses est la vraie leçon</strong> — il n'écrit pas une ligne dans son application avant d'avoir vu la réponse de ses propres yeux.</p>
+      </div>
+
+      <h3>Étape 1 — Lire le contrat avant d'écrire du code</h3>
+      <p>Sam ouvre la documentation de <em>MeteoFictive</em>. Il ne lit pas tout : il cherche quatre choses, et ces quatre choses sont les mêmes pour n'importe quelle API du monde.</p>
+      <ol>
+        <li><strong>L'adresse de base</strong> : <code>https://api.meteo-fictive.fr/v1</code></li>
+        <li><strong>Comment s'authentifier</strong> : un en-tête <code>Authorization: Bearer &lt;clé&gt;</code></li>
+        <li><strong>L'endpoint qui l'intéresse</strong> : <code>GET /previsions?ville=…&amp;jours=…</code></li>
+        <li><strong>Les limites</strong> : 1 000 appels par jour, 60 par minute</li>
+      </ol>
+      <p>Cette dernière ligne, que personne ne lit jamais, va déterminer toute son architecture. Mille appels par jour, c'est beaucoup — sauf si on appelle à chaque visiteur.</p>
+
+      <h3>Étape 2 — Le premier appel, en dehors de l'application</h3>
+      <p>Sam ne touche pas encore à son code. Il ouvre un terminal (cours <strong>4.CLI</strong>) et envoie une requête à la main :</p>
+
+      <pre><code class="language-bash"># La clé passe par une variable : elle n'apparaît ni dans l'historique du shell,
+# ni dans un fichier qu'on risque d'envoyer sur Git.
+export CLE_METEO="mf_live_7Kd93sX2"
+
+curl -s https://api.meteo-fictive.fr/v1/previsions?ville=lyon\&jours=1 \
+  -H "Authorization: Bearer $CLE_METEO" | jq</code></pre>
+
+      <div class="exchange">
+        <div class="req">
+          <span class="tag">→ Ce qu'il envoie</span>
+<pre>GET /v1/previsions
+      ?ville=lyon&jours=1
+Host: api.meteo-fictive.fr
+Authorization: Bearer mf_live_7Kd93sX2</pre>
+        </div>
+        <div class="res">
+          <span class="tag">← Ce qu'il reçoit</span>
+<pre>200 OK
+
+{
+  <span class="k">"ville"</span>: <span class="v">"Lyon"</span>,
+  <span class="k">"previsions"</span>: [
+    {
+      <span class="k">"date"</span>: <span class="v">"2026-03-15"</span>,
+      <span class="k">"temp_max"</span>: <span class="v">24</span>,
+      <span class="k">"pluie_mm"</span>: <span class="v">0</span>,
+      <span class="k">"ciel"</span>: <span class="v">"ensoleille"</span>
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+
+      <p>Trente secondes de travail, et Sam sait déjà trois choses capitales : sa clé fonctionne, le chemin vers la température est <code>previsions[0].temp_max</code>, et <code>pluie_mm</code> existe — ce qu'il n'avait pas prévu, mais qui l'intéresse encore plus que la température.</p>
+
+      <div class="callout exercise">
+        <strong>À retenir</strong> — <strong>Toujours faire le premier appel en dehors de son application.</strong> Si tu commences par écrire le code, et que ça ne marche pas, tu as deux suspects : ton code, et l'API. En appelant d'abord avec <code>curl</code>, tu en élimines un.
+      </div>
+
+      <h3>Étape 3 — Ranger la clé correctement</h3>
+      <pre><code class="language-bash"># .env
+CLE_METEO=mf_live_7Kd93sX2
+
+# .gitignore  ← écrit AVANT le premier commit
+.env
+node_modules/</code></pre>
+      <p>Sam crée aussi une seconde clé, en lecture seule, restreinte à l'endpoint des prévisions. Si elle fuite, le pire qui puisse arriver est que quelqu'un consulte la météo de Lyon à sa place.</p>
+
+      <h3>Étape 4 — Le code, avec ses quatre garde-fous</h3>
+
+      <pre><code class="language-javascript">const BASE = "https://api.meteo-fictive.fr/v1";
+let cache = { date: null, valeur: null };   // ④ mémoire toute simple
+
+async function previsionDemain(ville = "lyon") {
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+
+  // ④ Le cache : la météo de demain ne change pas toutes les secondes.
+  //    Un seul appel par jour au lieu d'un par visiteur.
+  if (cache.date === aujourdhui) return cache.valeur;
+
+  const reponse = await fetch(`${BASE}/previsions?ville=${ville}&jours=1`, {
+    headers: { Authorization: `Bearer ${process.env.CLE_METEO}` },  // ① clé hors du code
+    signal: AbortSignal.timeout(8000),                              // ② jamais d'attente infinie
+  });
+
+  // ③ On distingue « ma faute » de « leur faute » (leçon 7).
+  if (reponse.status === 429) {
+    console.warn("Limite atteinte, on garde la dernière valeur connue");
+    return cache.valeur;                    // on dégrade, on ne plante pas
+  }
+  if (!reponse.ok) {
+    throw new Error(`Météo indisponible (${reponse.status})`);
+  }
+
+  const donnees = await reponse.json();
+  const jour = donnees.previsions[0];
+
+  const valeur = {
+    temperature: jour.temp_max,
+    pluie: jour.pluie_mm > 2,               // notre règle métier, pas celle de l'API
+    ciel: jour.ciel,
+  };
+
+  cache = { date: aujourdhui, valeur };
+  return valeur;
+}
+
+// Ce que Sam en fait vraiment : une décision, pas un affichage.
+async function stockConseille() {
+  const meteo = await previsionDemain();
+  if (meteo === null) return { burgers: 120, note: "météo inconnue, prévision moyenne" };
+  if (meteo.pluie)    return { burgers: 60,  note: "pluie annoncée" };
+  if (meteo.temperature > 22) return { burgers: 180, note: "beau temps" };
+  return { burgers: 120, note: "journée normale" };
+}</code></pre>
+
+      <h3>Étape 5 — Le calcul qui justifie le cache</h3>
+      <p>Sam a d'abord écrit son code <em>sans</em> cache. Faisons le compte :</p>
+      <table>
+        <tr><th></th><th>Sans cache</th><th>Avec cache (1 appel / jour)</th></tr>
+        <tr><td>Visiteurs par jour</td><td>1 400</td><td>1 400</td></tr>
+        <tr><td>Appels d'API par jour</td><td><strong>1 400</strong></td><td><strong>1</strong></td></tr>
+        <tr><td>Quota (1 000 / jour)</td><td>🔴 dépassé dès 16 h</td><td>🟢 0,1 % utilisé</td></tr>
+        <tr><td>Temps de chargement de la page</td><td>+ 300 ms à chaque fois</td><td>instantané</td></tr>
+        <tr><td>Si l'API tombe</td><td>page cassée</td><td>valeur d'hier, affichée</td></tr>
+      </table>
+      <p>Trois lignes de cache transforment une intégration fragile en intégration tranquille. <strong>La meilleure requête reste celle qu'on n'envoie pas.</strong></p>
+
+      <h3>Étape 6 — Ce que Sam a fait avant d'aller se coucher</h3>
+      <ul>
+        <li><strong>Un journal.</strong> Chaque appel écrit une ligne : date, code de statut, durée. Le jour où « ça ne marche plus », il saura depuis quand.</li>
+        <li><strong>Une valeur de repli.</strong> Si la météo est indisponible, l'application affiche « prévision moyenne » — elle ne plante pas et ne montre pas une page blanche.</li>
+        <li><strong>Une alerte.</strong> Trois échecs consécutifs lui envoient un message. Le silence n'est pas une preuve que tout va bien (cours <strong>4.CLI</strong>, leçon 12).</li>
+      </ul>
+
+      <div class="callout exercise">
+        <strong>Exercice</strong> — Sam veut maintenant afficher la météo des <em>sept prochains jours</em>, pour organiser ses achats de la semaine. Que doit-il changer ? Et si l'API limitait la réponse à 3 jours par appel, comment récupérerait-il les 7 jours sans se faire bloquer ? (Indices : leçon 9 — pagination, et surtout : ces données changent-elles assez vite pour justifier plusieurs appels par jour ?)
+      </div>
+    </section>
+
+    <section id="m4-l12">
+      <span class="lesson-num">Module 4 · Leçon 12</span>
+      <h2>La boutique de Nora</h2>
+
+      <div class="kid">
+        <span class="label">🧸 Version 5 ans</span>
+        <p>Nora a un magasin de bijoux sur Internet. Pour montrer à ses clients quand leur colis arrivera, elle demande au transporteur.</p>
+        <p>Pour aller plus vite, elle a écrit le <strong>mot de passe du transporteur directement sur la vitrine</strong> de son magasin — en tout petit, en pensant que personne ne le verrait.</p>
+        <p>Quelqu'un l'a vu.</p>
+      </div>
+
+      <div class="grown">
+        <span class="label">🔧 Version grande personne</span>
+        <p>Deuxième histoire : une intégration qui casse. Elle est construite à partir de la faute la plus répandue et la plus coûteuse du métier — une clé d'API exposée dans le navigateur — et d'un second bug, silencieux, découvert par accident pendant l'enquête.</p>
+        <p>On suit la chronologie, le diagnostic et les trois corrections. <strong>Aucune des trois n'est difficile ; les trois ensemble auraient tout évité.</strong></p>
+      </div>
+
+      <h3>Le code d'origine</h3>
+      <p>Nora (ou l'assistant IA à qui elle l'a demandé — c'est un code qu'on voit passer tous les jours) appelle l'API de <em>ColisFictif</em> directement depuis la page :</p>
+
+      <pre><code class="language-javascript">// suivi.js — ce fichier est téléchargé par le navigateur de CHAQUE visiteur
+const CLE = "cf_live_9xT2mQ8vB4nL";   // 🚨 visible par tout le monde
+
+async function afficherSuivi(numero) {
+  const r = await fetch(`https://api.colis-fictif.fr/v1/colis/${numero}`, {
+    headers: { Authorization: `Bearer ${CLE}` }
+  });
+  const colis = await r.json();
+  document.querySelector("#suivi").textContent = colis.date_livraison_estimee;
+}</code></pre>
+
+      <p>Ça marche parfaitement. C'est bien le problème : rien, dans le comportement du site, ne signale quoi que ce soit d'anormal. Pendant trois semaines, c'est même une réussite.</p>
+
+      <h3>La chronologie</h3>
+      <ul class="timeline">
+        <li><span class="t">14 mars — mise en ligne.</span> Le suivi s'affiche, les clients arrêtent d'écrire « où est ma commande ? ». Nora est contente.</li>
+        <li><span class="t">3 avril, 04 h 12 — la découverte.</span> Un robot qui parcourt les sites e-commerce télécharge <code>suivi.js</code>, y repère une chaîne ressemblant à une clé d'API, et la teste. Elle fonctionne. Elle part dans une liste revendue en ligne. <strong>Nora ne remarque rien : son site fonctionne toujours.</strong></li>
+        <li><span class="t">5–11 avril — l'exploitation.</span> La clé est utilisée depuis une douzaine de pays pour interroger massivement l'API du transporteur. Le compteur de Nora monte à 90 000 appels en six jours, contre 2 000 habituellement.</li>
+        <li><span class="t">12 avril, 08 h 03 — la panne.</span> Quota mensuel épuisé. L'API renvoie <code>429</code> à tout le monde, y compris à Nora. Sur son site, le suivi affiche <code>undefined</code>.</li>
+        <li><span class="t">12 avril, 08 h 20 — les clients.</span> Onze e-mails en vingt minutes. C'est la semaine de son opération commerciale de printemps : son plus gros volume de l'année.</li>
+        <li><span class="t">12 avril, 09 h 40 — la facture.</span> Le contrat de Nora facture les dépassements à l'appel. Le relevé indique <strong>4 180 €</strong>.</li>
+      </ul>
+
+      <h3>Le diagnostic</h3>
+      <p>Nora ouvre le tableau de bord de ColisFictif, section « Utilisation ». Trois informations suffisent :</p>
+      <ul>
+        <li>Les appels viennent de <strong>plus de 200 adresses IP différentes</strong>, réparties dans le monde. Son serveur, lui, n'en a qu'une.</li>
+        <li>Ils portent sur des <strong>numéros de colis qui ne sont pas les siens</strong> — la clé sert à interroger des envois d'autres clients du transporteur.</li>
+        <li>L'en-tête <code>User-Agent</code> des appels n'est pas celui de son site.</li>
+      </ul>
+      <p>La conclusion est immédiate : <strong>la clé n'est plus à elle</strong>. Et elle n'a rien à « réparer » dans son code métier — son code métier est correct. Ce qui est faux, c'est l'endroit où il s'exécute.</p>
+
+      <div class="callout pitfall">
+        <strong>Le raisonnement à ne pas tenir</strong> — « Je vais brouiller la clé, la découper en morceaux, l'encoder en base64. » Tout ce que le navigateur peut décoder, l'attaquant le peut aussi : le code de décodage est, lui aussi, dans la page. <strong>Il n'existe aucun moyen de cacher un secret dans un navigateur.</strong> Aucun. La seule solution est de ne pas l'y mettre.
+      </div>
+
+      <h3>Correction ① — Déplacer la clé derrière son propre serveur</h3>
+      <p>Le navigateur n'appelle plus le transporteur : il appelle Nora, et c'est Nora qui appelle le transporteur. Le motif du proxy de la leçon 8.</p>
+
+      <pre><code class="language-javascript">// AVANT — dans le navigateur : la clé est publique
+fetch(`https://api.colis-fictif.fr/v1/colis/${numero}`, {
+  headers: { Authorization: `Bearer cf_live_9xT2mQ8vB4nL` }
+});
+
+// APRÈS — dans le navigateur : plus aucun secret
+fetch(`/api/suivi/${numero}`);</code></pre>
+
+      <pre><code class="language-javascript">// APRÈS — sur le serveur de Nora (server.js) : la clé ne quitte jamais la machine
+app.get("/api/suivi/:numero", async (req, res) => {
+  const { numero } = req.params;
+
+  // On vérifie que ce colis appartient bien au client connecté :
+  // sans ça, on aurait recréé le même problème, en plus discret.
+  const commande = await db.commandeParNumeroDeSuivi(numero, req.session.clientId);
+  if (!commande) return res.sendStatus(404);
+
+  const cached = cache.get(numero);
+  if (cached) return res.json(cached);        // ③ un appel économisé
+
+  const r = await fetch(`https://api.colis-fictif.fr/v1/colis/${numero}`, {
+    headers: { Authorization: `Bearer ${process.env.CLE_COLIS}` },  // clé côté serveur
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (r.status === 429) {
+    return res.status(503).json({ message: "Suivi momentanément indisponible" });
+  }
+  if (!r.ok) return res.sendStatus(502);
+
+  const colis = await r.json();
+  const reponse = { date_livraison_estimee: colis.date_livraison_estimee };
+
+  cache.set(numero, reponse, 15 * 60);         // 15 minutes : un colis ne bouge pas si vite
+  res.json(reponse);
+});</code></pre>
+
+      <p>Remarque le contrôle d'appartenance au milieu. Sans lui, n'importe qui aurait pu appeler <code>/api/suivi/XYZ</code> et suivre les colis des autres : la clé aurait été protégée, mais l'API restait ouverte à tous. <strong>Cacher la clé ne suffit pas si la porte reste sans serrure</strong> — c'est précisément la différence entre authentification et autorisation, et c'est tout le sujet du cours <strong>10.Auth</strong>.</p>
+
+      <h3>Correction ② — Révoquer, remplacer, restreindre</h3>
+      <p>Dans cet ordre précis, pour ne pas couper son propre site :</p>
+      <ol>
+        <li><strong>Créer</strong> une nouvelle clé et la déployer sur le serveur.</li>
+        <li><strong>Vérifier</strong> que le site fonctionne avec la nouvelle.</li>
+        <li><strong>Révoquer</strong> l'ancienne. Les 200 adresses IP tombent instantanément.</li>
+        <li><strong>Restreindre</strong> la nouvelle : lecture seule, et limitée à l'adresse IP du serveur. Même copiée, elle serait inutilisable ailleurs.</li>
+        <li><strong>Nettoyer l'historique Git</strong> : supprimer le fichier ne suffit pas, la clé reste dans les commits passés. Toute clé ayant existé dans un dépôt doit être considérée comme compromise, définitivement.</li>
+      </ol>
+
+      <h3>Correction ③ — Voir venir, la prochaine fois</h3>
+      <ul>
+        <li><strong>Une alerte de consommation</strong> à 50 % et 80 % du quota mensuel. Le 5 avril, Nora aurait reçu un message — sept jours avant la panne, et 4 000 € avant la facture.</li>
+        <li><strong>Un plafond de dépense</strong> chez le fournisseur, quand il existe. Un service coupé est ennuyeux ; un service coupé <em>et</em> facturé l'est deux fois.</li>
+        <li><strong>Une limite par visiteur</strong> sur son propre endpoint : 20 consultations par minute et par session suffisent largement à un humain.</li>
+        <li><strong>Un cache</strong>, qui ramène à lui seul les appels de 2 000 à environ 300 par jour.</li>
+      </ul>
+
+      <h3>Le second bug, trouvé par accident</h3>
+      <p>En regardant ses journaux, Nora remarque autre chose. Son export mensuel des expéditions affichait invariablement <strong>100 lignes</strong>. Elle croyait expédier une centaine de colis par mois ; elle en expédiait 340.</p>
+      <p>Son code appelait <code>GET /v1/colis?mois=2026-03</code> et lisait la réponse sans regarder les deux champs du bas :</p>
+
+      <pre><code class="language-json">{
+  "donnees": [ /* … 100 colis … */ ],
+  "has_more": true,
+  "next_cursor": "cur_7f2b91"
+}</code></pre>
+
+      <p>Statut <code>200</code>, aucune erreur, aucun signal. Le bug de la leçon 9, dans sa forme la plus pure : <strong>ses chiffres de chiffre d'affaires étaient faux depuis huit mois</strong>, et rien dans son système ne pouvait le lui dire. C'est pour ça que ce cours insiste : les bugs d'API les plus coûteux ne sont pas ceux qui provoquent une page d'erreur rouge — ce sont ceux qui répondent <code>200 OK</code>.</p>
+
+      <div class="callout exercise">
+        <strong>Exercice final</strong> — Nora veut maintenant envoyer un SMS à ses clients quand leur colis passe au statut « livré ». Elle imagine un script qui appelle l'API toutes les 5 minutes pour chacun des 340 colis du mois. Calcule le nombre d'appels par jour, compare-le à un quota de 10 000, puis propose une solution qui en consomme mille fois moins. <em>(Indice : leçon 10 — dans quel sens l'information devrait-elle circuler ? Et si le transporteur envoie deux fois la même notification, que se passe-t-il pour le client ?)</em>
+      </div>
+
+      <div class="end-card">
+        <h3>🎓 Ton résumé, à réciter à un enfant de 5 ans</h3>
+        <p><strong>1.</strong> Une API, c'est le serveur du restaurant : tu ne vas pas en cuisine, tu demandes, on t'apporte.</p>
+        <p><strong>2.</strong> Tu envoies toujours la même chose — un verbe (<em>regarde</em>, <em>ajoute</em>, <em>change</em>, <em>enlève</em>), une adresse, et parfois une petite feuille de papier — et on te répond avec un nombre qui dit si ça a marché.</p>
+        <p><strong>3.</strong> Le mot de passe, c'est comme la clé de la maison : il reste dans ta poche, jamais collé sur la vitrine.</p>
+
+        <h3 style="margin-top:1.8rem">✅ La checklist avant de mettre en production</h3>
+        <ul>
+          <li>J'ai fait mon premier appel avec <code>curl</code>, avant d'écrire une ligne de code.</li>
+          <li>Ma clé est dans une variable d'environnement, jamais dans le code ni dans Git ni dans le navigateur.</li>
+          <li>Ma clé a le droit minimum : lecture seule et périmètre restreint quand c'est possible.</li>
+          <li>Chaque appel a un <strong>timeout</strong> explicite.</li>
+          <li>Je réessaie les <code>429</code> et les <code>5xx</code> avec un délai croissant — et jamais les <code>4xx</code>.</li>
+          <li>Je lis <code>has_more</code> / <code>next_cursor</code> : je ne suppose jamais avoir reçu toute la liste.</li>
+          <li>J'envoie une clé d'idempotence sur les <code>POST</code> qui coûtent de l'argent.</li>
+          <li>Je mets en cache ce qui ne change pas à la seconde.</li>
+          <li>Je vérifie le corps de la réponse, pas seulement le code de statut.</li>
+          <li>J'enregistre le <code>request_id</code> et j'ai une alerte sur les échecs et sur la consommation.</li>
+          <li>Mon application se dégrade proprement quand l'API est indisponible — elle ne plante pas.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  hljs.highlightAll();
+
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+  });
+
+  // Replier / déplier les modules
+  document.querySelectorAll('.module-title').forEach(t => {
+    t.addEventListener('click', () => t.parentElement.classList.toggle('collapsed'));
+  });
+
+  // Progression (localStorage)
+  const lessonLinks = document.querySelectorAll('[data-lesson]');
+  const storageKey = 'course-progress-api';
+  const done = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  const fill = document.getElementById('progressFill');
+  const mini = document.getElementById('progressMini');
+  const text = document.getElementById('progressText');
+
+  function marquer(id) {
+    if (done[id]) return;
+    done[id] = true;
+    localStorage.setItem(storageKey, JSON.stringify(done));
+    const lien = document.querySelector('[data-lesson="' + id + '"]');
+    if (lien) lien.querySelector('.lesson-check').classList.add('done');
+    majBarre();
+  }
+
+  function majBarre() {
+    const total = lessonLinks.length;
+    const faites = Object.values(done).filter(Boolean).length;
+    const pct = total ? (faites / total * 100) : 0;
+    fill.style.width = pct + '%';
+    mini.style.width = pct + '%';
+    text.textContent = faites + ' / ' + total + ' leçons vues';
+  }
+
+  lessonLinks.forEach(link => {
+    if (done[link.dataset.lesson]) link.querySelector('.lesson-check').classList.add('done');
+    link.addEventListener('click', () => {
+      marquer(link.dataset.lesson);
+      sidebar.classList.remove('open');
+    });
+  });
+
+  // Leçon marquée comme vue dès qu'elle est réellement lue, et lien actif dans la sidebar
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const id = e.target.id;
+      document.querySelectorAll('[data-lesson]').forEach(a =>
+        a.classList.toggle('active', a.dataset.lesson === id));
+      marquer(id);
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+
+  document.querySelectorAll('main section[id]').forEach(s => observer.observe(s));
+
+  majBarre();
+</script>
+</body>
+</html>

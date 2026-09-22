@@ -10,7 +10,7 @@ Open [`index.html`](./index.html) in Chrome or Firefox — no server, no build, 
 
 ## What makes this one different
 
-Sixth entry in the *Explained Simply* series, right after [`../5.Webhooks/`](../5.Webhooks/) — same deliberately **light** format: 12 short lessons, roughly 45 minutes end to end. It trades exhaustiveness for clarity.
+Seventh entry in the *Explained Simply* series, right after [`../6.Webhooks/`](../6.Webhooks/) — same deliberately **light** format: 12 short lessons, roughly 45 minutes end to end. It trades exhaustiveness for clarity.
 
 For the deep treatment (building MCP servers in Python and TypeScript, function calling from first principles), see [`../../Avanc%C3%A9e/dev-agentique/outils-function-calling-mcp/`](../../Avanc%C3%A9e/dev-agentique/outils-function-calling-mcp/) instead.
 

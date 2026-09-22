@@ -26,7 +26,7 @@ Every course includes:
 
 ### 🧩 [`LesBases/`](./LesBases/) — the foundations, from zero
 
-Nine deliberately light courses, each explaining a single concept with the stated goal that you could explain it back to a five-year-old afterwards. Every lesson pairs a plain-language story with its technical equivalent, and ends on two worked fictional case studies — one that goes well, one that goes wrong. Twelve lessons each, one sitting apiece. Folder numbers are the reading order.
+Ten deliberately light courses, each explaining a single concept with the stated goal that you could explain it back to a five-year-old afterwards. Every lesson pairs a plain-language story with its technical equivalent, and ends on two worked fictional case studies — one that goes well, one that goes wrong. Twelve lessons each, one sitting apiece. Folder numbers are the reading order.
 
 | # | Course | What it covers |
 |---|--------|----------------|
@@ -34,13 +34,14 @@ Nine deliberately light courses, each explaining a single concept with the state
 | 2 | [Tokens & Context](./LesBases/2.Tokens/) | What the model reads, and what it costs |
 | 3 | [Talking to AI](./LesBases/3.Prompt/) | Writing prompts that work, and when rewriting won't help |
 | 4 | [Terminal & CLIs](./LesBases/4.CLI/) | An AI can't click a button, but it can write a command |
-| 5 | [Webhooks](./LesBases/5.Webhooks/) | How systems wake each other up — and why duplicates are the hard part |
-| 6 | [MCP](./LesBases/6.MCP/) | The Model Context Protocol as a universal plug |
-| 7 | [RAG](./LesBases/7.RAG/) | Retrieval as a librarian — and why refusing to answer must be built |
-| 8 | [AI Agents](./LesBases/8.Agents/) | The recipe vs. the cook: the loop, the tools, the brakes |
-| 9 | [Authentication](./LesBases/9.Auth/) | Who you are vs. what you may do |
+| 5 | [APIs](./LesBases/5.API/) | The waiter, not the kitchen — and why the costly bugs return `200 OK` |
+| 6 | [Webhooks](./LesBases/6.Webhooks/) | How systems wake each other up — and why duplicates are the hard part |
+| 7 | [MCP](./LesBases/7.MCP/) | The Model Context Protocol as a universal plug |
+| 8 | [RAG](./LesBases/8.RAG/) | Retrieval as a librarian — and why refusing to answer must be built |
+| 9 | [AI Agents](./LesBases/9.Agents/) | The recipe vs. the cook: the loop, the tools, the brakes |
+| 10 | [Authentication](./LesBases/10.Auth/) | Who you are vs. what you may do |
 
-**Two paths.** Courses 1–3 need no technical background whatsoever. Course 4 is the bridge — not a dev course, but the one that explains how an AI actually acts on the world. If you build things, carry on with 5 → 6 → 7 → 8 → 9, in the order each one leans on the last.
+**Two paths.** Courses 1–3 need no technical background whatsoever. Course 4 is the bridge — not a dev course, but the one that explains how an AI actually acts on the world. If you build things, carry on with 5 → 6 → 7 → 8 → 9 → 10, in the order each one leans on the last.
 
 ---
 

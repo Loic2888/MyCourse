@@ -10,7 +10,7 @@ Open [`index.html`](./index.html) in Chrome or Firefox — no server, no build, 
 
 ## What makes this one different
 
-Seventh entry in the *Explained Simply* series, after [`../5.Webhooks/`](../5.Webhooks/) and [`../6.MCP/`](../6.MCP/). Same deliberately **light** format: 12 short lessons, roughly 45 minutes end to end.
+Eighth entry in the *Explained Simply* series, after [`../6.Webhooks/`](../6.Webhooks/) and [`../7.MCP/`](../7.MCP/). Same deliberately **light** format: 12 short lessons, roughly 45 minutes end to end.
 
 For the deep treatment (vector stores, ChromaDB, hybrid retrieval implementations, agentic RAG, persistent agent memory), see [`../../Avanc%C3%A9e/dev-agentique/rag-memoire-agents/`](../../Avanc%C3%A9e/dev-agentique/rag-memoire-agents/) instead.
 

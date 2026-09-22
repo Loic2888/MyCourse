@@ -10,7 +10,7 @@ Open [`index.html`](./index.html) in Chrome or Firefox — no server, no build, 
 
 ## What makes this one different
 
-Fifth entry in the *Explained Simply* series, and the first of the technical building blocks proper — MCP, RAG and Agents each lean on it later. Deliberately **light** — 12 short lessons, roughly 45 minutes end to end. It trades exhaustiveness for clarity.
+Sixth entry in the *Explained Simply* series, right after [`../5.API/`](../5.API/) — a webhook is an API call arriving in the other direction, and MCP, RAG and Agents each lean on both later. Deliberately **light** — 12 short lessons, roughly 45 minutes end to end. It trades exhaustiveness for clarity.
 
 Every lesson follows the same two-card pattern, which is the course's visual signature:
 
