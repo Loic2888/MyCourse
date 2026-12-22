@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan d'apprentissage : devenir expert Cargo</title>
+<style>
+:root{--bg:#fbfaf7;--side:#f1eee7;--ink:#1f1d1a;--mute:#6b665d;--line:#ddd8cd;--acc:#b4531f}
+@media (prefers-color-scheme:dark){:root{--bg:#17161a;--side:#1f1e24;--ink:#e9e6df;--mute:#9d978c;--line:#34323a;--acc:#f08a4b}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex}
+nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:22px 16px}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:14px}
+nav a.l3{padding-left:22px;color:var(--mute);font-size:13px}nav a:hover{background:var(--bg);color:var(--acc)}
+progress{width:100%;accent-color:var(--acc)}#count{font-size:12px;color:var(--mute);margin:0 0 14px}
+main{flex:1;min-width:0;max-width:860px;margin:0 auto;padding:36px 32px 90px}
+h1{font-size:30px;line-height:1.25}h2{margin-top:48px;border-bottom:2px solid var(--acc);padding-bottom:6px}h3{margin-top:32px}h4{margin-top:26px;color:var(--acc)}
+a{color:var(--acc)}code{background:var(--side);padding:1px 5px;border-radius:4px}
+.table{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--side)}
+ul.check{list-style:none;padding-left:0}ul.check label{display:flex;gap:10px;cursor:pointer;margin:6px 0}
+ul.check input{accent-color:var(--acc);margin-top:6px;flex:none}ul.check input:checked+span{color:var(--mute);text-decoration:line-through}
+@media (max-width:820px){body{display:block}nav{position:static;width:auto;height:auto;max-height:45vh}main{padding:20px 16px 60px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sommaire">
+<progress id="bar" value="0" max="1"></progress>
+<p id="count"></p>
+<a class="l2" href="#1-les-bases-a-comprendre-avant-l-outil">1. Les bases à comprendre avant l&#x27;outil</a>
+<a class="l2" href="#2-cargo-en-clair">2. Cargo en clair</a>
+<a class="l2" href="#3-le-plan-en-4-phases-6-mois">3. Le plan en 4 phases (6 mois)</a>
+<a class="l3" href="#phase-1-comprendre-le-metier-semaines-1-a-4">Phase 1 — Comprendre le métier (semaines 1 à 4)</a>
+<a class="l3" href="#phase-2-prendre-en-main-cargo-semaines-5-a-10">Phase 2 — Prendre en main Cargo (semaines 5 à 10)</a>
+<a class="l3" href="#phase-3-construire-des-systemes-complets-semaines-11-a-18">Phase 3 — Construire des systèmes complets (semaines 11 à 18)</a>
+<a class="l3" href="#phase-4-devenir-la-reference-semaines-19-a-26">Phase 4 — Devenir la référence (semaines 19 à 26)</a>
+<a class="l2" href="#4-formations-et-contenus">4. Formations et contenus</a>
+<a class="l3" href="#pour-cargo">Pour Cargo</a>
+<a class="l3" href="#pour-le-metier-sales-crm-revops">Pour le métier (sales, CRM, RevOps)</a>
+<a class="l3" href="#detail-des-formations-metier">Détail des formations métier</a>
+<a class="l2" href="#5-projets-pratiques-pour-s-entrainer">5. Projets pratiques pour s&#x27;entraîner</a>
+<a class="l2" href="#6-n8n-le-complement">6. n8n : le complément</a>
+<a class="l3" href="#cargo-vs-n8n">Cargo vs n8n</a>
+<a class="l2" href="#7-clay-en-bref">7. Clay en bref</a>
+<a class="l3" href="#cargo-vs-n8n-vs-clay">Cargo vs n8n vs Clay</a>
+<a class="l2" href="#8-glossaire">8. Glossaire</a>
+<a class="l2" href="#sources">Sources</a>
+</nav>
+<main>
+<h1 id="plan-d-apprentissage-devenir-expert-cargo">Plan d&#x27;apprentissage : devenir expert Cargo</h1>
+<p>06/11/2026 · Loic</p>
+<p>Objectif : en 6 mois, savoir concevoir et construire seul des automatisations commerciales complètes dans Cargo, puis savoir quand utiliser n8n ou Clay à la place.</p>
+<h2 id="1-les-bases-a-comprendre-avant-l-outil">1. Les bases à comprendre avant l&#x27;outil</h2>
+<p>Un expert Cargo, ce n&#x27;est pas quelqu&#x27;un qui connaît les boutons. C&#x27;est quelqu&#x27;un qui comprend comment une entreprise trouve et signe ses clients, et qui automatise ce processus. Ton code, tu l&#x27;as déjà ; c&#x27;est cette partie métier qu&#x27;il te faut.</p>
+<p><strong>Le GTM (Go-To-Market)</strong> = tout ce qu&#x27;une entreprise fait pour aller chercher ses clients : marketing, prospection, vente.</p>
+<p><strong>Le RevOps (Revenue Operations)</strong> = l&#x27;équipe qui fait tourner la « machine à revenus » : les outils, les données et les process entre marketing, ventes et service client.</p>
+<p><strong>Le parcours d&#x27;un client, en 5 étapes :</strong></p>
+<ol>
+<li><strong>Cibler</strong> : définir le client idéal (secteur, taille, pays, outils utilisés…).</li>
+<li><strong>Trouver</strong> : construire une liste d&#x27;entreprises et de personnes à contacter.</li>
+<li><strong>Enrichir</strong> : compléter les infos manquantes (email, téléphone, taille, levée de fonds…).</li>
+<li><strong>Prioriser</strong> : donner une note à chaque prospect pour savoir qui contacter en premier.</li>
+<li><strong>Contacter et suivre</strong> : envoyer le bon message au bon moment, puis tout ranger dans le CRM.</li>
+</ol>
+<p>Cargo automatise surtout les étapes 2 à 5. Ton rôle : relier les outils entre eux pour que cette chaîne tourne toute seule.</p>
+<p><strong>Les 4 notions à maîtriser en priorité :</strong></p>
+<ul>
+<li><strong>Le CRM</strong> (HubSpot, Salesforce) : la base de données des clients et prospects. C&#x27;est le cœur de tout. Apprends son modèle : entreprises, contacts, deals, et comment ils sont liés.</li>
+<li><strong>L&#x27;ICP</strong> : le portrait-robot du client idéal. Toutes les automatisations en découlent.</li>
+<li><strong>Les signaux</strong> : des événements qui montrent qu&#x27;une entreprise pourrait acheter maintenant (elle recrute, lève des fonds, visite ton site…).</li>
+<li><strong>Le scoring</strong> : la note qui dit à un commercial « appelle celui-là d&#x27;abord ».</li>
+</ul>
+<p>Tous les mots en gras se retrouvent dans le glossaire en bas du document.</p>
+<h2 id="2-cargo-en-clair">2. Cargo en clair</h2>
+<p>Cargo est une plateforme qui centralise les données commerciales d&#x27;une entreprise et lance des automatisations dessus : enrichir, noter, router, écrire dans le CRM, envoyer des emails, faire travailler des agents IA. On peut tout faire en visuel, ou en code TypeScript avec une CLI. Pour un dev comme toi, c&#x27;est un vrai avantage. (<a href="https://docs.getcargo.ai/index.md" target="_blank" rel="noopener">doc officielle</a>)</p>
+<p><strong>Les briques de Cargo, en une phrase chacune</strong> (<a href="https://docs.getcargo.ai/reference/glossary.md" target="_blank" rel="noopener">glossaire officiel</a>) :</p>
+<div class="table"><table>
+<tr><th>Brique</th><th>Ce que c&#x27;est, simplement</th><th>Équivalent « dev »</th></tr>
+<tr><td>Connector</td><td>La prise qui branche Cargo à un outil (CRM, base de données, fournisseur de données, IA)</td><td>Un client d&#x27;API configuré</td></tr>
+<tr><td>Data model</td><td>Un tableau de données importé (depuis le CRM, une API, un webhook, du SQL)</td><td>Une table en base</td></tr>
+<tr><td>Segment</td><td>Un filtre sur un data model (ex. : « entreprises SaaS de plus de 50 personnes »)</td><td>Une vue SQL avec un WHERE</td></tr>
+<tr><td>Tool</td><td>Une automatisation qui fait une seule chose (enrichir, noter, mettre à jour le CRM)</td><td>Une fonction</td></tr>
+<tr><td>Play</td><td>Une automatisation qui se lance toute seule quand les données changent</td><td>Un trigger / un cron</td></tr>
+<tr><td>Workflow</td><td>La suite d&#x27;étapes (nodes) derrière un tool ou un play</td><td>Le corps de la fonction</td></tr>
+<tr><td>Agent</td><td>Une IA qui choisit elle-même ses étapes et peut appeler des tools</td><td>Un agent LLM avec des fonctions</td></tr>
+<tr><td>Mailbox</td><td>Une boîte mail gérée par Cargo pour envoyer de la prospection</td><td>Un service d&#x27;envoi d&#x27;emails</td></tr>
+<tr><td>Territories</td><td>La répartition des prospects entre commerciaux</td><td>Un algorithme d&#x27;attribution</td></tr>
+</table></div>
+<p><strong>Le schéma mental à retenir :</strong> les données arrivent par les connectors → sont rangées dans des data models → filtrées en segments → un play se déclenche → il appelle des tools (enrichir, noter, écrire) → le résultat repart dans le CRM ou dans une séquence d&#x27;emails.</p>
+<p><strong>Deux détails importants :</strong></p>
+<ul>
+<li>Cargo fonctionne avec des <strong>crédits</strong> : chaque enrichissement ou appel IA consomme des crédits. Un compte neuf en a 100 gratuits, sans carte bancaire. Savoir construire des automatisations économes en crédits est une compétence d&#x27;expert.</li>
+<li>Les modifications sont d&#x27;abord en <strong>brouillon (draft)</strong>, puis <strong>publiées</strong> comme une nouvelle version. Comme un déploiement.</li>
+</ul>
+<h2 id="3-le-plan-en-4-phases-6-mois">3. Le plan en 4 phases (6 mois)</h2>
+<p>Compte environ 4 à 6 heures par semaine en plus des missions Youno. La règle d&#x27;or : chaque notion apprise doit être testée tout de suite dans Cargo, idéalement sur un vrai projet Youno.</p>
+<h3 id="phase-1-comprendre-le-metier-semaines-1-a-4">Phase 1 — Comprendre le métier (semaines 1 à 4)</h3>
+<p>But : parler le langage des commerciaux et comprendre un CRM.</p>
+<ul class="check">
+<li><label><input type="checkbox" data-k=".4384"><span>Suivre la formation gratuite HubSpot sur le CRM (voir section 4)</span></label></li>
+<li><label><input type="checkbox" data-k=".4450"><span>Créer un compte HubSpot gratuit et y créer à la main 10 entreprises, 20 contacts et 5 deals</span></label></li>
+<li><label><input type="checkbox" data-k=".4543"><span>Lire le glossaire de ce document jusqu&#x27;à connaître chaque mot</span></label></li>
+<li><label><input type="checkbox" data-k=".4606"><span>Demander à Youno de te montrer un projet Cargo existant et te l&#x27;expliquer : quel problème client, quel résultat</span></label></li>
+<li><label><input type="checkbox" data-k=".4719"><span>Écrire en une page l&#x27;ICP d&#x27;un client Youno (qui il cible et pourquoi)</span></label></li>
+</ul>
+<h3 id="phase-2-prendre-en-main-cargo-semaines-5-a-10">Phase 2 — Prendre en main Cargo (semaines 5 à 10)</h3>
+<p>But : construire seul des automatisations simples.</p>
+<ul class="check">
+<li><label><input type="checkbox" data-k=".4892"><span>Créer un compte Cargo d&#x27;essai (100 crédits gratuits) ou utiliser l&#x27;espace de test de Youno</span></label></li>
+<li><label><input type="checkbox" data-k=".4984"><span>Lire dans la doc : Quickstart, Core concepts, Connectors, Models, Tools, Plays</span></label></li>
+<li><label><input type="checkbox" data-k=".5064"><span>Connecter un CRM de test (ton HubSpot gratuit) à Cargo</span></label></li>
+<li><label><input type="checkbox" data-k=".5120"><span>Construire un tool : à partir d&#x27;un nom de domaine, retrouver la taille, le secteur et le pays de l&#x27;entreprise</span></label></li>
+<li><label><input type="checkbox" data-k=".5231"><span>Construire un play : dès qu&#x27;une entreprise arrive dans le CRM, l&#x27;enrichir automatiquement</span></label></li>
+<li><label><input type="checkbox" data-k=".5322"><span>Ajouter une branche de secours (fallback) quand un fournisseur de données ne trouve rien</span></label></li>
+<li><label><input type="checkbox" data-k=".5412"><span>Regarder 5 vidéos de la chaîne YouTube de Cargo</span></label></li>
+</ul>
+<h3 id="phase-3-construire-des-systemes-complets-semaines-11-a-18">Phase 3 — Construire des systèmes complets (semaines 11 à 18)</h3>
+<p>But : enchaîner plusieurs briques pour résoudre un vrai problème commercial.</p>
+<ul class="check">
+<li><label><input type="checkbox" data-k=".5601"><span>Faire un scoring : chaque entreprise reçoit une note de 0 à 100 selon l&#x27;ICP</span></label></li>
+<li><label><input type="checkbox" data-k=".5678"><span>Faire du routage : les meilleurs prospects vont au bon commercial, avec une alerte Slack</span></label></li>
+<li><label><input type="checkbox" data-k=".5768"><span>Créer un agent IA qui résume un prospect avant un rendez-vous</span></label></li>
+<li><label><input type="checkbox" data-k=".5831"><span>Brancher un signal (ex. : une offre d&#x27;emploi publiée) qui déclenche un play</span></label></li>
+<li><label><input type="checkbox" data-k=".5908"><span>Passer à la version code : CLI <code>cargo-ai</code>, définir un tool et un play en TypeScript, déployer</span></label></li>
+<li><label><input type="checkbox" data-k=".6001"><span>Suivre la consommation de crédits de chaque play et l&#x27;optimiser</span></label></li>
+</ul>
+<h3 id="phase-4-devenir-la-reference-semaines-19-a-26">Phase 4 — Devenir la référence (semaines 19 à 26)</h3>
+<p>But : être capable de concevoir le système d&#x27;un client de A à Z, et que ça se sache.</p>
+<ul class="check">
+<li><label><input type="checkbox" data-k=".6202"><span>Prendre en charge un projet Cargo Youno de bout en bout (cadrage, construction, livraison)</span></label></li>
+<li><label><input type="checkbox" data-k=".6294"><span>Utiliser l&#x27;API, les webhooks et le serveur MCP de Cargo (ton point fort de dev)</span></label></li>
+<li><label><input type="checkbox" data-k=".6375"><span>Rejoindre la communauté Cargo et répondre aux questions des autres</span></label></li>
+<li><label><input type="checkbox" data-k=".6443"><span>Documenter 3 cas concrets : problème, solution, résultat chiffré</span></label></li>
+<li><label><input type="checkbox" data-k=".6509"><span>Publier 1 post LinkedIn par semaine sur ce que tu construis</span></label></li>
+<li><label><input type="checkbox" data-k=".6570"><span>Lire le changelog de Cargo chaque semaine pour rester à jour</span></label></li>
+</ul>
+<h2 id="4-formations-et-contenus">4. Formations et contenus</h2>
+<p>Cargo n&#x27;a pas (encore) d&#x27;académie ni de certification officielle. Ta meilleure école sera donc la doc, les projets Youno et la communauté. Pour le métier (CRM, RevOps), il existe de très bonnes formations gratuites.</p>
+<h3 id="pour-cargo">Pour Cargo</h3>
+<div class="table"><table>
+<tr><th>Ressource</th><th>Pourquoi</th><th>Phase</th><th>Prix</th></tr>
+<tr><td><a href="https://docs.getcargo.ai/index.md" target="_blank" rel="noopener">Doc Cargo — Introduction &amp; Quickstart</a></td><td>La base officielle, à lire en entier une fois</td><td>2</td><td>Gratuit</td></tr>
+<tr><td><a href="https://docs.getcargo.ai/reference/glossary.md" target="_blank" rel="noopener">Glossaire Cargo</a></td><td>Tous les concepts de l&#x27;outil définis en une ligne</td><td>2</td><td>Gratuit</td></tr>
+<tr><td><a href="https://docs.getcargo.ai/get-started/recipe.md" target="_blank" rel="noopener">End-to-end recipe</a></td><td>Un exemple complet du début à la fin</td><td>2</td><td>Gratuit</td></tr>
+<tr><td><a href="https://docs.getcargo.ai/skills/examples.md" target="_blank" rel="noopener">Exemples de la doc</a></td><td>Des cas concrets à reproduire</td><td>2–3</td><td>Gratuit</td></tr>
+<tr><td><a href="https://www.youtube.com/@cargohq" target="_blank" rel="noopener">Chaîne YouTube Cargo</a></td><td>Voir l&#x27;outil en action, démos de cas d&#x27;usage</td><td>2–3</td><td>Gratuit</td></tr>
+<tr><td><a href="https://www.getcargo.ai/blog" target="_blank" rel="noopener">Blog Cargo</a></td><td>Comprendre les cas d&#x27;usage et la vision GTM</td><td>1–4</td><td>Gratuit</td></tr>
+<tr><td><a href="https://docs.getcargo.ai/cli/overview.md" target="_blank" rel="noopener">CLI</a> et <a href="https://docs.getcargo.ai/api-reference/introduction.md" target="_blank" rel="noopener">API</a></td><td>La partie code, ton futur point fort</td><td>3–4</td><td>Gratuit</td></tr>
+<tr><td><a href="https://www.getcargo.ai/community" target="_blank" rel="noopener">Communauté Cargo</a></td><td>Poser des questions, voir ce que font les autres</td><td>3–4</td><td>Gratuit</td></tr>
+<tr><td><a href="https://docs.getcargo.ai/changelog.md" target="_blank" rel="noopener">Changelog</a></td><td>Les nouveautés chaque semaine</td><td>4</td><td>Gratuit</td></tr>
+</table></div>
+<p>Astuce : la doc existe aussi en un seul fichier texte (<a href="https://docs.getcargo.ai/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a>). Tu peux le donner à Claude et lui poser toutes tes questions sur Cargo.</p>
+<h3 id="pour-le-metier-sales-crm-revops">Pour le métier (sales, CRM, RevOps)</h3>
+<div class="table"><table>
+<tr><th>Ressource</th><th>Pourquoi</th><th>Phase</th><th>Prix</th></tr>
+<tr><td><a href="https://academy.hubspot.com" target="_blank" rel="noopener">HubSpot Academy</a></td><td>Comprendre un CRM, le pipeline et le processus de vente</td><td>1</td><td>Gratuit</td></tr>
+<tr><td><a href="https://www.revopscoop.com/" target="_blank" rel="noopener">RevOps Co-op</a></td><td>La référence du RevOps : newsletter, événements, formations</td><td>1–3</td><td>Gratuit (newsletter), payant pour le reste</td></tr>
+<tr><td><a href="https://university.clay.com/" target="_blank" rel="noopener">Clay University</a></td><td>Les meilleurs cours sur le « GTM engineering », même si on n&#x27;utilise pas Clay : les logiques sont les mêmes</td><td>2–3</td><td>Gratuit</td></tr>
+</table></div>
+<p>Le détail de chaque formation, avec les liens d&#x27;accès, est juste en dessous.</p>
+<p><strong>Ce qui vaut toutes les formations :</strong> demander à un commercial ou à un client de Youno de te montrer sa journée de travail. Tu comprendras en une heure ce qu&#x27;il faut automatiser.</p>
+<h3 id="detail-des-formations-metier">Détail des formations métier</h3>
+<h4 id="hubspot-academy-comprendre-un-crm-phase-1">HubSpot Academy — comprendre un CRM (phase 1)</h4>
+<p>La plateforme de formation gratuite de HubSpot, un des CRM les plus utilisés. Les cours sont en vidéo, avec un quiz à la fin, et certains donnent un certificat à mettre sur LinkedIn.</p>
+<p><strong>Accès :</strong> créer un compte gratuit sur <a href="https://app.hubspot.com/signup-hubspot/academy" target="_blank" rel="noopener">app.hubspot.com/signup-hubspot/academy</a>. Une version française du site existe : <a href="https://academy.hubspot.fr/" target="_blank" rel="noopener">academy.hubspot.fr</a>.</p>
+<div class="table"><table>
+<tr><th>Cours</th><th>Ce que tu apprends</th><th>Durée</th><th>Certificat</th></tr>
+<tr><td><a href="https://academy.hubspot.com/courses/hubspot-free-tools" target="_blank" rel="noopener">Outils gratuits HubSpot</a></td><td>Prendre en main le CRM gratuit : contacts, capture de leads, emails</td><td>1 h 22</td><td>Non</td></tr>
+<tr><td><a href="https://academy.hubspot.com/academy/public/lessons/managing-your-contacts-with-the-hubspot-crm" target="_blank" rel="noopener">Gérer ses contacts dans le CRM</a> (une leçon du cours ci-dessus)</td><td>Comment un CRM range les contacts et les entreprises</td><td>20 min</td><td>Non</td></tr>
+<tr><td>Inbound Sales (à chercher dans le catalogue)</td><td>Les étapes d&#x27;une vente B2B moderne, du premier contact à la signature</td><td>3 h</td><td>Oui</td></tr>
+<tr><td>HubSpot Sales Hub Software (à chercher dans le catalogue)</td><td>Pipeline, deals, séquences : ce que les commerciaux font au quotidien dans un CRM</td><td>2 h</td><td>Oui</td></tr>
+</table></div>
+<p><strong>Ordre conseillé :</strong> Outils gratuits → Inbound Sales → Sales Hub Software. En parallèle, crée ton CRM HubSpot gratuit pour pratiquer.</p>
+<h4 id="revops-co-op-comprendre-le-metier-revops-phases-1-a-3">RevOps Co-op — comprendre le métier RevOps (phases 1 à 3)</h4>
+<p>La plus grande communauté de professionnels du RevOps (en anglais). Il y a trois niveaux d&#x27;adhésion :</p>
+<div class="table"><table>
+<tr><th>Formule</th><th>Prix</th><th>Ce que ça donne</th></tr>
+<tr><td><a href="https://www.revopscoop.com/membership/join-the-club" target="_blank" rel="noopener">Free</a></td><td>0 $</td><td>La newsletter et les annonces d&#x27;événements</td></tr>
+<tr><td><a href="https://www.revopscoop.com/membership/why-starter" target="_blank" rel="noopener">Starter</a></td><td>15 $/mois</td><td>L&#x27;accès au Slack privé de la communauté et aux groupes locaux</td></tr>
+<tr><td><a href="https://www.revopscoop.com/membership/rise-application" target="_blank" rel="noopener">Rise</a></td><td>63 $/mois, engagement annuel, 30 jours d&#x27;essai gratuit</td><td>La bibliothèque de ressources : modèles, guides, comparatifs d&#x27;outils</td></tr>
+</table></div>
+<p><strong>Gratuit, à utiliser tout de suite :</strong></p>
+<ul>
+<li><a href="https://revopscoop.substack.com" target="_blank" rel="noopener">Newsletter RevOps Co-op Weekly</a> : un email par semaine</li>
+<li><a href="https://www.revopscoop.com/learn/podcast" target="_blank" rel="noopener">Podcast</a> et <a href="https://www.revopscoop.com/learn/video-series" target="_blank" rel="noopener">vidéos</a></li>
+<li><a href="https://www.revopscoop.com/learn/blog" target="_blank" rel="noopener">Blog</a></li>
+<li><a href="https://www.revopscoop.com/learn/events" target="_blank" rel="noopener">Calendrier des événements</a> (webinaires)</li>
+</ul>
+<p><strong>Formations (payantes, pour plus tard) :</strong></p>
+<ul>
+<li><a href="https://www.revopscoop.com/courses/foundations-revenue-operations-certification" target="_blank" rel="noopener">Certification RevOps — Foundations</a> : à ton rythme, pour débutants</li>
+<li><a href="https://www.revopscoop.com/courses/revenue-operations-certification" target="_blank" rel="noopener">Certification RevOps — Professional</a> : environ 15 h, niveau avancé</li>
+<li><a href="https://www.revopscoop.com/learn/courses-education" target="_blank" rel="noopener">Catalogue complet</a></li>
+</ul>
+<p><strong>Conseil :</strong> commence par la formule Free (newsletter). Prends Starter seulement si tu veux poser des questions dans le Slack.</p>
+<h4 id="clay-university-apprendre-le-gtm-engineering-phases-2-et-3">Clay University — apprendre le GTM engineering (phases 2 et 3)</h4>
+<p>La plateforme de formation gratuite de Clay. Même si tu travailles sur Cargo, les cours expliquent très bien les logiques communes : enrichissement, signaux, scoring, outbound. Les certifications sont en pause pour le moment.</p>
+<p><strong>Accès :</strong> <a href="https://university.clay.com/" target="_blank" rel="noopener">university.clay.com</a>, avec un compte Clay gratuit.</p>
+<div class="table"><table>
+<tr><th>Cours</th><th>Ce que tu apprends</th><th>Pourquoi c&#x27;est utile pour Cargo</th></tr>
+<tr><td><a href="https://university.clay.com/courses/clay-101" target="_blank" rel="noopener">Clay 101 : GTM Automation</a></td><td>Les bases de l&#x27;automatisation commerciale</td><td>La logique générale, transposable à Cargo</td></tr>
+<tr><td><a href="https://university.clay.com/courses/crm-enrichment" target="_blank" rel="noopener">CRM Enrichment</a></td><td>Compléter et nettoyer les données d&#x27;un CRM</td><td>Même besoin que le projet 2 de la section 5</td></tr>
+<tr><td>Signals &amp; ABM</td><td>Repérer les entreprises prêtes à acheter</td><td>Même besoin que le projet 4</td></tr>
+<tr><td>Automated Inbound</td><td>Traiter automatiquement les leads entrants</td><td>Proche du projet 3 (noter et router)</td></tr>
+<tr><td>Automated Outbound</td><td>Construire une prospection automatisée</td><td>Comprendre ce qu&#x27;attend une équipe commerciale</td></tr>
+<tr><td>TAM Sourcing</td><td>Construire la liste de toutes les entreprises cibles</td><td>Comprendre l&#x27;ICP et le TAM en pratique</td></tr>
+</table></div>
+<p>La liste complète est sur la <a href="https://university.clay.com/courses" target="_blank" rel="noopener">page des cours</a>.</p>
+<p><strong>Pour aller plus loin :</strong></p>
+<ul>
+<li><a href="https://university.clay.com/cohorts" target="_blank" rel="noopener">Cohorts Clay</a> : des sessions en direct et gratuites, en groupe, d&#x27;environ une semaine à raison de 3 à 4 h par jour. Il faut d&#x27;abord rejoindre le Slack de Clay, et la candidature ouvre 24 h après la création du compte.</li>
+<li><a href="https://www.clay.com/slack-community" target="_blank" rel="noopener">Slack de la communauté Clay</a> et <a href="https://community.clay.com/" target="_blank" rel="noopener">forum</a></li>
+<li><a href="https://luma.com/clayclubs" target="_blank" rel="noopener">Clay Clubs</a> : des rencontres locales dans environ 90 villes (regarde s&#x27;il y en a une près de chez toi)</li>
+</ul>
+<h2 id="5-projets-pratiques-pour-s-entrainer">5. Projets pratiques pour s&#x27;entraîner</h2>
+<p>Cinq projets, du plus simple au plus complet. Chacun correspond à une demande que tu recevras chez un vrai client.</p>
+<div class="table"><table>
+<tr><th>#</th><th>Projet</th><th>Ce que ça t&#x27;apprend</th><th>Phase</th></tr>
+<tr><td>1</td><td><strong>Enrichir un fichier</strong> : importer 50 noms de domaine, récupérer taille, secteur, pays et LinkedIn de chaque entreprise</td><td>Connectors, tools, crédits</td><td>2</td></tr>
+<tr><td>2</td><td><strong>Nettoyer un CRM</strong> : trouver les doublons et les fiches incomplètes, les compléter automatiquement</td><td>Data models, segments, plays</td><td>2</td></tr>
+<tr><td>3</td><td><strong>Noter et router</strong> : chaque nouveau lead reçoit une note ; si elle dépasse 70, il est attribué à un commercial avec une alerte Slack</td><td>Scoring, territories, alertes</td><td>3</td></tr>
+<tr><td>4</td><td><strong>Réagir à un signal</strong> : quand une entreprise cible recrute un « Head of Sales », créer une tâche et préparer un email personnalisé par IA</td><td>Signaux, agents, prompts</td><td>3</td></tr>
+<tr><td>5</td><td><strong>Le système complet, en code</strong> : les projets 1 à 4 réunis dans un projet CLI versionné sur Git et déployé</td><td>CLI, déploiement, API</td><td>3–4</td></tr>
+</table></div>
+<p>Pour chaque projet, note : le problème de départ, ce que tu as construit, combien de temps et de crédits ça consomme. Ce seront tes premiers cas à montrer.</p>
+<h2 id="6-n8n-le-complement">6. n8n : le complément</h2>
+<p>n8n est un outil d&#x27;automatisation généraliste : il relie n&#x27;importe quelles applications entre elles, à l&#x27;aide de blocs visuels et de code JavaScript ou Python. Il n&#x27;est pas fait spécialement pour la vente, mais il peut tout faire si on le construit soi-même. Il peut être installé sur ton propre serveur.</p>
+<p><strong>Pour apprendre (2 à 3 semaines suffisent avec ton profil dev) :</strong></p>
+<ul class="check">
+<li><label><input type="checkbox" data-k=".9917"><span><a href="https://docs.n8n.io/courses/level-one" target="_blank" rel="noopener">Cours officiel n8n niveau 1</a> : les bases</span></label></li>
+<li><label><input type="checkbox" data-k=".9958"><span><a href="https://docs.n8n.io/courses/level-two" target="_blank" rel="noopener">Cours officiel n8n niveau 2</a> : données, erreurs, workflows avancés</span></label></li>
+<li><label><input type="checkbox" data-k=".10025"><span>Refaire le projet 1 de la section 5 (enrichir un fichier) dans n8n, pour comparer</span></label></li>
+</ul>
+<h3 id="cargo-vs-n8n">Cargo vs n8n</h3>
+<div class="table"><table>
+<tr><th></th><th>Cargo</th><th>n8n</th></tr>
+<tr><td>Fait pour</td><td>La vente et le marketing B2B uniquement</td><td>Tout type d&#x27;automatisation</td></tr>
+<tr><td>Données</td><td>Stocke et unifie les données commerciales (comptes, contacts, deals) dans un entrepôt de données</td><td>Fait passer les données d&#x27;un outil à l&#x27;autre, sans vraie base centrale</td></tr>
+<tr><td>Fournisseurs de données</td><td>Intégrés, payés en crédits Cargo</td><td>À brancher toi-même, avec tes propres abonnements et clés d&#x27;API</td></tr>
+<tr><td>Fonctions « vente » prêtes</td><td>Scoring, territoires, répartition des leads, boîtes d&#x27;envoi d&#x27;emails</td><td>Aucune : tout est à construire</td></tr>
+<tr><td>Applications connectées</td><td>Surtout les outils de vente et de données</td><td>Des centaines d&#x27;applications de tous types</td></tr>
+<tr><td>Hébergement</td><td>Cloud Cargo uniquement</td><td>Cloud n8n ou ton propre serveur</td></tr>
+<tr><td>Coût</td><td>Élevé, visé pour les scale-ups avec budget</td><td>Faible, voire gratuit en auto-hébergement</td></tr>
+<tr><td>Pour qui</td><td>Une équipe commerciale qui veut un système complet</td><td>Une petite structure, ou un besoin hors vente</td></tr>
+</table></div>
+<p><strong>Ce que Cargo fait et que n8n ne fait pas (sans gros effort) :</strong></p>
+<ul>
+<li>Garder une vision unique et à jour de chaque entreprise et contact, en fusionnant toutes les sources</li>
+<li>Lancer une automatisation dès qu&#x27;une donnée change dans cette base</li>
+<li>Accéder à de nombreux fournisseurs de données sans gérer un abonnement pour chacun</li>
+<li>Répartir les leads entre commerciaux selon des territoires et leur charge de travail</li>
+</ul>
+<p><strong>Ce que n8n fait et que Cargo ne fait pas :</strong></p>
+<ul>
+<li>Automatiser tout ce qui n&#x27;est pas commercial : facturation, RH, support, outils internes</li>
+<li>Tourner sur ton propre serveur, utile quand un client exige de garder ses données chez lui</li>
+<li>Connecter des outils très spécifiques ou peu connus</li>
+<li>Coûter très peu, donc convenir aux petits budgets</li>
+</ul>
+<p><strong>En résumé :</strong> Cargo est le « moteur commercial », n8n la « colle universelle ». Chez un client, ils peuvent cohabiter : Cargo pour la vente, n8n pour le reste.</p>
+<h2 id="7-clay-en-bref">7. Clay en bref</h2>
+<p>Clay est l&#x27;outil le plus connu de cette catégorie. Il ressemble à un tableur géant : chaque ligne est une entreprise ou une personne, et chaque colonne peut aller chercher une info automatiquement. Sa spécialité : interroger plusieurs fournisseurs de données à la suite jusqu&#x27;à trouver la bonne (le « waterfall »), et faire faire des recherches web à l&#x27;IA. Pas besoin de le maîtriser, mais il faut savoir l&#x27;utiliser et en parler : beaucoup de clients l&#x27;ont déjà. Une ou deux semaines sur <a href="https://www.clay.com/university/cohorts" target="_blank" rel="noopener">Clay University</a> suffisent.</p>
+<h3 id="cargo-vs-n8n-vs-clay">Cargo vs n8n vs Clay</h3>
+<div class="table"><table>
+<tr><th></th><th>Cargo</th><th>n8n</th><th>Clay</th></tr>
+<tr><td>En une phrase</td><td>Le moteur commercial complet, branché en continu sur le CRM</td><td>La colle universelle entre toutes les applis</td><td>Le tableur intelligent pour construire et enrichir des listes</td></tr>
+<tr><td>Point fort</td><td>Automatisations qui tournent toutes seules sur des données centralisées</td><td>Liberté totale, auto-hébergement, prix bas</td><td>Enrichissement très puissant, prise en main rapide, énorme communauté</td></tr>
+<tr><td>Point faible</td><td>Prix élevé, communauté plus petite, dépendance à un seul éditeur</td><td>Rien de prêt pour la vente, tout est à construire</td><td>Pensé « tableau » : moins adapté à l&#x27;orchestration continue d&#x27;un système entier</td></tr>
+<tr><td>Courbe d&#x27;apprentissage</td><td>Moyenne (forte pour la partie code)</td><td>Moyenne (facile pour un dev)</td><td>Faible</td></tr>
+<tr><td>Code</td><td>CLI et TypeScript complets</td><td>JavaScript et Python dans les workflows</td><td>Limité</td></tr>
+<tr><td>Coût</td><td>Élevé</td><td>Faible</td><td>Moyen à élevé, selon les crédits</td></tr>
+<tr><td>Concurrence entre freelances</td><td>Faible</td><td>Très forte</td><td>Forte</td></tr>
+<tr><td>Idéal pour</td><td>Scale-up qui veut un système commercial automatisé de bout en bout</td><td>Petit budget ou besoins hors vente</td><td>Équipe qui veut construire vite des listes de prospects très qualifiées</td></tr>
+</table></div>
+<p><strong>Ce qu&#x27;il faut retenir :</strong> les trois se complètent plus qu&#x27;ils ne s&#x27;opposent. Ton objectif : être la référence sur Cargo, et savoir dire à un client quand n8n ou Clay serait plus adapté. C&#x27;est ce recul qui fait un vrai expert.</p>
+<h2 id="8-glossaire">8. Glossaire</h2>
+<p>Les mots que tu entendras le plus, classés par ordre alphabétique.</p>
+<div class="table"><table>
+<tr><th>Mot</th><th>Ce que ça veut dire</th></tr>
+<tr><td>Account</td><td>Une entreprise (client ou prospect) dans le CRM</td></tr>
+<tr><td>ABM (Account-Based Marketing)</td><td>Cibler une liste précise d&#x27;entreprises avec des actions sur mesure, plutôt que viser large</td></tr>
+<tr><td>AE (Account Executive)</td><td>Le commercial qui mène les rendez-vous et signe les contrats</td></tr>
+<tr><td>API / Webhook</td><td>API : une porte pour qu&#x27;un programme parle à un outil. Webhook : un message envoyé automatiquement quand un événement se produit</td></tr>
+<tr><td>ARR / MRR</td><td>Le chiffre d&#x27;affaires récurrent, par an (ARR) ou par mois (MRR)</td></tr>
+<tr><td>B2B</td><td>Vendre à des entreprises (et non à des particuliers)</td></tr>
+<tr><td>Champion</td><td>La personne chez le prospect qui pousse en interne pour acheter ta solution</td></tr>
+<tr><td>Churn</td><td>Les clients qui partent ou ne renouvellent pas</td></tr>
+<tr><td>Cold outreach</td><td>Contacter quelqu&#x27;un qui ne te connaît pas (email, LinkedIn, téléphone)</td></tr>
+<tr><td>Contact</td><td>Une personne dans le CRM, rattachée à une entreprise</td></tr>
+<tr><td>Conversion rate</td><td>Le pourcentage de personnes qui passent d&#x27;une étape à la suivante</td></tr>
+<tr><td>Crédits</td><td>La « monnaie » de Cargo et Clay : chaque enrichissement ou appel IA en consomme</td></tr>
+<tr><td>CRM</td><td>Le logiciel qui stocke tous les clients, prospects et ventes (HubSpot, Salesforce)</td></tr>
+<tr><td>Deal / Opportunité</td><td>Une vente en cours avec un prospect, avec un montant et une étape</td></tr>
+<tr><td>Decision maker</td><td>La personne qui a le pouvoir de dire oui à l&#x27;achat</td></tr>
+<tr><td>Enrichissement</td><td>Compléter une fiche avec des infos manquantes (email, téléphone, taille, secteur…)</td></tr>
+<tr><td>Firmographics</td><td>Les infos sur une entreprise : taille, secteur, pays, chiffre d&#x27;affaires</td></tr>
+<tr><td>Funnel (entonnoir)</td><td>Les étapes du prospect au client ; à chaque étape, une partie des gens s&#x27;arrête</td></tr>
+<tr><td>GTM (Go-To-Market)</td><td>Tout ce qu&#x27;une entreprise fait pour trouver et signer ses clients</td></tr>
+<tr><td>GTM engineer</td><td>Le profil technique qui construit les automatisations commerciales : ce que tu vises</td></tr>
+<tr><td>ICP (Ideal Customer Profile)</td><td>Le portrait-robot de l&#x27;entreprise cliente idéale</td></tr>
+<tr><td>Inbound</td><td>Les prospects qui viennent d&#x27;eux-mêmes (formulaire, démo demandée)</td></tr>
+<tr><td>Intent data</td><td>Des données qui montrent qu&#x27;une entreprise s&#x27;intéresse à un sujet en ce moment</td></tr>
+<tr><td>Lead</td><td>Un contact potentiellement intéressé, pas encore qualifié</td></tr>
+<tr><td>Lead routing</td><td>Envoyer automatiquement chaque lead au bon commercial</td></tr>
+<tr><td>Lead scoring</td><td>Donner une note à chaque lead pour savoir lequel traiter en premier</td></tr>
+<tr><td>MQL / SQL</td><td>MQL : lead jugé intéressant par le marketing. SQL : lead validé par les commerciaux, prêt pour un rendez-vous</td></tr>
+<tr><td>Outbound</td><td>Aller chercher soi-même les prospects (prospection)</td></tr>
+<tr><td>Persona</td><td>Le portrait-robot de la personne à contacter (poste, responsabilités, problèmes)</td></tr>
+<tr><td>Pipeline</td><td>L&#x27;ensemble des ventes en cours, étape par étape</td></tr>
+<tr><td>Prospect</td><td>Une entreprise ou une personne que tu essaies de transformer en client</td></tr>
+<tr><td>RevOps (Revenue Operations)</td><td>L&#x27;équipe qui gère les outils, données et process entre marketing, ventes et service client</td></tr>
+<tr><td>SDR / BDR</td><td>Le commercial qui prospecte et décroche les premiers rendez-vous pour les AE</td></tr>
+<tr><td>Séquence</td><td>Une suite de messages programmés (email 1, relance J+3, LinkedIn J+5…)</td></tr>
+<tr><td>Signal</td><td>Un événement qui indique qu&#x27;une entreprise pourrait acheter maintenant (recrutement, levée de fonds, visite du site)</td></tr>
+<tr><td>TAM (Total Addressable Market)</td><td>L&#x27;ensemble des entreprises qui pourraient un jour acheter ta solution</td></tr>
+<tr><td>Technographics</td><td>Les outils qu&#x27;une entreprise utilise (ex. : elle a Salesforce et Slack)</td></tr>
+<tr><td>Territoire</td><td>Une zone (pays, secteur, taille d&#x27;entreprise) attribuée à un commercial</td></tr>
+<tr><td>Waterfall enrichment</td><td>Interroger plusieurs fournisseurs de données à la suite jusqu&#x27;à trouver l&#x27;info</td></tr>
+</table></div>
+<p>Les mots propres à Cargo (play, tool, data model, segment…) sont expliqués dans la section 2.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://docs.getcargo.ai/index.md" target="_blank" rel="noopener">Documentation Cargo — Introduction</a></li>
+<li><a href="https://docs.getcargo.ai/reference/glossary.md" target="_blank" rel="noopener">Documentation Cargo — Glossaire</a></li>
+<li><a href="https://docs.getcargo.ai/llms.txt" target="_blank" rel="noopener">Documentation Cargo — index des pages</a></li>
+<li><a href="https://docs.n8n.io/courses/level-one" target="_blank" rel="noopener">Cours n8n niveau 1</a> et <a href="https://docs.n8n.io/courses/level-two" target="_blank" rel="noopener">niveau 2</a></li>
+<li><a href="https://www.clay.com/university/cohorts" target="_blank" rel="noopener">Clay University</a></li>
+<li><a href="https://academy.hubspot.com/courses/hubspot-free-tools" target="_blank" rel="noopener">HubSpot Academy — outils gratuits</a></li>
+<li><a href="https://www.revopscoop.com/resources/revops-knowledge-hub" target="_blank" rel="noopener">RevOps Co-op</a></li>
+</ul>
+<p>Les comparatifs des sections 6 et 7 sont une synthèse générale : vérifie les prix et fonctionnalités à jour sur le site de chaque outil.</p>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('input[data-k]')],KEY='cargo-expert-plan';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function paint(){const n=boxes.filter(b=>b.checked).length;bar.max=boxes.length;bar.value=n;count.textContent=n+' / '+boxes.length+' tâches terminées'}
+boxes.forEach(b=>{b.checked=!!done[b.dataset.k];b.onchange=()=>{done[b.dataset.k]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){};paint()}});
+paint();
+</script>
+</body>
+</html>

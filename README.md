@@ -77,6 +77,8 @@ Hands-on courses for people who already code, on the two areas I needed properly
 
 → See [`GoToMarket/LeGTM/README.md`](./GoToMarket/LeGTM/README.md) for the full list and the red thread.
 
+**[Becoming a Cargo expert](./GoToMarket/ExpertCargo/)** — a six-month learning plan: go-to-market basics, Cargo concepts, four phases with checklists, practice projects, n8n and Clay comparisons, glossary.
+
 ---
 
 ### 📦 [`FormationOutils/`](./FormationOutils/) — short courses on specific tools
